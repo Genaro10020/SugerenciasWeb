@@ -1429,6 +1429,15 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Colaborador") {
 
                 concentradoHallazgos() {
                     this.bandera_misHallazgosOconcentrado = 'Concentrado';
+                    this.paginaActual = 1;
+                    this.consultar_hallazgos_concentrado();
+                },
+                cambiarPagina(nuevaPagina) {
+                    if (nuevaPagina < 1 || nuevaPagina > this.totalPaginas || nuevaPagina === this.paginaActual) {
+                        return;
+                    }
+
+                    this.paginaActual = nuevaPagina;
                     this.consultar_hallazgos_concentrado();
                 },
 
@@ -1668,34 +1677,36 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Colaborador") {
 
                 /*----- Consultar hallazgos para la tabla -----*/
                 consultar_hallazgos_concentrado() {
-
-                // this.concentradoHallazgoCargando = true;
-                    const data = {}
+                    const data = {
+                        pagina: this.paginaActual,
+                        limite: this.registrosPorPagina
+                    };
 
                     if (this.esResponsableHallazgo === true) {
-                        data.tipo = 'responsableHallazgo'
+                        data.tipo = 'responsableHallazgo';
                     } else {
-                        data.tipo = 'admin'
+                        data.tipo = 'admin';
                     }
 
                     axios.post('consultar_hallazgos_syma.php', data)
                         .then(response => {
-                            // this.concentradoHallazgoCargando = false;
+                            const registros = response.data.datos || [];
+                            this.totalRegistros = response.data.total || 0;
+                            this.totalPaginas = response.data.totalPaginas || 1;
+                            this.paginaActual = response.data.pagina || 1;
 
-                            this.listaFiltrada = response.data.filter((item, index, self) =>
+                            this.listaFiltrada = registros.filter((item, index, self) =>
                                 index === self.findIndex((t) => t.id === item.id)
                             );
-                            this.concentrado_hallazgos = this.listaFiltrada
+                            this.concentrado_hallazgos = this.listaFiltrada;
 
                             this.objetoCantImgBD = this.concentrado_hallazgos.map(item => ({
                                 id: item.id,
                                 cant_img_evidencia: item.cant_img_evidencia
-                            }))
-
+                            }));
                         }).catch(error => {
-                            // this.concentradoHallazgoCargando = false;
-                            console.log("Error en axios");
-                        })
+                            console.log("Error en axios", error);
+                        });
                 },
 
                 btnStatus(accion, id_hallazgo) {
