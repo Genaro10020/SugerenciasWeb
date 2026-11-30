@@ -1191,7 +1191,7 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Colaborador") {
                 rangoFin(){
                     return Math.min(this.paginaActual * this.registrosPorPagina, this.totalRegistros);
                 },
-                paginasVisuales(){
+                paginasVisibles(){
                     const total = this.totalPaginas;
                     const actual = this.paginaActual;
                     const paginas = [];
