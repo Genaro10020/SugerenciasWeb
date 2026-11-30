@@ -411,11 +411,20 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Colaborador") {
                                         </div>
                                     </td>
                                     <td class="text-center">
-                                        <button type="button"
-                                            class="btn btn-sm btn-light border text-secondary px-2 py-1 text-nowrap shadow-sm"
-                                            @click="ampliarImgHallazgo(index)" title="Ver evidencia fotográfica">
-                                            <i class="bi bi-eye text-danger me-1"></i> Ver Evidencia
-                                        </button>
+                                        <div v-if="concentrado.existe_foto == 1" class="d-flex justify-content-center align-items-center">
+                                            <img :src="'fotografiaSeguridad/' + concentrado.numero_nomina + '/' + concentrado.id + '/fotografia.jpeg'"
+                                                @click="ampliarImgHallazgo(index)"
+                                                @error="concentrado.existe_foto = 0"
+                                                class="img-thumbnail shadow-sm"
+                                                style="width: 55px; height: 55px; object-fit: cover; cursor: pointer;"
+                                                title="Clic para ampliar evidencia"
+                                                alt="Evidencia del hallazgo">
+                                        </div>
+
+                                        <div v-else class="text-muted d-flex flex-column align-items-center justify-content-center" style="font-size: 0.78rem;">
+                                            <i class="bi bi-image-alt fs-5 text-secondary opacity-75"></i>
+                                            <span>Sin evidencia</span>
+                                        </div>
                                     </td>
 
                                     <td style="min-width: 200px;">
