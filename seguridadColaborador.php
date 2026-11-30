@@ -1432,6 +1432,21 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Colaborador") {
                 concentradoHallazgos() {
                     this.bandera_misHallazgosOconcentrado = 'Concentrado';
                     this.paginaActual = 1;
+                    this.busquedaGlobal = '';
+                    this.consultar_hallazgos_concentrado();
+                },
+                filtrarHallazgosGlobal(){
+                    clearTimeout(this.timerBusqueda);
+
+                    this.timerBusqueda = setTimeout(() => {
+                        this.paginaActual = 1;
+                        this.consultar_hallazgos_concentrado();
+                    });
+                },
+                limpiarBusquedaGlobal(){
+                    clearTimeout(this.timerBusqueda);
+                    this.busquedaGlobal = '';
+                    this.paginaActual = 1;
                     this.consultar_hallazgos_concentrado();
                 },
                 cambiarPagina(nuevaPagina) {
@@ -1681,7 +1696,8 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Colaborador") {
                 consultar_hallazgos_concentrado() {
                     const data = {
                         pagina: this.paginaActual,
-                        limite: this.registrosPorPagina
+                        limite: this.registrosPorPagina,
+                        busqueda: this.busquedaGlobal.trim()
                     };
 
                     if (this.esResponsableHallazgo === true) {
