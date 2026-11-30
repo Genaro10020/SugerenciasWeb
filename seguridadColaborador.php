@@ -523,28 +523,42 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Colaborador") {
                         </div>
                     </div>
 
-                    <!-- PAGINACIÓN   ***PENDIENTE DE IMPLEMENTAR -->
-                    <!-- <div v-if="concentrado_hallazgos.length > 0"
-                                        class="d-flex flex-wrap justify-content-between align-items-center py-3 px-2">
-                                        <span class="text-muted" style="font-size: 0.8rem;">Mostrando registros activos</span>
-                                        <nav aria-label="Paginación de hallazgos">
-                                            <ul class="pagination pagination-sm mb-0 shadow-sm">
-                                                <li class="page-item disabled">
-                                                    <a class="page-link text-secondary" href="#" tabindex="-1" aria-disabled="true">Anterior</a>
-                                                </li>
-                                                <li class="page-item active">
-                                                    <a class="page-link text-white border-0 fw-bold" style="background-color: rgb(137, 0, 0);"
-                                                        href="#">1</a>
-                                                </li>
-                                                <li class="page-item"><a class="page-link text-dark" href="#">2</a></li>
-                                                <li class="page-item"><a class="page-link text-dark" href="#">3</a></li>
-                                                <li class="page-item">
-                                                    <a class="page-link text-dark" href="#">Siguiente</a>
-                                                </li>
-                                            </ul>
-                                        </nav>
-                                    </div> -->
-                    <!-- PAGINACIÓN   ***PENDIENTE DE IMPLEMENTAR -->
+                    <div v-if="concentrado_hallazgos.length > 0"
+                        class=" d-flex flex-wrap justify-content-between align-items-center py-3 gap-2">
+                        <span class="text-muted" style="font-size: 0.8rem;">
+                            Mostrando <strong>{{ rangoInicio }}</strong> - <strong> de </strong> {{ totalRegistros }} hallazgos
+                        </span>
+
+                        <nav aria-label="Paginación de hallazgos" v-if="totalPaginas > 1">
+                            <ul class="pagination pagination-sm mb-0 shadow-sm">
+                                <li class="page-item" :class="{ disabled: paginaActual === 1 }">
+                                    <button class="page-link" :class="paginaActual === 1 ? 'text-secondary' : 'text-dark'"
+                                        @click="cambiarPagina(paginaActual - 1)" :disabled="paginaActual === 1">
+                                        Anterior
+                                    </button>
+                                </li>
+
+                                <li v-for="(pag, idx) in paginasVisibles" :key="idx" class="page-item"
+                                    :class="{ active: pag === paginaActual, disabled: pag === '...' }">
+                                    <span v-if="pag === '...'" class="page-link text-secondary border-0 bg-transparent">...</span>
+                                    <button v-else class="page-link"
+                                        :class="pag === paginaActual ? 'text-white border-0 fw-bold' : 'text-dark'"
+                                        :style="pag === paginaActual ? 'background-color: rgb(137, 0, 0);' : ''"
+                                        @click="cambiarPagina(pag)">
+                                        {{ pag }}
+                                    </button>
+                                </li>
+
+
+                                <li class="page-item" :class="{ disabled: paginaActual === totalPaginas }">
+                                    <button class="page-link" :class="paginaActual === totalPaginas ? 'text-secondary' : 'text-dark'"
+                                        @click="cambiarPagina(paginaActual + 1)" :disabled="paginaActual === totalPaginas">
+                                        Siguiente
+                                    </button>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
                 </div>
             </div>
             <!--FIN CUERPO-->
