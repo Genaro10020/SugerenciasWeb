@@ -1,8 +1,8 @@
 <?php
  include "conexionGhoner.php";  
 // Para almacenar la ruta de los archivos cargados
-$files_arr = array();
 
+$resultado = [];
 ///////////////////////////header("Content-Type: application/json");
 $accion = $_POST['accion_'];
 
@@ -18,6 +18,10 @@ if(isset($_POST['motivo_rechazo'])){
 
 $folio=$_POST['folio_']; 
 
+$updateOk = false;
+$registerOk = false;
+$mail = false;
+$email = ''; 
 
 
 // Ciclo todos los archivos
@@ -26,6 +30,7 @@ $folio=$_POST['folio_'];
 
         $actualizar = "UPDATE concentrado_sugerencias SET cumplimiento ='100', status='Implementada', status_impacto = 'Midiendo',  status_PPT = 'Aceptada', motivo_rechazo_ppt = ''  WHERE id = '$id_concentrado'";//actauliando cantidad de documetos en BD.
         $query = mysqli_query($conexion,$actualizar);
+        $updateOk = ($query === true);
 
          $estatus = "Aceptada";
          $asunto = "Tu sugerencia ha sido aceptada";
@@ -38,6 +43,7 @@ $folio=$_POST['folio_'];
     }else if($accion == "rechazar"){ //se queda en 99 el cumplimiento
         $actualizar = "UPDATE concentrado_sugerencias SET cumplimiento ='99', status_PPT = 'Rechazado', motivo_rechazo_ppt = '$motivoRechazo' WHERE id = '$id_concentrado'";//actauliando cantidad de documetos en BD.
         $query = mysqli_query($conexion,$actualizar);
+        $updateOk = ($query === true);
 
         $estatus = "Rechazada";
         $asunto = "Tu sugerencia ha sido rechazada";
@@ -59,6 +65,7 @@ $folio=$_POST['folio_'];
             $resultado = mysqli_query($conexion,$consulta);
             if (mysqli_num_rows($resultado)>0)
             {
+                $registerOk = true;
                 while ($row = mysqli_fetch_array($resultado)){
                     $email = $row['email'];
                 }
@@ -84,5 +91,15 @@ $folio=$_POST['folio_'];
                     $mail = mail($para, $asunto, $mensaje, $cabeceras);
     }
 
-echo json_encode($files_arr);
+echo json_encode([
+    "Update" => $updateOk,
+    "Register" => $registerOk,
+    "Email" => $email,
+    "Envio" => $mail,
+    "Estatus" => $estatus,
+    "Mensaje" => $updateOk
+        ? ($mail ? "Actualización y correo procesados correctamente"
+                 : "Actualización realizada, pero no se confirmó el envío del correo")
+        : "Error al actualizar el registro"
+]);
 ?>

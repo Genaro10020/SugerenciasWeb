@@ -4360,7 +4360,7 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                         return;
                     }
 
-                    console.log(accion,this.id_concentrado);
+                    console.log("Accion:"+accion,"ID_Concentrado:"+this.id_concentrado,"nombre_analista:"+this.nombreAnalistaFactibilidad);
 
                     let formData = new FormData();
 
