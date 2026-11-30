@@ -1014,6 +1014,10 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Colaborador") {
         const vue3 = {
             data() {
                 return {
+                    paginaActual: 1,
+                    registrosPorPagina: 50,
+                    totalRegistros: 0,
+                    totalPaginas: 1,
                     seguimiento: false,
                     select_planta: '',
                     select_area: '',
