@@ -350,8 +350,14 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Colaborador") {
                         </span>
                     </div>
                     <div class="table-responsive shadow-sm rounded bg-white border" style="max-height: 68vh; overflow-y: auto;">
+                        <div v-if="concentradoHallazgoCargando" class="text-center py-5">
+                            <div class="spinner-border text-danger" role="status">
+                                <span class="visually-hidden">Cargando...</span>
+                            </div>
+                            <p class="text-muted mt-2 mb-0 small">Cargando hallazgos...</p>
+                        </div>
 
-                        <table v-if="concentrado_hallazgos.length > 0" class="table table-hover align-middle mb-0"
+                        <table v-else-if="concentrado_hallazgos.length > 0" class="table table-hover align-middle mb-0"
                             style="font-size: 0.9rem;">
 
                             <thead class="sticky-top text-white text-uppercase tracking-wider text-center align-middle"
@@ -1461,11 +1467,13 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Colaborador") {
                 },
 
                 misHallazgos() {
+                    this.concentrado_hallazgos = [];
                     this.bandera_misHallazgosOconcentrado = 'MisHallazgos';
                     this.consultar_hallazgos();
                 },
 
                 concentradoHallazgos() {
+                    this.concentrado_hallazgos = [];
                     this.bandera_misHallazgosOconcentrado = 'Concentrado';
                     this.paginaActual = 1;
                     this.busquedaGlobal = '';
@@ -1730,6 +1738,9 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Colaborador") {
 
                 /*----- Consultar hallazgos para la tabla -----*/
                 consultar_hallazgos_concentrado() {
+                    this.concentradoHallazgoCargando = true;
+                    this.concentrado_hallazgos = [];
+
                     const data = {
                         pagina: this.paginaActual,
                         limite: this.registrosPorPagina,
@@ -1760,7 +1771,9 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Colaborador") {
                             }));
                         }).catch(error => {
                             console.log("Error en axios", error);
-                        });
+                        }).finally(() => {
+                            this.concentradoHallazgoCargando = false;
+                        })
                 },
 
                 btnStatus(accion, id_hallazgo) {
