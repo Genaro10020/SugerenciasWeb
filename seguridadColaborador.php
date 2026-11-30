@@ -1183,6 +1183,36 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Colaborador") {
             },
 
             computed: {
+                rangoInicio(){
+                    if (this.totalRegistros === 0) return 0;
+
+                    return ((this.paginaActual - 1) * this.registrosPorPagina) + 1;
+                },
+                rangoFin(){
+                    return Math.min(this.paginaActual * this.registrosPorPagina, this.totalRegistros);
+                },
+                paginasVisuales(){
+                    const total = this.totalPaginas;
+                    const actual = this.paginaActual;
+                    const paginas = [];
+
+                    if (total <= 7) {
+                        for (let i = 1; i <= total; i++) paginas.push(i);
+                    } else {
+                        paginas.push(1);
+                        if (actual > 3) paginas.push('...');
+                        const inicio = Math.max(2, actual - 1);
+                        const fin = Math.min(total - 1, actual + 1);
+
+                        for (let i = inicio; i <= fin; i++) paginas.push(i);
+
+                        if (actual < total - 2) paginas.push('...');
+
+                        paginas.push(total);
+                    }
+
+                    return paginas;
+                },
                 accionesHallazgos() {
                     return (hallazgo) => {
                         const usuario = Number(hallazgo.iniciado_por) === Number(this.idUsuarioActual)
