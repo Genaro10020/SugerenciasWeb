@@ -1014,6 +1014,8 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Colaborador") {
         const vue3 = {
             data() {
                 return {
+                    busquedaGlobal: '',
+                    timerBusqueda: null,
                     paginaActual: 1,
                     registrosPorPagina: 50,
                     totalRegistros: 0,
