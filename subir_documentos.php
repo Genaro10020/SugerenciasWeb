@@ -82,6 +82,7 @@ if (isset($_FILES['files']['name'])) {
 
 
                     ///////
+                    $status_actual = "";
                     if ($cual_documento == "reto") {
                         $actualizar = "UPDATE concentrado_retos_segerencias SET cantidad_img='$suma' WHERE id = '$id_concentrado'";
                         $query = mysqli_query($conexion, $actualizar);
@@ -95,7 +96,7 @@ if (isset($_FILES['files']['name'])) {
 
                         if ($usuarioTipo == "analista") {
 
-                            $status_actual = "";
+                            
                             $consulta = "SELECT * FROM concentrado_sugerencias WHERE id = '$id_concentrado'";
                             $query = mysqli_query($conexion, $consulta);
                             while ($datos = mysqli_fetch_array($query)) {
@@ -141,6 +142,18 @@ if (isset($_FILES['files']['name'])) {
                                 }
                             }
                         } else {
+
+                            $consulta = "SELECT * FROM concentrado_sugerencias WHERE id = '$id_concentrado'";
+                            $query = mysqli_query($conexion, $consulta);
+                            while ($datos = mysqli_fetch_array($query)) {
+                                $status_actual = $datos['status_PPT'];
+                            }
+
+                            if ($status_actual == 'Eliminado' || $status_actual == 'Corregido' || $status_actual == 'Por Validar' || $status_actual == 'Rechazado' || $status_actual == '') {
+                                 $actualizar = "UPDATE concentrado_sugerencias SET  status_PPT = 'Aceptada', motivo_rechazo_ppt='' WHERE id = '$id_concentrado'"; //si la sube el Administrado por default es Aceptada
+                                $query = mysqli_query($conexion, $actualizar);
+                            }
+
                             date_default_timezone_set('America/Mexico_City');
                             $fecha_cierre = date("Y-m-d");
 

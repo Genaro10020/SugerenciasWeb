@@ -1581,13 +1581,15 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                                                     <button v-show="concentrado.cantidadDOC != 0" type="button" class="btn btn-success  ms-2" title="Subir Sugerencia"  @click="modal_subir_ver_documentos('Subir',concentrado.id,concentrado.folio,'sugerencia',concentrado.cantidadDOC)"><i class="bi bi-paperclip"></i>{{concentrado.cantidadDOC}}</button>
                                                     <!--Deshabilitar btn si no esta al 99% el plan (100% actividades)-->
                                                     <button v-show="concentrado.cumplimiento < 99 && concentrado.cumplimiento =='' || !(concentrado.status=='En Implementación' || concentrado.status=='Implementada')" type="button" class="btn btn-secondary  ms-2" title="Subir PPT(Deshabilitado)" disabled><i class="bi bi-paperclip"></i>{{concentrado.cantidadPPT}}</button> <!--AQUII-->
-                                                    <button v-show="concentrado.cantidadPPT == 0 && concentrado.cumplimiento >= 99 && concentrado.status=='En Implementación' || concentrado.cantidadPPT == 0 && concentrado.cumplimiento >= 99 && concentrado.status=='Implementada'"  type="button" class="btn btn-secondary  ms-2" title="Subir PPT"  @click="modal_subir_ver_documentos('Subir',concentrado.id,concentrado.folio,'ppt',concentrado.cantidadPPT,concentrado.cumplimiento,index,concentrado.status_PPT)"><i class="bi bi-paperclip"></i>{{concentrado.cantidadPPT}}</button>
-                                                    <button v-show="concentrado.cantidadPPT != 0 && concentrado.status=='En Implementación' || concentrado.cantidadPPT != 0 && concentrado.cumplimiento >= 99 && concentrado.status=='Implementada'" type="button" class="btn btn-success  ms-2" title="Subir PPT"  @click="modal_subir_ver_documentos('Subir',concentrado.id,concentrado.folio,'ppt',concentrado.cantidadPPT,concentrado.cumplimiento,index,concentrado.status_PPT)"><i class="bi bi-paperclip"></i>{{concentrado.cantidadPPT}}</button>
+                                                    <button v-show="concentrado.cantidadPPT == 0 && concentrado.cumplimiento >= 99 && concentrado.status=='En Implementación' || concentrado.cantidadPPT == 0 && concentrado.cumplimiento >= 99 && concentrado.status=='Implementada'"  type="button" class="btn btn-secondary  ms-2" title="Subir PPT"  @click="modal_subir_ver_documentos('Subir',concentrado.id,concentrado.folio,'ppt',concentrado.cantidadPPT,concentrado.cumplimiento,index,concentrado.status_PPT,concentrado.motivo_rechazo_ppt,concentrado.analista_de_factibilidad)"><i class="bi bi-paperclip"></i>{{concentrado.cantidadPPT}}</button>
+                                                    <button v-show="concentrado.cantidadPPT != 0 && concentrado.status=='En Implementación' || concentrado.cantidadPPT != 0 && concentrado.cumplimiento >= 99 && concentrado.status=='Implementada'" type="button" class="btn btn-success  ms-2" title="Subir PPT"  @click="modal_subir_ver_documentos('Subir',concentrado.id,concentrado.folio,'ppt',concentrado.cantidadPPT,concentrado.cumplimiento,index,concentrado.status_PPT,concentrado.motivo_rechazo_ppt,concentrado.analista_de_factibilidad)"><i class="bi bi-paperclip"></i>{{concentrado.cantidadPPT}}</button>
                                                 </td>
                                                 <th scope="row">{{(arregloPosicionPagina*cantidad_p_pagina)+(index+1)}}<br><!--{{concentrado.id}}--></th> <!--1904371-->
                                                 <td>
                                                     <label>{{concentrado.cumplimiento}}%</label>
                                                     <br>
+                                                    <span v-show="concentrado.status_PPT == '' && concentrado.cumplimiento == '99' && (concentrado.status=='En Implementación' || concentrado.status=='Implementada')" class="badge bg-info text-white">Pendiente de subir ppt por Analista</span>
+                                                    <span v-show="concentrado.status_PPT == 'Eliminado' && concentrado.cumplimiento == '99'" class="badge bg-danger text-white">Eliminado por administrador</span>
                                                     <span v-show="concentrado.status_PPT == 'Por Validar' && concentrado.cumplimiento == '99'" class="badge bg-primary text-white">Pendiente por Revisar</span>
                                                     <span v-show="concentrado.status_PPT == 'Corregido' && concentrado.cumplimiento == '99'" class="badge bg-primary text-white">Corregido por Analista</span>
                                                     <span v-show="concentrado.status_PPT == 'Rechazado' && concentrado.cumplimiento == '99'" class="badge bg-warning text-dark">Rechazado. Pendiente a corregir por Analista</span>
@@ -1848,14 +1850,38 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                                                 </form>
                                         </div>
                                 </div>
-                                <div class="modal-footer">
-                                    <div v-show="cumplimientoPPT != 100 && (status_ppt == 'Corregido' || status_ppt == 'Por Validar')"> <!-- cuando el analista no ha subido documentos-->
-                                        <button type="button" class="btn btn-success me-2" @click="aceptarRechazar_DocAnalista('aceptar')" >Aceptar</button>
-                                        <button type="button" class="btn btn-warning" @click="aceptarRechazar_DocAnalista('rechazar')" >Rechazar</button>
+                                    <div class="modal-footer">
+                                        <div class="col-12" 
+                                        v-if="cumplimientoPPT >= 99 && 
+                                        (status_ppt == 'Corregido' || 
+                                        status_ppt == 'Por Validar' || 
+                                        status_ppt == 'Aceptada' ||
+                                        status_ppt == 'Rechazado') || 
+                                        status_ppt == '' ||
+                                        cumplimientoPPT >= 99 && 
+                                        fileppt.length>0 && 
+                                        (status_ppt == 'Eliminado' || status_ppt == '') "> <!-- cuando el analista no ha subido documentos-->
+                                        <!-- Motivo del rechazo -->
+                                            <div class="mb-3">
+                                                  <label class="form-label fw-bold">Motivo del rechazo:</label>
+                                                    <textarea
+                                                        class="form-control"
+                                                        v-model="motivoRechazoPPT"
+                                                        rows="2"
+                                                        placeholder="Escribe el motivo del rechazo...">
+                                                    </textarea>
+                                            </div>  
+                                            <div class="text-end">  
+                                                <button type="button" class="btn btn-success me-2" @click="aceptarRechazar_DocAnalista('aceptar')" >Aceptar</button>
+                                                <button type="button" class="btn btn-danger me-2" @click="aceptarRechazar_DocAnalista('rechazar')" >Rechazar</button>
+                                                <button type="button" class="btn btn-secondary me-2" data-bs-dismiss="modal">Cerrar</button>
+                                            </div>
+                                        </div>
+                                        <div v-else>
+                                        <button type="button" class="btn btn-secondary me-2" data-bs-dismiss="modal">Cerrar</button>
+                                        </div>
+                                        <button v-if="contenido_modal_agregar_eliminar=='Agregar'" type="button" class="btn btn-primary "  data-bs-dismiss="modal" @click="agregar_nuevo_lista">Guardar</button>
                                     </div>
-                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-                                    <button v-if="contenido_modal_agregar_eliminar=='Agregar'" type="button" class="btn btn-primary "  data-bs-dismiss="modal" @click="agregar_nuevo_lista">Guardar</button>
-                                </div>
                                 </div>
                             </div>
                             </div>
@@ -2908,6 +2934,7 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                 folio_carpeta_doc:'',
                 cantidadDOCFILE:0,
                 cual_documento:'',
+                nombreAnalistaFactibilidad:'',
                 /*Variables Premios*/
                 codigo_premios:'',
                 descripcion_premios:'',
@@ -3009,6 +3036,7 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                 bandera_inputVacio: false,
                 desactivarbtnLimpiar: true,
                 bandera_buscador: false,
+                motivoRechazoPPT:'',
 
                 //VALORES DE LOS ESTATUS
                 TitleStatus: {
@@ -4058,7 +4086,7 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
         })
     },
 
-    modal_subir_ver_documentos(tipo,id_concentrado,folio,cual_documento,cantidad,cumplimiento,index,statusPPT){
+    modal_subir_ver_documentos(tipo,id_concentrado,folio,cual_documento,cantidad,cumplimiento,index,statusPPT,motivoRechazoPPT,nombreAnalistaFactibilidad){
         this.id_concentrado = id_concentrado
         this.cual_documento = cual_documento
         this.cantidadDOCFILE = cantidad
@@ -4067,6 +4095,8 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
             this.myModal.show()
             this.extensiones_valida = '(.png, .jpeg, .jpg, .pdf)'
         }else if(this.cual_documento == 'ppt'){
+            this.nombreAnalistaFactibilidad = nombreAnalistaFactibilidad.trim()
+            this.motivoRechazoPPT = motivoRechazoPPT
             this.cumplimientoPPT = cumplimiento;
             this.indexPPT = index;
             this.status_ppt = statusPPT;
@@ -4320,31 +4350,42 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                 aceptarRechazar_DocAnalista(accion,id){
 
                     if(accion == "aceptar" || accion == "rechazar"){
-
-                        console.log(accion);
-
-                        let formData = new FormData();
-
-                        formData.append("accion_", accion);
-                        formData.append("id_concentrado", this.id_concentrado);
-                        formData.append("folio_", this.folio_carpeta_doc);
-
-                        axios.post("aceptar_rechazar_doc_analista.php", formData,
-                        {
-                            headers: {"Content-Type": "multipart/form-data"}
-                        })
-                        .then(response => {
-                            console.log('obtuve',response.data);
-                            this.consultado_concentrado();
-                            this.myModal.hide();
-
-                        })
-                        .catch(error => {
-                            console.log(error);
-                        });
-
+                    if (accion == "rechazar" && this.motivoRechazoPPT.trim() == '') {
+                        alert("Favor de colocar el motivo de rechazo");
+                        return;
                     }
-                },
+
+                    let mensaje = accion == "aceptar" ? "¿Está seguro de aceptar la PPT?" : "¿Está seguro de rechazar la PPT?";
+                    if (!confirm(mensaje)) {
+                        return;
+                    }
+
+                    console.log(accion,this.id_concentrado);
+
+                    let formData = new FormData();
+
+                    formData.append("accion_", accion);
+                    formData.append("id_concentrado", this.id_concentrado);
+                    formData.append("nombreAnalistaFactibilidad", this.nombreAnalistaFactibilidad);
+                    formData.append("motivo_rechazo", this.motivoRechazoPPT);
+                    formData.append("folio_", this.folio_carpeta_doc);
+
+                    axios.post("aceptar_rechazar_doc_analista.php", formData,
+                    {
+                        headers: {"Content-Type": "multipart/form-data"}
+                    })
+                    .then(response => {
+                        console.log('obtuve',response.data);
+                        this.consultado_concentrado();
+                        this.myModal.hide();
+
+                    })
+                    .catch(error => {
+                        console.log(error);
+                    });
+
+                }
+            },
 
                 guardarActualizarPremios(index,id_premio,insertar_actualizar){
 
