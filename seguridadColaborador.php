@@ -322,6 +322,33 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Colaborador") {
             <div v-show="bandera_misHallazgosOconcentrado == 'Concentrado'" class="row justify-content-center pt-2"
                 style="min-height:75vh;">
                 <div class="col-12 col-xxl-10 px-3">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+                        <div class="input-group input-group-sm shadow-sm" style="max-width: 420px;">
+                            <span class="input-group-text bg-white border-end-0 text-secondary">
+                                <i class="bi bi-search"></i>
+                            </span>
+
+                            <input 
+                                type="text"
+                                class="form-control border-start-0 shadow-none"
+                                v-model="busquedaGlobal"
+                                @input="filtrarHallazgosGlobal"
+                                placeholder="Buscar por ID, fecha, tipo, descripcion, planta, área o estatus...">
+                            <button
+                                v-if="busquedaGlobla !== ''"
+                                type="button"
+                                class="btn btn-outline-secondary border-start-0"
+                                @click="limpiarBusquedaGlobal"
+                                title="Limpiar búsqueda"
+                            >
+                                <i class="bi bi-x-lg"></i>
+                            </button>
+                        </div>
+
+                        <span v-if="busquedaGlobal.trim() !== ''" class="badge bg-light text-dark border shadow-sm">
+                            Filtro activo: "{{ busquedaGlobal }}" ({{ totalRegistros }}) coincidencia(s)
+                        </span>
+                    </div>
                     <div class="table-responsive shadow-sm rounded bg-white border" style="max-height: 68vh; overflow-y: auto;">
 
                         <table v-if="concentrado_hallazgos.length > 0" class="table table-hover align-middle mb-0"
