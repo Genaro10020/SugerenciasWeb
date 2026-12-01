@@ -3,118 +3,232 @@ session_start();
 header('Content-Type: application/json');
 $variables = json_decode(file_get_contents('php://input'), true);
 include "conexionGhoner.php";
+
 $user = $_SESSION['usuario'];
 $resultado = [];
-$tipo = $variables['tipo'];
+$tipo = $variables['tipo'] ?? '';
 
+$pagina = isset($variables['pagina']) ? max(1, (int)$variables['pagina']) : 1;
+$limite = isset($variables['limite']) ? max(1, (int)$variables['limite']) : 50;
+$offset = ($pagina - 1) * $limite;
+$busqueda = isset($variables['busqueda']) ? trim($variables['busqueda']) : '';
+
+function obtenerEstadosCoincidentes($texto) {
+    if ($texto === '') return [];
+    $mapa = [
+        'sin_atender' => 'sin atender',
+        'en_proceso' => 'en proceso',
+        'atendido' => 'atendido',
+        'esperando_syma' => 'en espera de validación syma reporte de responsable esperando syma',
+        'finalizado' => 'finalizado'
+    ];
+    $coincidencias = [];
+    $t = mb_strtolower($texto, 'UTF-8');
+    foreach ($mapa as $clave => $etiqueta) {
+        if (strpos($etiqueta, $t) !== false) {
+            $coincidencias[] = $clave;
+        }
+    }
+    return $coincidencias;
+}
 
 if ($tipo == "admin") {
 
-    $consulta = "SELECT usuarios_colocaboradores_sugerencias.colaborador,
-            seguridad_syma.*,
-            rss.usuario
-        FROM usuarios_colocaboradores_sugerencias
-        INNER JOIN seguridad_syma ON usuarios_colocaboradores_sugerencias.numero_nomina = seguridad_syma.numero_nomina
-        LEFT JOIN responsables_secciones_syma AS rss ON rss.nomina = seguridad_syma.iniciado_por
-        ORDER BY seguridad_syma.id DESC";
+    $whereSql = "";
+    $params = [];
+    $tiposParam = "";
 
-    $query = mysqli_query($conexion, $consulta);
-    $tabla = null;
-    while ($fila = mysqli_fetch_array($query)) {
-        $areaID = $fila['area'];
-        $planta = $fila['planta'];
+    if ($busqueda !== '') {
+        $like = "%" . $busqueda . "%";
+        $condiciones = [
+            "s.fecha_hallazgo LIKE ?",
+            "s.tipo_hallazgo LIKE ?",
+            "s.descripcion_hallazgo LIKE ?",
+            "s.planta LIKE ?",
+            "ae.area LIKE ?",
+            "ar.area LIKE ?",
+            "rss.usuario LIKE ?",
+            "ucs.colaborador LIKE ?"
+        ];
+        $params = array_fill(0, 8, $like);
+        $tiposParam = str_repeat('s', 8);
 
-        if ($planta == "Enerya") {
-            $tabla = "areas_enerya_syma";
-        }
-        if ($planta == "Riasa") {
-            $tabla = "areas_riasa_syma";
-        }
-        $consulta = "SELECT * FROM $tabla WHERE id='$areaID'";
-        $query1 = mysqli_query($conexion, $consulta);
-        while ($fila1 = mysqli_fetch_array($query1)) {
-            $fila['nombreArea'] = $fila1['area'];
+        if (ctype_digit($busqueda)) {
+            $condiciones[] = "s.id = ?";
+            $condiciones[] = "s.numero_nomina = ?";
+            $params[] = (int)$busqueda;
+            $params[] = (int)$busqueda;
+            $tiposParam .= "ii";
         }
 
+        $estados = obtenerEstadosCoincidentes($busqueda);
+        if (!empty($estados)) {
+            $placeholders = implode(',', array_fill(0, count($estados), '?'));
+            $condiciones[] = "s.status IN ($placeholders)";
+            foreach ($estados as $est) {
+                $params[] = $est;
+                $tiposParam .= "s";
+            }
+        }
+
+        $whereSql = " WHERE (" . implode(" OR ", $condiciones) . ")";
+    }
+
+    $sqlDatos = "SELECT SQL_CALC_FOUND_ROWS
+                ucs.colaborador,
+                s.*,
+                rss.usuario,
+                COALESCE(ae.area, ar.area) AS nombreArea
+            FROM seguridad_syma AS s
+            INNER JOIN usuarios_colocaboradores_sugerencias AS ucs ON ucs.numero_nomina = s.numero_nomina
+            LEFT JOIN responsables_secciones_syma AS rss ON rss.nomina = s.iniciado_por
+            LEFT JOIN areas_enerya_syma AS ae ON s.planta = 'Enerya' AND ae.id = s.area
+            LEFT JOIN areas_riasa_syma AS ar ON s.planta = 'Riasa' AND ar.id = s.area
+            $whereSql
+            ORDER BY s.id DESC
+            LIMIT ? OFFSET ?";
+
+    $stmt = $conexion->prepare($sqlDatos);
+    $paramsDatos = array_merge($params, [$limite, $offset]);
+    $tiposDatos = $tiposParam . "ii";
+    $stmt->bind_param($tiposDatos, ...$paramsDatos);
+    $stmt->execute();
+    $query = $stmt->get_result();
+
+    while ($fila = $query->fetch_assoc()) {
         $resultado[] = $fila;
     }
-    /*Con lo siguientes inner join quiero traer la informacion de areas_enerya_syma o areas_riasa_syma dependiendo cual sea la planta  */
+    $stmt->close();
+
+    $resTotal = mysqli_query($conexion, "SELECT FOUND_ROWS() AS total");
+    $totalRegistros = (int)mysqli_fetch_assoc($resTotal)['total'];
+
+    echo json_encode([
+        'datos' => $resultado,
+        'total' => $totalRegistros,
+        'pagina' => $pagina,
+        'limite' => $limite,
+        'totalPaginas' => $totalRegistros > 0 ? (int)ceil($totalRegistros / $limite) : 1
+    ]);
+    exit;
+
 } elseif ($tipo === "responsableHallazgo") {
 
     $ids_areas = [];
+    $totalRegistros = 0;
 
     $consulta = $conexion->prepare("SELECT rss.id_seccion, sy.seccion, sy.planta
                 FROM responsables_secciones_syma AS rss
-                INNER JOIN
-                secciones_syma AS sy ON sy.id = rss.id_seccion
-                WHERE rss.nomina = ?;");
+                INNER JOIN secciones_syma AS sy ON sy.id = rss.id_seccion
+                WHERE rss.nomina = ?");
 
     $consulta->bind_param("i", $user);
     $consulta->execute();
     $resultArea = $consulta->get_result();
     $tabla = null;
+    $planta = null;
 
     if ($resultArea->num_rows > 0) {
         while ($dato = $resultArea->fetch_assoc()) {
             $IDarea = $dato['id_seccion'];
             $planta = $dato['planta'];
 
-
             if ($planta == "Enerya") {
                 $tabla = "areas_enerya_syma";
-            }
-            if ($planta == "Riasa") {
+            } elseif ($planta == "Riasa") {
                 $tabla = "areas_riasa_syma";
             }
 
-            $areaTabla = $conexion->prepare("SELECT `id` FROM $tabla WHERE `id_seccion` = ?;");
+            $areaTabla = $conexion->prepare("SELECT `id` FROM $tabla WHERE `id_seccion` = ?");
             $areaTabla->bind_param("i", $IDarea);
             $areaTabla->execute();
             $resultAT = $areaTabla->get_result();
 
-            if ($resultAT->num_rows > 0) {
-                while ($datoa = $resultAT->fetch_assoc()) {
-                    $ids_areas[] = $datoa['id'];
-                }
+            while ($datoa = $resultAT->fetch_assoc()) {
+                $ids_areas[] = $datoa['id'];
             }
             $areaTabla->close();
         }
 
-        $placeholderIdsAreas = implode(',', array_fill(0, count($ids_areas), '?'));
+        if (count($ids_areas) > 0) {
+            $placeholderIdsAreas = implode(',', array_fill(0, count($ids_areas), '?'));
+            $whereBusqueda = "";
+            $paramsBusqueda = [];
+            $tiposBusqueda = "";
 
-        $query = $conexion->prepare("SELECT ucs.colaborador,
-                ucs.numero_nomina,
-                seguridad_syma.*,
-                rss.usuario,
-                areas.area AS nombreArea
-            FROM usuarios_colocaboradores_sugerencias As ucs
-            INNER JOIN seguridad_syma ON ucs.numero_nomina = seguridad_syma.numero_nomina
-            INNER JOIN $tabla AS areas ON areas.id = seguridad_syma.area
-            LEFT JOIN responsables_secciones_syma AS rss ON rss.nomina = seguridad_syma.iniciado_por
-            WHERE seguridad_syma.planta = ? AND seguridad_syma.area IN ($placeholderIdsAreas) 
-            ORDER BY seguridad_syma.id DESC;");
+            if ($busqueda !== '') {
+                $like = "%" . $busqueda . "%";
+                $condiciones = [
+                    "s.fecha_hallazgo LIKE ?",
+                    "s.tipo_hallazgo LIKE ?",
+                    "s.descripcion_hallazgo LIKE ?",
+                    "s.planta LIKE ?",
+                    "areas.area LIKE ?",
+                    "rss.usuario LIKE ?",
+                    "ucs.colaborador LIKE ?"
+                ];
+                $paramsBusqueda = array_fill(0, 7, $like);
+                $tiposBusqueda = str_repeat('s', 7);
 
+                if (ctype_digit($busqueda)) {
+                    $condiciones[] = "s.id = ?";
+                    $condiciones[] = "ucs.numero_nomina = ?";
+                    $paramsBusqueda[] = (int)$busqueda;
+                    $paramsBusqueda[] = (int)$busqueda;
+                    $tiposBusqueda .= "ii";
+                }
 
-        $contenido = array_merge([$planta], $ids_areas);
-        $tipos = "s" . str_repeat('i', count($ids_areas));
+                $estados = obtenerEstadosCoincidentes($busqueda);
+                if (!empty($estados)) {
+                    $placeholders = implode(',', array_fill(0, count($estados), '?'));
+                    $condiciones[] = "s.status IN ($placeholders)";
+                    foreach ($estados as $est) {
+                        $paramsBusqueda[] = $est;
+                        $tiposBusqueda .= "s";
+                    }
+                }
 
-        if (!$query->bind_param($tipos, ...$contenido)) {
-            error_log("Error en execute():" . $query->error);
-            http_response_code(500);
-            exit("Ocurrió un error interno.");
+                $whereBusqueda = " AND (" . implode(" OR ", $condiciones) . ")";
+            }
+
+            $query = $conexion->prepare("SELECT SQL_CALC_FOUND_ROWS
+                    ucs.colaborador,
+                    ucs.numero_nomina,
+                    s.*,
+                    rss.usuario,
+                    areas.area AS nombreArea
+                FROM seguridad_syma AS s
+                INNER JOIN usuarios_colocaboradores_sugerencias AS ucs ON ucs.numero_nomina = s.numero_nomina
+                INNER JOIN $tabla AS areas ON areas.id = s.area
+                LEFT JOIN responsables_secciones_syma AS rss ON rss.nomina = s.iniciado_por
+                WHERE s.planta = ? AND s.area IN ($placeholderIdsAreas) $whereBusqueda
+                ORDER BY s.id DESC
+                LIMIT ? OFFSET ?");
+
+            $contenido = array_merge([$planta], $ids_areas, $paramsBusqueda, [$limite, $offset]);
+            $tipos = "s" . str_repeat('i', count($ids_areas)) . $tiposBusqueda . "ii";
+
+            $query->bind_param($tipos, ...$contenido);
+            $query->execute();
+            $result = $query->get_result();
+            $resultado = $result->fetch_all(MYSQLI_ASSOC);
+            $query->close();
+
+            $resTotal = mysqli_query($conexion, "SELECT FOUND_ROWS() AS total");
+            $totalRegistros = (int)mysqli_fetch_assoc($resTotal)['total'];
         }
-        if (!$query->execute()) {
-            error_log("Error en execute():" . $query->error);
-            http_response_code(500);
-            exit("Ocurrió un error interno.");
-        }
-        $result = $query->get_result();
-
-        $resultado = $result->fetch_all(MYSQLI_ASSOC);
-
-        $query->close();
     }
     $consulta->close();
+
+    echo json_encode([
+        'datos' => $resultado,
+        'total' => $totalRegistros,
+        'pagina' => $pagina,
+        'limite' => $limite,
+        'totalPaginas' => $totalRegistros > 0 ? (int)ceil($totalRegistros / $limite) : 1
+    ]);
+    exit;
+
 } else if ($tipo == "usuarios") {
 
     $consulta = "SELECT * FROM seguridad_syma WHERE numero_nomina='$user' ORDER BY id DESC";
@@ -122,14 +236,14 @@ if ($tipo == "admin") {
     while ($fila = mysqli_fetch_array($query)) {
         $resultado[] = $fila;
     }
+
 } else if ($tipo == "status_btn") {
-    $consulta = "SELECT status FROM seguridad_syma 
-        ORDER BY id DESC";
+
+    $consulta = "SELECT status FROM seguridad_syma ORDER BY id DESC";
     $query = mysqli_query($conexion, $consulta);
     while ($fila = mysqli_fetch_array($query)) {
         $resultado[] = $fila;
     }
 }
-
 
 echo json_encode($resultado);

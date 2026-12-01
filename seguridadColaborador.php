@@ -325,9 +325,42 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Colaborador") {
             <div v-show="bandera_misHallazgosOconcentrado == 'Concentrado'" class="row justify-content-center pt-2"
                 style="min-height:75vh;">
                 <div class="col-12 col-xxl-10 px-3">
-                    <div class="table-responsive shadow-sm rounded bg-white border" style="max-height: 68vh; overflow-y: auto;">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+                        <div class="input-group input-group-sm shadow-sm" style="max-width: 420px;">
+                            <span class="input-group-text bg-white border-end-0 text-secondary">
+                                <i class="bi bi-search"></i>
+                            </span>
 
-                        <table v-if="concentrado_hallazgos.length > 0" class="table table-hover align-middle mb-0"
+                            <input 
+                                type="text"
+                                class="form-control border-start-0 shadow-none"
+                                v-model="busquedaGlobal"
+                                @input="filtrarHallazgosGlobal"
+                                placeholder="Buscar por ID, fecha, tipo, descripcion, planta, área o estatus...">
+                            <button
+                                v-if="busquedaGlobla !== ''"
+                                type="button"
+                                class="btn btn-outline-secondary border-start-0"
+                                @click="limpiarBusquedaGlobal"
+                                title="Limpiar búsqueda"
+                            >
+                                <i class="bi bi-x-lg"></i>
+                            </button>
+                        </div>
+
+                        <span v-if="busquedaGlobal.trim() !== ''" class="badge bg-light text-dark border shadow-sm">
+                            Filtro activo: "{{ busquedaGlobal }}" ({{ totalRegistros }}) coincidencia(s)
+                        </span>
+                    </div>
+                    <div class="table-responsive shadow-sm rounded bg-white border" style="max-height: 68vh; overflow-y: auto;">
+                        <div v-if="concentradoHallazgoCargando" class="text-center py-5">
+                            <div class="spinner-border text-danger" role="status">
+                                <span class="visually-hidden">Cargando...</span>
+                            </div>
+                            <p class="text-muted mt-2 mb-0 small">Cargando hallazgos...</p>
+                        </div>
+
+                        <table v-else-if="concentrado_hallazgos.length > 0" class="table table-hover align-middle mb-0"
                             style="font-size: 0.9rem;">
 
                             <thead class="sticky-top text-white text-uppercase tracking-wider text-center align-middle"
@@ -387,11 +420,20 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Colaborador") {
                                         </div>
                                     </td>
                                     <td class="text-center">
-                                        <button type="button"
-                                            class="btn btn-sm btn-light border text-secondary px-2 py-1 text-nowrap shadow-sm"
-                                            @click="ampliarImgHallazgo(index)" title="Ver evidencia fotográfica">
-                                            <i class="bi bi-eye text-danger me-1"></i> Ver Evidencia
-                                        </button>
+                                        <div v-if="concentrado.existe_foto == 1" class="d-flex justify-content-center align-items-center">
+                                            <img :src="'fotografiaSeguridad/' + concentrado.numero_nomina + '/' + concentrado.id + '/fotografia.jpeg'"
+                                                @click="ampliarImgHallazgo(index)"
+                                                @error="concentrado.existe_foto = 0"
+                                                class="img-thumbnail shadow-sm"
+                                                style="width: 55px; height: 55px; object-fit: cover; cursor: pointer;"
+                                                title="Clic para ampliar evidencia"
+                                                alt="Evidencia del hallazgo">
+                                        </div>
+
+                                        <div v-else class="text-muted d-flex flex-column align-items-center justify-content-center" style="font-size: 0.78rem;">
+                                            <i class="bi bi-image-alt fs-5 text-secondary opacity-75"></i>
+                                            <span>Sin evidencia</span>
+                                        </div>
                                     </td>
 
                                     <td style="min-width: 200px;">
@@ -526,28 +568,42 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Colaborador") {
                         </div>
                     </div>
 
-                    <!-- PAGINACIÓN   ***PENDIENTE DE IMPLEMENTAR -->
-                    <!-- <div v-if="concentrado_hallazgos.length > 0"
-                                        class="d-flex flex-wrap justify-content-between align-items-center py-3 px-2">
-                                        <span class="text-muted" style="font-size: 0.8rem;">Mostrando registros activos</span>
-                                        <nav aria-label="Paginación de hallazgos">
-                                            <ul class="pagination pagination-sm mb-0 shadow-sm">
-                                                <li class="page-item disabled">
-                                                    <a class="page-link text-secondary" href="#" tabindex="-1" aria-disabled="true">Anterior</a>
-                                                </li>
-                                                <li class="page-item active">
-                                                    <a class="page-link text-white border-0 fw-bold" style="background-color: rgb(137, 0, 0);"
-                                                        href="#">1</a>
-                                                </li>
-                                                <li class="page-item"><a class="page-link text-dark" href="#">2</a></li>
-                                                <li class="page-item"><a class="page-link text-dark" href="#">3</a></li>
-                                                <li class="page-item">
-                                                    <a class="page-link text-dark" href="#">Siguiente</a>
-                                                </li>
-                                            </ul>
-                                        </nav>
-                                    </div> -->
-                    <!-- PAGINACIÓN   ***PENDIENTE DE IMPLEMENTAR -->
+                    <div v-if="concentrado_hallazgos.length > 0"
+                        class=" d-flex flex-wrap justify-content-between align-items-center py-3 gap-2">
+                        <span class="text-muted" style="font-size: 0.8rem;">
+                            Mostrando <strong>{{ rangoInicio }}</strong> - <strong> de </strong> {{ totalRegistros }} hallazgos
+                        </span>
+
+                        <nav aria-label="Paginación de hallazgos" v-if="totalPaginas > 1">
+                            <ul class="pagination pagination-sm mb-0 shadow-sm">
+                                <li class="page-item" :class="{ disabled: paginaActual === 1 }">
+                                    <button class="page-link" :class="paginaActual === 1 ? 'text-secondary' : 'text-dark'"
+                                        @click="cambiarPagina(paginaActual - 1)" :disabled="paginaActual === 1">
+                                        Anterior
+                                    </button>
+                                </li>
+
+                                <li v-for="(pag, idx) in paginasVisibles" :key="idx" class="page-item"
+                                    :class="{ active: pag === paginaActual, disabled: pag === '...' }">
+                                    <span v-if="pag === '...'" class="page-link text-secondary border-0 bg-transparent">...</span>
+                                    <button v-else class="page-link"
+                                        :class="pag === paginaActual ? 'text-white border-0 fw-bold' : 'text-dark'"
+                                        :style="pag === paginaActual ? 'background-color: rgb(137, 0, 0);' : ''"
+                                        @click="cambiarPagina(pag)">
+                                        {{ pag }}
+                                    </button>
+                                </li>
+
+
+                                <li class="page-item" :class="{ disabled: paginaActual === totalPaginas }">
+                                    <button class="page-link" :class="paginaActual === totalPaginas ? 'text-secondary' : 'text-dark'"
+                                        @click="cambiarPagina(paginaActual + 1)" :disabled="paginaActual === totalPaginas">
+                                        Siguiente
+                                    </button>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
                 </div>
             </div>
             <!--FIN CUERPO-->
@@ -1125,6 +1181,12 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Colaborador") {
         const vue3 = {
             data() {
                 return {
+                    busquedaGlobal: '',
+                    timerBusqueda: null,
+                    paginaActual: 1,
+                    registrosPorPagina: 50,
+                    totalRegistros: 0,
+                    totalPaginas: 1,
                     seguimiento: false,
                     select_planta: '',
                     concentrado_colaboradores:[],
@@ -1294,6 +1356,36 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Colaborador") {
             },
 
             computed: {
+                rangoInicio(){
+                    if (this.totalRegistros === 0) return 0;
+
+                    return ((this.paginaActual - 1) * this.registrosPorPagina) + 1;
+                },
+                rangoFin(){
+                    return Math.min(this.paginaActual * this.registrosPorPagina, this.totalRegistros);
+                },
+                paginasVisibles(){
+                    const total = this.totalPaginas;
+                    const actual = this.paginaActual;
+                    const paginas = [];
+
+                    if (total <= 7) {
+                        for (let i = 1; i <= total; i++) paginas.push(i);
+                    } else {
+                        paginas.push(1);
+                        if (actual > 3) paginas.push('...');
+                        const inicio = Math.max(2, actual - 1);
+                        const fin = Math.min(total - 1, actual + 1);
+
+                        for (let i = inicio; i <= fin; i++) paginas.push(i);
+
+                        if (actual < total - 2) paginas.push('...');
+
+                        paginas.push(total);
+                    }
+
+                    return paginas;
+                },
                 accionesHallazgos() {
                     return (hallazgo) => {
                         const usuario = Number(hallazgo.iniciado_por) === Number(this.idUsuarioActual)
@@ -1504,12 +1596,38 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Colaborador") {
                 },
 
                 misHallazgos() {
+                    this.concentrado_hallazgos = [];
                     this.bandera_misHallazgosOconcentrado = 'MisHallazgos';
                     this.consultar_hallazgos();
                 },
 
                 concentradoHallazgos() {
+                    this.concentrado_hallazgos = [];
                     this.bandera_misHallazgosOconcentrado = 'Concentrado';
+                    this.paginaActual = 1;
+                    this.busquedaGlobal = '';
+                    this.consultar_hallazgos_concentrado();
+                },
+                filtrarHallazgosGlobal(){
+                    clearTimeout(this.timerBusqueda);
+
+                    this.timerBusqueda = setTimeout(() => {
+                        this.paginaActual = 1;
+                        this.consultar_hallazgos_concentrado();
+                    });
+                },
+                limpiarBusquedaGlobal(){
+                    clearTimeout(this.timerBusqueda);
+                    this.busquedaGlobal = '';
+                    this.paginaActual = 1;
+                    this.consultar_hallazgos_concentrado();
+                },
+                cambiarPagina(nuevaPagina) {
+                    if (nuevaPagina < 1 || nuevaPagina > this.totalPaginas || nuevaPagina === this.paginaActual) {
+                        return;
+                    }
+
+                    this.paginaActual = nuevaPagina;
                     this.consultar_hallazgos_concentrado();
                 },
 
@@ -1755,33 +1873,41 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Colaborador") {
 
                 /*----- Consultar hallazgos para la tabla -----*/
                 consultar_hallazgos_concentrado() {
+                    this.concentradoHallazgoCargando = true;
+                    this.concentrado_hallazgos = [];
 
-                // this.concentradoHallazgoCargando = true;
-                    const data = {}
+                    const data = {
+                        pagina: this.paginaActual,
+                        limite: this.registrosPorPagina,
+                        busqueda: this.busquedaGlobal.trim()
+                    };
 
                     if (this.esResponsableHallazgo === true) {
-                        data.tipo = 'responsableHallazgo'
+                        data.tipo = 'responsableHallazgo';
                     } else {
-                        data.tipo = 'admin'
+                        data.tipo = 'admin';
                     }
 
                     axios.post('consultar_hallazgos_syma.php', data)
                         .then(response => {
-                            // this.concentradoHallazgoCargando = false;
+                            const registros = response.data.datos || [];
+                            this.totalRegistros = response.data.total || 0;
+                            this.totalPaginas = response.data.totalPaginas || 1;
+                            this.paginaActual = response.data.pagina || 1;
 
-                            this.listaFiltrada = response.data.filter((item, index, self) =>
+                            this.listaFiltrada = registros.filter((item, index, self) =>
                                 index === self.findIndex((t) => t.id === item.id)
                             );
-                            this.concentrado_hallazgos = this.listaFiltrada
+                            this.concentrado_hallazgos = this.listaFiltrada;
 
                             this.objetoCantImgBD = this.concentrado_hallazgos.map(item => ({
                                 id: item.id,
                                 cant_img_evidencia: item.cant_img_evidencia
-                            }))
-
+                            }));
                         }).catch(error => {
-                            // this.concentradoHallazgoCargando = false;
-                            console.log("Error en axios");
+                            console.log("Error en axios", error);
+                        }).finally(() => {
+                            this.concentradoHallazgoCargando = false;
                         })
                 },
 
