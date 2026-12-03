@@ -1357,7 +1357,7 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                         </div>
 
                         <div class="concentrado-toolbar">
-                            <div>
+                            <div class="d-flex align-items-center gap-3">
                                 <div class="form-check form-switch m-0" v-if="bandera_paginacion == true">
                                     <input
                                         class="form-check-input"
@@ -1374,27 +1374,47 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                                         Ver todo
                                     </label>
                                 </div>
+
+                                <span v-if="busquedaConcentrado.trim() !== ''" class="badge-filtro-activo">
+                                    {{ totalCoincidenciasConcentrado }} resultado(s)
+                                </span>
                             </div>
 
-                            <div>
-                                <button class="btn-concentrado-nuevo" @click="agregar_nueva_sugerencia, mostrar_id(0)">
-                                    <i class="bi bi-plus-circle-fill"></i> Nueva Sugerencia
+                            <div class="concentrado-buscador-box">
+                                <i class="bi bi-search concentrado-buscador-icon"></i>
+                                <input
+                                    type="text"
+                                    class="input-buscador-concentrado"
+                                    v-model="busquedaConcentrado"
+                                    @input="filtrarConcentradoGlobal"
+                                    placeholder="Filtrar por folio, sugerencia, colaborador, planta, área, status...">
+                                <button
+                                    v-if="busquedaConcentrado !== ''"
+                                    type="button"
+                                    class="btn-limpiar-buscador"
+                                    title="Limpiar filtro"
+                                    @click="limpiarFiltroConcentrado">
+                                    <i class="bi bi-x-lg"></i>
                                 </button>
                             </div>
 
-                            <div v-if="ventana == 'principalMejora' || ventana == 'concentrado'">
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <button class="btn-concentrado-nuevo" @click="agregar_nueva_sugerencia, mostrar_id(0)">
+                                    <i class="bi bi-plus-circle-fill"></i> Nueva Sugerencia
+                                </button>
+
                                 <div class="concentrado-paginacion" v-if="bandera_paginacion == true">
-                                    <button type="button" class="btn-pag" title="Primera página" :disabled="arregloPosicionPagina < 1 || (ver_todo == true && ventana == 'concentrado')" @click="primerPagina()">
+                                    <button type="button" class="btn-pag" title="Primera página" :disabled="arregloPosicionPagina < 1 || ver_todo == true" @click="primerPagina()">
                                         <i class="bi bi-chevron-bar-left"></i>
                                     </button>
-                                    <button type="button" class="btn-pag" title="Anterior" :disabled="arregloPosicionPagina < 1 || (ver_todo == true && ventana == 'concentrado')" @click="retrocederPagina()">
+                                    <button type="button" class="btn-pag" title="Anterior" :disabled="arregloPosicionPagina < 1 || ver_todo == true" @click="retrocederPagina()">
                                         <i class="bi bi-chevron-left"></i>
                                     </button>
                                     <span class="pag-indicador">{{ arregloPosicionPagina + 1 }}</span>
-                                    <button type="button" class="btn-pag" title="Siguiente" :disabled="arregloPosicionPagina == total_paginas-1 || (ver_todo == true && ventana == 'concentrado')" @click="avanzarPagina()">
+                                    <button type="button" class="btn-pag" title="Siguiente" :disabled="arregloPosicionPagina >= total_paginas - 1 || ver_todo == true" @click="avanzarPagina()">
                                         <i class="bi bi-chevron-right"></i>
                                     </button>
-                                    <button type="button" class="btn-pag" title="Última página" :disabled="arregloPosicionPagina == total_paginas-1 || (ver_todo == true && ventana == 'concentrado')" @click="ultimaPagina()">
+                                    <button type="button" class="btn-pag" title="Última página" :disabled="arregloPosicionPagina >= total_paginas - 1 || ver_todo == true" @click="ultimaPagina()">
                                         <i class="bi bi-chevron-bar-right"></i>
                                     </button>
                                 </div>
