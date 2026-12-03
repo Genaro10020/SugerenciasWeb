@@ -8,6 +8,47 @@
 
     include "conexionGhoner.php";
 
+    function filtroGlobal($palabra) {
+        $like = "\%" . $palabra . "%";
+
+        $columnas = [
+            "folio",
+            "nombre_sugerencia",
+            "sindicalizado_empleado",
+            "status",
+            "causa_no_factibilidad",
+            "situacion_actual",
+            "idea_propuesta",
+            "CAST(numero_nomina AS CHAR)",
+            "colaborador",
+            "puesto",
+            "planta",
+            "area",
+            "area_participante",
+            "subarea",
+            "impacto_primario",
+            "impacto_secundario",
+            "tipo_de_desperdicio",
+            "objetivo_de_calidad_ma",
+            "fecha_de_sugerencia",
+            "fecha_de_inicio",
+            "fecha_compromiso",
+            "fecha_real_cierre",
+            "analista_de_factibilidad",
+            "impacto_planeado",
+            "impacto_real",
+            "creado_por",
+            "modificado_por",
+            "CAST(cumplimiento AS CHAR)"
+        ];
+
+        $condiciones = array_map(fn($col) => "$col LIKE ?", $columnas);
+        $where = " WHERE (" . implode(" OR ", $condiciones) . ")";
+        $tipos = str_repeat('s', count($columnas)); $params = array_fill(0, count($columnas), $like);
+
+        return [$where, $tipos, $params]
+    }
+
     if($accion == 'acomodar'){
         $consulta = "SELECT * FROM concentrado_sugerencias ORDER BY
         CASE 
