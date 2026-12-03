@@ -1577,6 +1577,12 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                                 </thead>
 
                                 <tbody v-if="loanding===false">
+                                    <tr v-if="concentrado_sugerencias.length === 0">
+                                        <td colspan="32" class="text-center py-5 text-muted">
+                                            <i class="bi bi-search fs-4 d-block mb-2 opacity-50"></i>
+                                            No se encontraron sugerencias que coincidan con <b>"{{ busquedaConcentrado }}"</b>.
+                                        </td>
+                                    </tr>
                                     <tr v-show="nueva_sugerencia" class="fila-nueva-sugerencia">
                                         <td class="col-sticky-acciones">
                                             <div class="acciones-cell-grupo">
