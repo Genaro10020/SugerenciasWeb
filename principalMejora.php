@@ -3324,8 +3324,49 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
 
         },
         methods:{
+        filtrarConcentradoGlobal() {
+            clearTimeout(this.timerBusquedaConcentrado);
+            this.timerBusquedaConcentrado = setTimeout(() => {
+                this.arregloPosicionPagina = 0;
 
+                if (this.busquedaConcentrado.trim() === '') {
+                    this.limpiarFiltroConcentrado();
 
+                    return;
+                }
+                this.ejecutarBusquedaConcentrado(0);
+            }, 3800);
+        },
+        ejecutarBusquedaConcentrado(offset) {
+            this.loanding = true;
+            axios.post('consulta_concentrado_sugerencias.php',  {
+                accion: 'buscar',
+                numero_pagina: offset,
+                palabra: this.busquedaConcentrado.trim(),
+                sin_limite: this.ver_todo
+            }).then(response => {
+                this.concentrado_sugerencias = response.data.datos || [];
+                this.totalCoincidenciasConcentrado = response.data.total || 0;
+                const calcPagina = Math.ceil(this.totalCoincidenciasConcentrado / this.cantidad_p_pagina);
+                this.total_paginas = calcPagina > 0 ? calcPagina : 1;
+            }).catch(error => {
+                console.log(error);
+            }).finally(() => {
+                this.loanding = false;
+            });
+        },
+        limpiarFiltroConcentrado() {
+            clearTimeout(this.timerBusquedaConcentrado);
+            this.busquedaConcentrado = '';
+            this.totalCoincidenciasConcentrado = 0;
+            this.arregloPosicionPagina = 0;
+            this.consultando_total_sugerencias();
+            if (this.ver_todo) {
+                this.verTodo();
+            } else {
+                this.consultado_concentrado();
+            }
+        },
 
     mostrar(dato){
         this.ventana=dato;
