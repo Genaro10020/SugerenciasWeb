@@ -1349,502 +1349,753 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                         <!--fin cinta apartado-->
                     </div>     
                    <!--////////////////////////////////////////////////////////APARTADO CONCENTRADO DE SUGERENCIAS-->
-                   <div v-else-if="ventana=='concentrado'" v-cloak>
-                       <!--cinta apartado-->
-                            <div class="row justify-content-center align-items-start ">
-                                <div class="cintilla col-12 text-center">
-                                   <b> CONCENTRADO DE SUGERENCIAS </b>
+                    <div v-else-if="ventana=='concentrado'" v-cloak>
+                        <div class="row justify-content-center align-items-start">
+                            <div class="cintilla col-12 text-center">
+                                <b>CONCENTRADO DE SUGERENCIAS</b>
+                            </div>
+                        </div>
+
+                        <div class="concentrado-toolbar">
+                            <div>
+                                <div class="form-check form-switch m-0" v-if="bandera_paginacion == true">
+                                    <input
+                                        class="form-check-input"
+                                        type="checkbox"
+                                        role="switch"
+                                        id="flexSwitchCheckChecked"
+                                        v-model="ver_todo"
+                                        @change="verTodo()"
+                                        checked>
+                                    <label
+                                        class="form-check-label fw-semibold text-secondary"
+                                        for="flexSwitchCheckChecked"
+                                        style="font-size: 0.85rem;">
+                                        Ver todo
+                                    </label>
                                 </div>
                             </div>
-                        <!--fin cinta apartado-->
-                        <div class="text-center row pt-1">
-                            <div class="d-flex justify-content-start col-3"> <!--style=" padding-top:10px; padding-left:10px;"-->
-                                <div class="form-check form-switch" v-if="bandera_paginacion == true" > <!-- -->
-                                    <input class="form-check-input" type="checkbox" role="switch" id="flexSwitchCheckChecked" v-model="ver_todo" @change="verTodo()" checked>
-                                    <label class="form-check-label" for="flexSwitchCheckChecked" style="font-size:13px;">Ver todo</label>
-                                </div>
+
+                            <div>
+                                <button class="btn-concentrado-nuevo" @click="agregar_nueva_sugerencia, mostrar_id(0)">
+                                    <i class="bi bi-plus-circle-fill"></i> Nueva Sugerencia
+                                </button>
                             </div>
-                            <div class="col-6 text-center inline-block">
-                                    <div>
-                                        <button class="boton-nuevo" @click="agregar_nueva_sugerencia, mostrar_id(0)"><i class="bi bi-plus-circle"></i> Nueva Sugerencia</button>
-                                    </div>
-                                </div>
-                            <div class="col-3" v-if="ventana == 'principalMejora' || ventana == 'concentrado'">
-                                <div class="text-center" v-if="bandera_paginacion == true" style="height:5vh; width:100%; background-color: #ffffff">
-                                    <button type="button" class="btn btn-primary me-1" :disabled="arregloPosicionPagina < 1 || (ver_todo == true && ventana == 'concentrado')" @click="primerPagina()" style="height:20px; padding:0px; width:20px;">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" class="d-flex align-items-center bi bi-chevron-bar-left" viewBox="0 0 15 15">
-                                        <path fill-rule="evenodd" d="M11.854 3.646a.5.5 0 0 1 0 .708L8.207 8l3.647 3.646a.5.5 0 0 1-.708.708l-4-4a.5.5 0 0 1 0-.708l4-4a.5.5 0 0 1 .708 0M4.5 1a.5.5 0 0 0-.5.5v13a.5.5 0 0 0 1 0v-13a.5.5 0 0 0-.5-.5"/>
-                                        </svg>
+
+                            <div v-if="ventana == 'principalMejora' || ventana == 'concentrado'">
+                                <div class="concentrado-paginacion" v-if="bandera_paginacion == true">
+                                    <button type="button" class="btn-pag" title="Primera página" :disabled="arregloPosicionPagina < 1 || (ver_todo == true && ventana == 'concentrado')" @click="primerPagina()">
+                                        <i class="bi bi-chevron-bar-left"></i>
                                     </button>
-                                    <button type="button" class="btn btn-primary me-1" :disabled="arregloPosicionPagina < 1 || (ver_todo == true && ventana == 'concentrado')" @click="retrocederPagina()" style="height:20px; padding:0px; width:20px;">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" class="d-flex align-items-center bi bi-chevron-left" viewBox="0 0 14 14">
-                                        <path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0"/>
-                                        </svg>
+                                    <button type="button" class="btn-pag" title="Anterior" :disabled="arregloPosicionPagina < 1 || (ver_todo == true && ventana == 'concentrado')" @click="retrocederPagina()">
+                                        <i class="bi bi-chevron-left"></i>
                                     </button>
-                                    <button type="button" class="btn btn-primary me-1" :disabled="arregloPosicionPagina == total_paginas-1 || (ver_todo == true && ventana == 'concentrado')" @click="avanzarPagina()" style="height:20px; padding:0px; width:20px;">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" class="d-flex align-items-center bi bi-chevron-right" viewBox="0 0 14 14">
-                                        <path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708"/>
-                                        </svg>
+                                    <span class="pag-indicador">{{ arregloPosicionPagina + 1 }}</span>
+                                    <button type="button" class="btn-pag" title="Siguiente" :disabled="arregloPosicionPagina == total_paginas-1 || (ver_todo == true && ventana == 'concentrado')" @click="avanzarPagina()">
+                                        <i class="bi bi-chevron-right"></i>
                                     </button>
-                                    <button type="button" class="btn btn-primary me-1" :disabled="arregloPosicionPagina == total_paginas-1 || (ver_todo == true && ventana == 'concentrado')" @click="ultimaPagina()" style="height:20px; padding:0px; width:20px;">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" class="d-flex align-items-center bi bi-chevron-bar-right" viewBox="0 0 15 15">
-                                        <path fill-rule="evenodd" d="M4.146 3.646a.5.5 0 0 0 0 .708L7.793 8l-3.647 3.646a.5.5 0 0 0 .708.708l4-4a.5.5 0 0 0 0-.708l-4-4a.5.5 0 0 0-.708 0M11.5 1a.5.5 0 0 1 .5.5v13a.5.5 0 0 1-1 0v-13a.5.5 0 0 1 .5-.5"/>
-                                        </svg>
+                                    <button type="button" class="btn-pag" title="Última página" :disabled="arregloPosicionPagina == total_paginas-1 || (ver_todo == true && ventana == 'concentrado')" @click="ultimaPagina()">
+                                        <i class="bi bi-chevron-bar-right"></i>
                                     </button>
-                                    <div v-if="bandera_paginacion == true"class="text-center" style="color:#0000FF;font-size:13px;"><u><b>{{arregloPosicionPagina+1}}</b></u></div>
                                 </div>
                             </div>
                         </div>
-                            <!-- contenido principal gonher-->
-                            <div class="row m-lg-2">
-                            <div class="div-scroll mt-3 ">
-                                    <table class="table tablaConcentrado table-striped table-bordered" style="height:10px; ">
-                                        <thead class="encabezado-tabla text-center">
-                                            <tr class="text-light bg-secondary">
-                                            <th scope="col" class="sticky bg-white text-dark ">Edit:Cancel/Save </th>
-                                            <th scope="col">#</th>
-                                            <th scope="col">%Cumplimiento</th>
-                                            <th scope="col">Tipo Empleado</th>
-                                            <th scope="col">Nombre sugerencias <span v-show="nueva_sugerencia==true || actualizar_sugerencia!=''" class="badge bg-primary">*</span></th>
-                                            <th scope="col">Folio <span v-show="nueva_sugerencia==true || actualizar_sugerencia!=''" class="badge bg-primary">*</span></th>
-                                            <th scope="col">Status</th>
-                                            <th scope="col">Causa de No factibidad</th>
-                                            <th scope="col">Situación Actual <span v-show="nueva_sugerencia==true || actualizar_sugerencia!=''" class="badge bg-primary">*</span></th>
-                                            <th scope="col">Idea Propuesta <span v-show="nueva_sugerencia==true || actualizar_sugerencia!=''" class="badge bg-primary">*</span></th>
-                                            <th scope="col">No. de Nomina <span v-show="nueva_sugerencia==true || actualizar_sugerencia!=''" class="badge bg-primary">*</span></th>
-                                            <th scope="col">Colaborador <span v-show="nueva_sugerencia==true || actualizar_sugerencia!=''" class="badge bg-primary">*</span></th> 
-                                            <th scope="col">Puesto <span v-show="nueva_sugerencia==true || actualizar_sugerencia!=''" class="badge bg-primary">*</span></th>
-                                            <th scope="col">Planta <span v-show="nueva_sugerencia==true || actualizar_sugerencia!=''" class="badge bg-primary">*</span><br>
-                                                <button class="rounded-2 bg-success border-dark font-monospace text-light" style="font-weight: bold" data-bs-toggle="modal" data-bs-target="#modal" @click="modal_nueva_eliminar('Agregar','Planta')">Agregar +</button> &nbsp
-                                                <button class="rounded-2 bg-danger border-dark  font-monospace text-light"  style="font-weight: bold" data-bs-toggle="modal" data-bs-target="#modal" @click="modal_nueva_eliminar('Eliminar','Planta')">Eliminar -</button>
-                                            </th>
-                                            <th scope="col">Área <span v-show="nueva_sugerencia==true || actualizar_sugerencia!=''" class="badge bg-primary">*</span><br>
-                                                <button class="rounded-2 bg-success border-dark  font-monospace text-light"  style="font-weight: bold" data-bs-toggle="modal" data-bs-target="#modal" @click="modal_nueva_eliminar('Agregar','Area')">Agregar +</button> &nbsp
-                                                <button class="rounded-2 bg-danger border-dark  font-monospace text-light"  style="font-weight: bold" data-bs-toggle="modal" data-bs-target="#modal" @click="modal_nueva_eliminar('Eliminar','Area')">Eliminar -</button></th>
-                                            </th>
-                                            <th scope="col">Área del Participante <span v-show="nueva_sugerencia==true || actualizar_sugerencia!=''" class="badge bg-primary">*</span><br>
-                                                <button class="rounded-2 bg-success border-dark  font-monospace text-light"  style="font-weight: bold" data-bs-toggle="modal" data-bs-target="#modal" @click="modal_nueva_eliminar('Agregar','Area Participante')">Agregar +</button> &nbsp
-                                                <button class="rounded-2 bg-danger border-dark  font-monospace text-light"  style="font-weight: bold" data-bs-toggle="modal" data-bs-target="#modal" @click="modal_nueva_eliminar('Eliminar','Area Participante')">Eliminar -</button></th>
-                                            <th scope="col">Subárea <span v-show="nueva_sugerencia==true || actualizar_sugerencia!=''" class="badge bg-primary">*</span><br>
-                                                <button class="rounded-2 bg-success border-dark  font-monospace text-light"  style="font-weight: bold" data-bs-toggle="modal" data-bs-target="#modal" @click="modal_nueva_eliminar('Agregar','Subarea')">Agregar +</button> &nbsp
-                                                <button class="rounded-2 bg-danger border-dark  font-monospace text-light"  style="font-weight: bold" data-bs-toggle="modal" data-bs-target="#modal" @click="modal_nueva_eliminar('Eliminar','Subarea')">Eliminar -</button></th>
-                                            <th scope="col">Impacto Primario <!--<span v-show="nueva_sugerencia==true || actualizar_sugerencia!=''" class="badge bg-primary">*</span>--><br v-show="nueva_sugerencia!=true">
-                                                <button v-show="nueva_sugerencia!=true" class="rounded-2 bg-success border-dark  font-monospace text-light"  style="font-weight: bold" data-bs-toggle="modal" data-bs-target="#modal" @click="modal_nueva_eliminar('Agregar','Impacto')">Agregar +</button> &nbsp
-                                                <button v-show="nueva_sugerencia!=true" class="rounded-2 bg-danger border-dark  font-monospace text-light"  style="font-weight: bold" data-bs-toggle="modal" data-bs-target="#modal" @click="modal_nueva_eliminar('Eliminar','Impacto')">Eliminar -</button></th>
-                                            <th scope="col">Impacto Secundario <!--<span v-show="nueva_sugerencia==true || actualizar_sugerencia!=''" class="badge bg-primary">*</span>--><br v-show="nueva_sugerencia!=true">
-                                                <button v-show="nueva_sugerencia!=true" class="rounded-2 bg-success border-dark  font-monospace text-light"  style="font-weight: bold" data-bs-toggle="modal" data-bs-target="#modal" @click="modal_nueva_eliminar('Agregar','Impacto')">Agregar +</button> &nbsp
-                                                <button v-show="nueva_sugerencia!=true" class="rounded-2 bg-danger border-dark  font-monospace text-light"  style="font-weight: bold" data-bs-toggle="modal" data-bs-target="#modal" @click="modal_nueva_eliminar('Eliminar','Impacto')">Eliminar -</button></th>
-                                            <th scope="col">Tipo de Desperdicio <!--<span v-show="nueva_sugerencia==true || actualizar_sugerencia!=''" class="badge bg-primary">*</span>--><br v-show="nueva_sugerencia!=true">
-                                                <button v-show="nueva_sugerencia!=true" class="rounded-2 bg-success border-dark  font-monospace text-light"  style="font-weight: bold" data-bs-toggle="modal" data-bs-target="#modal" @click="modal_nueva_eliminar('Agregar','Desperdicio')">Agregar +</button> &nbsp
-                                                <button v-show="nueva_sugerencia!=true" class="rounded-2 bg-danger border-dark font-monospace text-light"  style="font-weight: bold" data-bs-toggle="modal" data-bs-target="#modal" @click="modal_nueva_eliminar('Eliminar','Desperdicio')">Eliminar -</button></th>
-                                            <th scope="col">Objetivos de Calidad M.A. <!--<span v-show="nueva_sugerencia==true || actualizar_sugerencia!=''" class="badge bg-primary">*</span>--><br v-show="nueva_sugerencia!=true">
-                                                <button v-show="nueva_sugerencia!=true" class="rounded-2 bg-success border-dark  font-monospace text-light"  style="font-weight: bold" data-bs-toggle="modal" data-bs-target="#modal" @click="modal_nueva_eliminar('Agregar','Calidad')">Agregar +</button> &nbsp
-                                                <button v-show="nueva_sugerencia!=true" class="rounded-2 bg-danger border-dark font-monospace text-light"  style="font-weight: bold" data-bs-toggle="modal" data-bs-target="#modal" @click="modal_nueva_eliminar('Eliminar','Calidad')">Eliminar -</button></th>
-                                            <th scope="col">Fecha de Sugerencia <span v-show="nueva_sugerencia==true || actualizar_sugerencia!=''" class="badge bg-primary">*</span></th>
-                                            <th scope="col">Fecha de Inicio <span v-show="nueva_sugerencia==true || actualizar_sugerencia!=''" class="badge bg-primary">*</span></th>
-                                            <th scope="col">Fecha Compromiso</th>
-                                            <th scope="col">Fecha real de cierre</th>
-                                            <th scope="col">Analista de factibilidad <span v-show="nueva_sugerencia==true || actualizar_sugerencia!=''" class="badge bg-primary">*</span><br>
-                                               <!-- <button class="rounded-2 bg-success border-dark  font-monospace text-light"  style="font-weight: bold" data-bs-toggle="modal" data-bs-target="#modal" @click="modal_nueva_eliminar('Agregar','Analista')">Agregar +</button> &nbsp
-                                                <button class="rounded-2 bg-danger border-dark font-monospace text-light"  style="font-weight: bold" data-bs-toggle="modal" data-bs-target="#modal" @click="modal_nueva_eliminar('Eliminar','Analista')">Eliminar -</button></th>-->
-                                            <th scope="col">Impacto Planeado</th>
-                                            <th scope="col">Impacto Real (Cuantitativo)</th>
-                                            <th scope="col">Creado por</th>
-                                            <th scope="col">Creado</th>
-                                            <th scope="col">Modificado por</th>
-                                            <th scope="col">Modificado</th>
-                                            <!--<th scope="col">Eliminar</th>-->
-                                            </tr>
-                                        </thead>
-                                        <tbody v-if="loanding===false">
 
-                                            <!--Nueva Sugerencia-->
-                                            <tr v-show="nueva_sugerencia" class="align-middle bg-info">
-                                                
-                                                <td class="sticky"> 
-                                                    <button type="button" class="btn btn-danger  me-2" title="Cancelar" @click="nueva_sugerencia=false"><i class="bi bi-x-circle" ></i></button>
-                                                    <button type="button" class="btn btn-primary" title="Guardar" @click="guardar_nueva_sugerencia_y_actualizar('nueva','')"><i class="bi bi-check-circle"></i></button>   
-                                                </td>
-                                                <th scope="row">Nueva</th>
-                                                <td><label>0%</label></td>
-                                                <td>
-                                                    <select class="inputs-concentrado" v-model="var_sindicalizado_empleado">
-                                                        <option value="" disabled>Seleccione tipo empleado...</option>
-                                                        <option>Sindicalizado</option>
-                                                        <option>Empleado</option>
-                                                    </select>
-                                                </td> 
-                                                
-                                                <td><textarea class="inputs-concentrado text-area" type="text"  name="nombre_sugerencia" v-model="var_nombre_sugerencias"></textarea></td>
-                                                <td><input class="inputs-concentrado" type="text" v-model="var_folio"></input></td>
-                                                <td><label>En Factibilidad</label></td>
-                                                <td><!--<textarea class="inputs-concentrado text-area" type="text"  v-model="var_causa_no_factibilidad" >{{var_causa_no_factibilidad}}</textarea>--></td>
-                                                <td><textarea class="inputs-concentrado text-area" type="text" v-model="var_situacion_actual" ></textarea></td>
-                                                <td><textarea class="inputs-concentrado text-area" type="text"  v-model="var_idea_propuesta" ></textarea></td>
-                                                <td><input class="inputs-concentrado" type="text"  v-model="var_nomina" ></input></td>
-                                                <td><input class="inputs-concentrado" type="text"  v-model="var_colaborador" ></input></td>
-                                                <td><input class="inputs-concentrado" type="text"  v-model="var_puesto" ></input></td>
-                                                <td>
-                                                    <select class="inputs-concentrado" v-model="var_planta" >
-                                                            <option value=""  disabled>Seleccione la planta...</option>
-                                                            <option v-for="planta in lista_planta" :key="planta.planta" :value="planta.planta">{{planta.planta}}</option>
-                                                    </select>
-                                                </td>
-                                                <td>
-                                                    <select class="inputs-concentrado" v-model="var_area">
-                                                            <option value="" disabled>Seleccione el área...</option>
-                                                            <option v-for="area in lista_area" :key="area.area" :value="area.area">{{area.area}}</option>
-                                                    </select>
-                                                </td>
-                                                <td>
-                                                    <select class="inputs-concentrado" v-model="var_area_participante">
-                                                        <option value="" disabled>Seleccione área participante...</option>
-                                                        <option v-for="area_participante in lista_area_participante" :key="area_participante.area_participante" :value="area_participante.area_participante">{{area_participante.area_participante}}</option>
-                                                    </select>
-                                                </td>
-                                                <td>
-                                                    <select class="inputs-concentrado" v-model="var_subarea">
-                                                        <option value="" disabled>Seleccione Subárea...</option>
-                                                        <option v-for="subarea in lista_subarea" :key="subarea.subarea" :value="subarea.subarea">{{subarea.subarea}}</option>
-                                                    </select>
-                                                </td>
-                                                <td>
-                                                    <!--<select class="inputs-concentrado" v-model="var_impacto_primario">
-                                                        <option value="" disabled>Seleccione impacto primario...</option>
-                                                        <option v-for="impacto_primario in lista_impacto_primario" :key="impacto_primario.impacto" :value="impacto_primario.impacto">{{impacto_primario.impacto}}</option>
-                                                    </select>-->
-                                                </td>
-                                                <td>
-                                                    <!--<select class="inputs-concentrado" v-model="var_impacto_secundario">
-                                                        <option value="" disabled>Seleccione impacto secundario...</option>
-                                                        <option v-for="impacto_secundario in lista_impacto_secundario" :key="impacto_secundario.impacto" :value="impacto_secundario.impacto">{{impacto_secundario.impacto}}</option>
-                                                    </select>-->
-                                                </td>
-                                                <td>
-                                                   <!-- <select class="inputs-concentrado" v-model="var_tipo_desperdicio">
-                                                        <option value="" disabled>Seleccione tipo desperdicio..</option>
-                                                        <option v-for="tipo_desperdicio in lista_tipo_desperdicio" :key="tipo_desperdicio.tipo_de_desperdicio" :value="tipo_desperdicio.tipo_de_desperdicio">{{tipo_desperdicio.tipo_de_desperdicio}}</option>
-                                                    </select>-->
-                                                </td>
-                                                <td>
-                                                <!--<div  class="inputs-concentrado" style="overflow-y: scroll; max-height:50px;">
-                                                <label>{{var_objetivo_de_calidadMA}}</label>
-                                                    <ul>
-                                                        <li v-for="objetivo_de_calidad in objetivo_de_calidadMA">
-                                                            <input type="checkbox" :value="objetivo_de_calidad.objetivos_de_calidad" v-model="var_objetivo_de_calidadMA">
-                                                            <label for="objetivo_de_calidad">{{objetivo_de_calidad.objetivos_de_calidad}}</label>
-                                                        </li>
-                                                    </ul>
-                                                </div>-->
-                                                </td>
-                                                <td><input class="inputs-concentrado" type="date" v-model="var_fecha_sugerencia" name="fecha_de_sugerencias" ></input></td>
-                                                <td><input class="inputs-concentrado" type="date" v-model="var_fecha_inicio"  name="fecha_de_inicio" ></input></td>
-                                                <td><!--<input class="inputs-concentrado" type="date" v-model="var_fecha_compromiso"  name="fecha_compromiso" ></input>--></td>
-                                                <td><!--<input class="inputs-concentrado" type="date" v-model="var_fecha_real_de_cierre"  name="fecha_real_de_cierre" ></input>--></td>
-                                                <td>
-                                                    <select class="inputs-concentrado" v-model="var_usuario_y_analista_de_factibilidad" >
-                                                        <option value="" disabled>Seleccione Analista..</option>
-                                                        <option v-for="factibilidad in lista_usuarios_y_analistas_factibilidad" :key="factibilidad.nombre" :value="factibilidad.nombre">{{factibilidad.nombre}}</option>
-                                                    </select>
-                                                </td>
-                                                <td><!--<input class="inputs-concentrado" type="text" v-model="var_impacto_planeado" name="impacto planeado" >--></input></td>
-                                                <td><!--<input class="inputs-concentrado" type="text" v-model="var_impacto_real" name="impacto_real" >--></input></td>
-                                                <td><label>{{usuario}}</label></td>
-                                                <td><label><?php echo date("d-m-Y"); ?></label></td>
-                                                <td></input></td>
-                                                <td></input></td>
-                                                <!--<td><button type="button" class="btn btn-danger" title="Eliminar" @click="nueva_sugerencia=false"><i class="bi bi-trash"></button></i></td>-->
-                                            </tr>
-                                           
-                                            <!--Consulta/Editar Segerencia -->  
-                                            <tr class="align-middle" v-for="(concentrado, index) in concentrado_sugerencias" :key="concentrado.id" >
-                                                <td class="sticky table-striped table-bordered">
-                                                    <button type="button" class="btn btn-danger me-2" title="Cancelar" @click="mostrar_id('')" v-if="actualizar_sugerencia==index+1"><i class="bi bi-x-circle" ></i></button>
-                                                    <button type="button" class="btn btn-primary" title="Guardar" @click="guardar_nueva_sugerencia_y_actualizar('actualizar',concentrado.id)" v-if="actualizar_sugerencia==index+1"><i class="bi bi-check-circle"></i></button>
-                                                    <button type="button" class="btn btn-warning" title="Actualizar" @click="mostrar_id(index+1)" v-else><i class="bi bi-pen" ></i></button>
-                                                    <button v-show="concentrado.cantidadDOC == 0" type="button" class="btn btn-secondary  ms-2" title="Subir Sugerencia"  @click="modal_subir_ver_documentos('Subir',concentrado.id,concentrado.folio,'sugerencia',concentrado.cantidadDOC)"><i class="bi bi-paperclip"></i>{{concentrado.cantidadDOC}}</button>
-                                                    <button v-show="concentrado.cantidadDOC != 0" type="button" class="btn btn-success  ms-2" title="Subir Sugerencia"  @click="modal_subir_ver_documentos('Subir',concentrado.id,concentrado.folio,'sugerencia',concentrado.cantidadDOC)"><i class="bi bi-paperclip"></i>{{concentrado.cantidadDOC}}</button>
-                                                    <!--Deshabilitar btn si no esta al 99% el plan (100% actividades)-->
-                                                    <button v-show="concentrado.cumplimiento < 99 && concentrado.cumplimiento =='' || !(concentrado.status=='En Implementación' || concentrado.status=='Implementada')" type="button" class="btn btn-secondary  ms-2" title="Subir PPT(Deshabilitado)" disabled><i class="bi bi-paperclip"></i>{{concentrado.cantidadPPT}}</button> <!--AQUII-->
-                                                    <button v-show="concentrado.cantidadPPT == 0 && concentrado.cumplimiento >= 99 && concentrado.status=='En Implementación' || concentrado.cantidadPPT == 0 && concentrado.cumplimiento >= 99 && concentrado.status=='Implementada'"  type="button" class="btn btn-secondary  ms-2" title="Subir PPT"  @click="modal_subir_ver_documentos('Subir',concentrado.id,concentrado.folio,'ppt',concentrado.cantidadPPT,concentrado.cumplimiento,index,concentrado.status_PPT)"><i class="bi bi-paperclip"></i>{{concentrado.cantidadPPT}}</button>
-                                                    <button v-show="concentrado.cantidadPPT != 0 && concentrado.status=='En Implementación' || concentrado.cantidadPPT != 0 && concentrado.cumplimiento >= 99 && concentrado.status=='Implementada'" type="button" class="btn btn-success  ms-2" title="Subir PPT"  @click="modal_subir_ver_documentos('Subir',concentrado.id,concentrado.folio,'ppt',concentrado.cantidadPPT,concentrado.cumplimiento,index,concentrado.status_PPT)"><i class="bi bi-paperclip"></i>{{concentrado.cantidadPPT}}</button>
-                                                </td>
-                                                <th scope="row">{{(arregloPosicionPagina*cantidad_p_pagina)+(index+1)}}<br><!--{{concentrado.id}}--></th> <!--1904371-->
-                                                <td>
-                                                    <label>{{concentrado.cumplimiento}}%</label>
-                                                    <br>
-                                                    <span v-show="concentrado.status_PPT == 'Por Validar' && concentrado.cumplimiento == '99'" class="badge bg-primary text-white">Pendiente por Revisar</span>
-                                                    <span v-show="concentrado.status_PPT == 'Corregido' && concentrado.cumplimiento == '99'" class="badge bg-primary text-white">Corregido por Analista</span>
-                                                    <span v-show="concentrado.status_PPT == 'Rechazado' && concentrado.cumplimiento == '99'" class="badge bg-warning text-dark">Rechazado. Pendiente a corregir por Analista</span>
-                                                </td>
-                                                <td>
-                                                    <select class="inputs-concentrado" v-model="var_sindicalizado_empleado"  v-if="actualizar_sugerencia==index+1">
-                                                        <option>Sindicalizado</option>
-                                                        <option>Empleado</option>
-                                                    </select>
-                                                    <label v-else>{{concentrado.sindicalizado_empleado}}</label>
-                                                </td> 
-                                                <td><textarea class="inputs-concentrado text-area" type="text"  name="nombre_sugerencia" v-model="var_nombre_sugerencias" v-if="actualizar_sugerencia==index+1"></textarea> <label v-else>{{concentrado.nombre_sugerencia}}</label></td>
-                                                <td><input class="inputs-concentrado" type="text" v-model="var_folio" v-if="actualizar_sugerencia==index+1"></input> <label v-else>{{concentrado.folio}}</label></td>
-                                                <td><label>{{concentrado.status}}</label></td>
-                                                <td class="columna-nofactible text-justify"><!--<textarea class="inputs-concentrado-disabled text-area-disabled" type="text" style="width: 300px;"  v-bind:title="concentrado.causa_no_factibilidad" disabled> {{concentrado.causa_no_factibilidad}}</textarea>-->
-                                                    <label class="text-wrap labels-consulta"> {{concentrado.causa_no_factibilidad}}</label></td>
-                                                <td class="columna-nofactible text-justify"><textarea class="inputs-concentrado text-area" type="text" v-model="var_situacion_actual"  v-if="actualizar_sugerencia==index+1"></textarea>
-                                                    <!--<textarea  v-else class="inputs-concentrado-disabled text-area-disabled" type="text" style="width: 300px;"  v-bind:title="concentrado.situacion_actual" disabled> {{concentrado.situacion_actual}}</textarea>-->
-                                                    <label v-else class="text-wrap labels-consulta"> {{concentrado.situacion_actual}}</label></td>
-                                                </td>
-                                                <td class="columna-nofactible text-justify"><textarea class="inputs-concentrado text-area" type="text"  v-model="var_idea_propuesta"  v-if="actualizar_sugerencia==index+1"></textarea>
-                                                    <!--<textarea  v-else class="inputs-concentrado-disabled text-area-disabled" type="text" style="width: 300px;"  v-bind:title="concentrado.idea_propuesta" disabled> {{concentrado.idea_propuesta}}</textarea>-->
-                                                    <label v-else class="text-wrap labels-consulta"> {{concentrado.idea_propuesta}}</label></td>
-                                                <td><input class="inputs-concentrado" type="text"  v-model="var_nomina"  v-if="actualizar_sugerencia==index+1"></input><label v-else>{{concentrado.numero_nomina}}</label></td>
-                                                <td><input class="inputs-concentrado" type="text"  v-model="var_colaborador"  v-if="actualizar_sugerencia==index+1"><label v-else>{{concentrado.colaborador}}</label></input></td>
-                                                <td><input class="inputs-concentrado" type="text"  v-model="var_puesto"  v-if="actualizar_sugerencia==index+1"><label v-else>{{concentrado.puesto}}</label></input></td>
-                                                <td>
-                                                    <select  class="inputs-concentrado" v-model="var_planta" v-if="actualizar_sugerencia==index+1">
-                                                            <option value=""  disabled>Seleccione la planta...</option>
-                                                            <option v-for="planta in lista_planta" :key="planta.planta" :value="planta.planta">{{planta.planta}}</option>
-                                                    </select>
-                                                    <label v-else>{{concentrado.planta}}</label>
-                                                </td>
-                                                <td>
-                                                    <select class="inputs-concentrado" v-model="var_area" v-if="actualizar_sugerencia==index+1">
-                                                            <option value="" disabled>Seleccione el área...</option>
-                                                            <option v-for="area in lista_area" :key="area.area" :value="area.area">{{area.area}}</option>
-                                                    </select>
-                                                    <label v-else>{{concentrado.area}}</label>
-                                                </td>
-                                                <td>
-                                                    <select class="inputs-concentrado" v-model="var_area_participante" v-if="actualizar_sugerencia==index+1">
-                                                        <option value="" disabled>Seleccione área participante...</option>
-                                                        <option v-for="area_participante in lista_area_participante" :key="area_participante.area_participante" :value="area_participante.area_participante">{{area_participante.area_participante}}</option>
-                                                    </select>
-                                                    <label v-else>{{concentrado.area_participante}}</label>
-                                                </td>
-                                                <td>
-                                                    <select class="inputs-concentrado" v-model="var_subarea" v-if="actualizar_sugerencia==index+1">
-                                                        <option value="" disabled>Seleccione Subárea...</option>
-                                                        <option v-for="subarea in lista_subarea" :key="subarea.subarea" :value="subarea.subarea">{{subarea.subarea}}</option>
-                                                    </select>
-                                                    <label v-else>{{concentrado.subarea}}</label>
-                                                </td>
-                                                <td>
-                                                    <select class="inputs-concentrado" v-model="var_impacto_primario" v-if="actualizar_sugerencia==index+1">
-                                                        <option value="" disabled>Seleccione impacto primario...</option>
-                                                        <option v-for="impacto_primario in lista_impacto_primario" :key="impacto_primario.impacto" :value="impacto_primario.impacto">{{impacto_primario.impacto}}</option>
-                                                    </select>
-                                                    <label v-else>{{concentrado.impacto_primario}}</label>
-                                                </td>
-                                                <td>
-                                                    <select class="inputs-concentrado" v-model="var_impacto_secundario" v-if="actualizar_sugerencia==index+1">
-                                                        <option value="" disabled>Seleccione impacto secundario...</option>
-                                                        <option v-for="impacto_secundario in lista_impacto_secundario" :key="impacto_secundario.impacto" :value="impacto_secundario.impacto">{{impacto_secundario.impacto}}</option>
-                                                    </select>
-                                                    <label v-else>{{concentrado.impacto_secundario}}</label>
-                                                </td>
-                                                <td>
-                                                    <select class="inputs-concentrado" v-model="var_tipo_desperdicio" v-if="actualizar_sugerencia==index+1">
-                                                        <option value="" disabled>Seleccione tipo desperdicio..</option>
-                                                        <option v-for="tipo_desperdicio in lista_tipo_desperdicio" :key="tipo_desperdicio.tipo_de_desperdicio" :value="tipo_desperdicio.tipo_de_desperdicio">{{tipo_desperdicio.tipo_de_desperdicio}}</option>
-                                                    </select>
-                                                    <label v-else>{{concentrado.tipo_de_desperdicio}}</label>
-                                                </td>
-                                                <td>
-                                                <div  class="inputs-concentrado" style="overflow-y: scroll; max-height:50px;"  v-if="actualizar_sugerencia==index+1">
-                                                <label>{{var_objetivo_de_calidadMA}}</label>
-                                                    <ul>
-                                                        <li v-for="objetivo_de_calidad in objetivo_de_calidadMA">
-                                                            <input type="checkbox" :value="objetivo_de_calidad.objetivos_de_calidad" v-model="var_objetivo_de_calidadMA">
-                                                            <label for="objetivo_de_calidad">{{objetivo_de_calidad.objetivos_de_calidad}}</label>
-                                                        </li>
-                                                    </ul>
-                                                </div>
-                                                <label v-else>{{concentrado.objetivo_de_calidad_ma}}</label>
-                                                </td>
-                                                <td><input class="inputs-concentrado" type="date" v-model="var_fecha_sugerencia" v-if="actualizar_sugerencia==index+1"></input><label v-else>{{concentrado.fecha_de_sugerencia}}</label></td>
-                                                <td><input class="inputs-concentrado" type="date" v-model="var_fecha_inicio" v-if="actualizar_sugerencia==index+1"></input><label v-else>{{concentrado.fecha_de_inicio}}</label></td>
-                                                <td><label>{{concentrado.fecha_compromiso}}</label></td>
-                                                <td><label>{{concentrado.fecha_real_cierre}}</label></td>
-                                                <td>
-                                                    <select class="inputs-concentrado" v-model="var_usuario_y_analista_de_factibilidad" v-if="actualizar_sugerencia==index+1">
-                                                        <option value="" disabled>Seleccione analista..</option>
-                                                        <option v-for="analistas_factibilidad in lista_usuarios_y_analistas_factibilidad" :key="analistas_factibilidad.nombre" :value="analistas_factibilidad.nombre">{{analistas_factibilidad.nombre}}</option>
-                                                    </select>
-                                                    <label v-else>{{concentrado.analista_de_factibilidad}}</label>
-                                                </td> 
-                                                <td><input  class="inputs-concentrado" type="text" v-model="var_impacto_planeado" name="impacto planeado" v-if="actualizar_sugerencia==index+1 && concentrado.status=='Implementada'"></input><label v-else>{{concentrado.impacto_planeado}}</label></td>
-                                                <td><input class="inputs-concentrado" type="text" v-model="var_impacto_real" name="impacto_real" v-if="actualizar_sugerencia==index+1 && concentrado.status=='Implementada'"></input><label v-else>{{concentrado.impacto_real}}</label></td>
-                                                <td><label>{{concentrado.creado_por}}</label></td>
-                                                <td><label v-if="actualizar_sugerencia==index+1"><?php echo date("d-m-Y"); ?></label><label v-else>{{concentrado.creado}}</label></td>
-                                                <td>{{concentrado.modificado_por}}</td>
-                                                <td>{{concentrado.modificado}}</td>
-                                                <!--<td><button type="button" class="btn btn-danger" title="Eliminar" @click="eliminar_sugerencia(concentrado.id)"><i class="bi bi-trash"></button></i></td>-->
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                    <div v-if="loanding===true" class="d-flex justify-content-center w-100">
-                                        <img src="img/loading.gif">
-                                    </div>
-                                </div>
+                        <div class="concentrado-table-wrapper">
+                            <table class="tabla-concentrado">
+                                <thead>
+                                    <tr>
+                                        <th scope="col" class="col-sticky-acciones">Acciones / Adjuntos</th>
+                                        <th scope="col">#</th>
+                                        <th scope="col">% Cumplimiento</th>
+                                        <th scope="col">Tipo Empleado</th>
+                                        <th scope="col">
+                                            Nombre Sugerencia
+                                            <span v-show="nueva_sugerencia == true || actualizar_sugerencia != ''" class="badge bg-warning text-dark">*</span>
+                                        </th>
+                                        <th scope="col">
+                                            Folio
+                                            <span v-show="nueva_sugerencia == true || actualizar_sugerencia != ''" class="badge bg-warning text-dark">*</span>
+                                        </th>
+                                        <th scope="col">Status</th>
+                                        <th scope="col">Causa de No Factibilidad</th>
+                                        <th scope="col">
+                                            Situación Actual <span v-show="nueva_sugerencia==true || actualizar_sugerencia!=''" class="badge bg-warning text-dark">*</span>
+                                        </th>
+                                        <th scope="col">
+                                            Idea Propuesta <span v-show="nueva_sugerencia==true || actualizar_sugerencia!=''" class="badge bg-warning text-dark">*</span>
+                                        </th>
+                                        <th scope="col">
+                                            No. de Nómina <span v-show="nueva_sugerencia==true || actualizar_sugerencia!=''" class="badge bg-warning text-dark">*</span>
+                                        </th>
+                                        <th scope="col">
+                                            Colaborador <span v-show="nueva_sugerencia==true || actualizar_sugerencia!=''" class="badge bg-warning text-dark">*</span>
+                                        </th>
+                                        <th scope="col">
+                                            Puesto <span v-show="nueva_sugerencia==true || actualizar_sugerencia!=''" class="badge bg-warning text-dark">*</span>
+                                        </th>
+                                        <th scope="col">
+                                            Planta <span v-show="nueva_sugerencia==true || actualizar_sugerencia !=''" class="badge bg-warning text-dark">*</span>
+                                            <div class="th-acciones-catalago">
+                                                <button class="btn-th-mini btn-th-add" data-bs-toggle="modal" data-bs-target="#modal" @click="modal_nueva_eliminar('Agregar','Planta')">
+                                                    + Agregar
+                                                </button>
+                                                <button class="btn-th-mini btn-th-del" data-bs-toggle="modal" data-bs-target="#modal" @click="modal_nueva_eliminar('Eliminar','Planta')">
+                                                    - Eliminar
+                                                </button>
+                                            </div>
+                                        </th>
+                                        <th scope="col">
+                                            Área <span v-show="nueva_sugerencia==true || actualizar_sugerencia!=''" class="badge bg-warning text-dark">*</span>
+                                            <div class="th-acciones-catalogo">
+                                                <button class="btn-th-mini btn-th-add" data-bs-toggle="modal" data-bs-target="#modal" @click="modal_nueva_eliminar('Agregar','Area')">
+                                                    + Agregar
+                                                </button>
+                                                <button class="btn-th-mini btn-th-del" data-bs-toggle="modal" data-bs-target="#modal" @click="modal_nueva_eliminar('Eliminar','Area')">
+                                                    - Eliminar
+                                                </button>
+                                            </div>
+                                        </th>
+                                        <th scope="col">
+                                            Área del Participante <span v-show="nueva_sugerencia==true || actualizar_sugerencia!=''" class="badge bg-warning text-dark">*</span>
+                                            <div class="th-acciones-catalogo">
+                                                <button class="btn-th-mini btn-th-add" data-bs-toggle="modal" data-bs-target="#modal" @click="modal_nueva_eliminar('Agregar','Area Participante')">
+                                                    + Agregar
+                                                </button>
+                                                <button class="btn-th-mini btn-th-del" data-bs-toggle="modal" data-bs-target="#modal" @click="modal_nueva_eliminar('Eliminar','Area Participante')">
+                                                    - Eliminar
+                                                </button>
+                                            </div>
+                                        </th>
+                                        <th scope="col">
+                                            Subárea <span v-show="nueva_sugerencia==true || actualizar_sugerencia!=''" class="badge bg-warning text-dark">*</span>
+                                            <div class="th-acciones-catalago">
+                                                <button class="btn-th-mini btn-th-add" data-bs-toggle="modal" data-bs-target="#modal" @click="modal_nueva_eliminar('Agregar','Subarea')">
+                                                    + Agregar
+                                                </button>
+                                                <button class="btn-th-mini btn-th-del" data-bs-toggle="modal" data-bs-target="#modal" @click="modal_nueva_eliminar('Eliminar','Subarea')">
+                                                    - Eliminar
+                                                </button>
+                                            </div>
+                                        </th>
+                                        <th scope="col">
+                                            Impacto Primario
+                                            <div class="th-acciones-catalogo" v-show="nueva_sugerencia!=true">
+                                                <button class="btn-th-mini btn-th-add" data-bs-toggle="modal" data-bs-target="#modal" @click="modal_nueva_eliminar('Agregar','Impacto')">
+                                                    + Agregar
+                                                </button>
+                                                <button class="btn-th-mini btn-th-del" data-bs-toggle="modal" data-bs-target="#modal" @click="modal_nueva_eliminar('Eliminar','Impacto')">- Eliminar</button>
+                                            </div>
+                                        </th>
+                                        <th scope="col">
+                                            Impacto Secundario
+                                            <div class="th-acciones-catalogo" v-show="nueva_sugerencia!=true">
+                                                <button class="btn-th-mini btn-th-add" data-bs-toggle="modal" data-bs-target="#modal" @click="modal_nueva_eliminar('Agregar','Impacto')">
+                                                    + Agregar
+                                                </button>
+                                                <button class="btn-th-mini btn-th-del" data-bs-toggle="modal" data-bs-target="#modal" @click="modal_nueva_eliminar('Eliminar','Impacto')">
+                                                    - Eliminar
+                                                </button>
+                                            </div>
+                                        </th>
+                                        <th scope="col">
+                                            Tipo de Desperdicio
+                                            <div class="th-acciones-catalogo" v-show="nueva_sugerencia!=true">
+                                                <button class="btn-th-mini btn-th-add" data-bs-toggle="modal" data-bs-target="#modal" @click="modal_nueva_eliminar('Agregar','Desperdicio')">
+                                                    + Agregar
+                                                </button>
+                                                <button class="btn-th-mini btn-th-del" data-bs-toggle="modal" data-bs-target="#modal" @click="modal_nueva_eliminar('Eliminar','Desperdicio')">
+                                                    - Eliminar
+                                                </button>
+                                            </div>
+                                        </th>
+                                        <th scope="col">
+                                            Objetivos de Calidad M.A.
+                                            <div class="th-acciones-catalago" v-show="nueva_sugerencia!=true">
+                                                <button class="btn-th-mini btn-th-add" data-bs-toggle="modal" data-bs-target="#modal" @click="modal_nueva_eliminar('Agregar', 'Calidad')">
+                                                    + Agregar
+                                                </button>
+                                                <button class="btn-th-mini btn-th-del" data-bs-toggle="modal" data-bs-target="#modal" @click="modal_nueva_eliminar('Eliminar', 'Calidad')">
+                                                    - Eliminar
+                                                </button>
+                                            </div>
+                                        </th>
+                                        <th scope="col">
+                                            Fecha de Sugerencia <span v-show="nueva_sugerencia==true || actualizar_sugerencia!=''" class="badge bg-warning text-dark">*</span>
+                                        </th>
+                                        <th scope="col">
+                                            Fecha de Inicio <span v-show="nueva_sugerencia==true || actualizar_sugerencia!=''" class="badge bg-warning text-dark">*</span>
+                                        </th>
+                                        <th scope="col">
+                                            Fecha Compromiso
+                                        </th>
+                                        <th scope="col">
+                                            Fecha Real de Cierre
+                                        </th>
+                                        <th scope="col">
+                                            Analista de Factibilidad <span v-show="nueva_sugerencia==true || actualizar_sugerencia!=''" class="badge bg-warning text-dark">*</span>
+                                        </th>
+                                        <th scope="col">
+                                            Impacto Planeado
+                                        </th>
+                                        <th scope="col">
+                                            Impacto Real (Cuantitativo)
+                                        </th>
+                                        <th scope="col">
+                                            Creado por
+                                        </th>
+                                        <th scope="col">
+                                            Creado
+                                        </th>
+                                        <th scope="col">
+                                            Modificado por
+                                        </th>
+                                        <th scope="col">
+                                            Modificado
+                                        </th>
+                                    </tr>
+                                </thead>
+
+                                <tbody v-if="loanding===false">
+                                    <tr v-show="nueva_sugerencia" class="fila-nueva-sugerencia">
+                                        <td class="col-sticky-acciones">
+                                            <div class="acciones-cell-grupo">
+                                                <button type="button" class="btn-accion-tabla btn-cancel" title="Cancelar" @click="nueva_sugerencia=false">
+                                                    <i class="bi bi-x-circle"></i>
+                                                </button>
+                                                <button type="button" class="btn-accion-tabla btn-save" title="Guardar" @click="guardar_nueva_sugerencia_y_actualizar('nueva','')">
+                                                    <i class="bi bi-check-circle"></i> Guardar
+                                                </button>
+                                            </div>
+                                        </td>
+                                        <th scope="row" class="text-center">
+                                            <span class="badge bg-primary">Nueva</span>
+                                        </th>
+                                        <td class="text-center fw-bold">0%</td>
+                                        <td>
+                                            <select class="input-tabla" v-model="var_sindicalizado_empleado">
+                                                <option value="" disabled>Seleccione tipo...</option>
+                                                <option>Sindicalizado</option>
+                                                <option>Empleado</option>
+                                            </select>
+                                        </td>
+                                        <td>
+                                            <textarea class="input-tabla" name="nombre_sugerencia" v-model="var_nombre_sugerencias"></textarea>
+                                        </td>
+                                        <td>
+                                            <input class="input-tabla" type="text" v-model="var_folio">
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge-concentrado badge-status-factibilidad">En Factibilidad</span>
+                                        </td>
+                                        <td></td>
+                                        <td>
+                                            <textarea class="input-tabla" v-model="var_situacion_actual"></textarea>
+                                        </td>
+                                        <td>
+                                            <textarea class="input-tabla" v-model="var_idea_propuesta"></textarea>
+                                        </td>
+                                        <td>
+                                            <input class="input-tabla" v-model="var_nomina" type="text">
+                                        </td>
+                                        <td>
+                                            <input class="input-tabla" v-model="var_colaborador" type="text">
+                                        </td>
+                                        <td>
+                                            <input class="input-tabla" v-model="var_puesto" type="text">
+                                        </td>
+                                        <td>
+                                            <select class="input-tabla" v-model="var_planta">
+                                                <option value="" disabled>Seleccione planta...</option>
+                                                <option v-for="planta in lista_planta" :key="planta.planta" :value="planta.planta">
+                                                    {{ planta.planta }}
+                                                </option>
+                                            </select>
+                                        </td>
+                                        <td>
+                                            <select class="input-tabla" v-model="var_area">
+                                                <option value="" disabled>Seleccione área...</option>
+                                                <option v-for="area in lista_area" :key="area.area" :value="area.area">
+                                                    {{ area.area }}
+                                                </option>
+                                            </select>
+                                        </td>
+                                        <td>
+                                            <select class="input-tabla" v-model="var_area_participante">
+                                                <option value="" disabled>Seleccione área part...</option>
+                                                <option v-for="area_participante in lista_area_participante" :key="area_participante.area_participante" :value="area_participante.area_participante">
+                                                    {{ area_participante.area_participante }}
+                                                </option>
+                                            </select>
+                                        </td>
+                                        <td>
+                                            <select class="input-tabla" v-model="var_subarea">
+                                                <option value="" disabled>Seleccione subárea...</option>
+                                                <option v-for="subarea in lista_subarea" :key="subarea.subarea" :value="subarea.subarea">
+                                                    {{ subarea.subarea }}
+                                                </option>
+                                            </select>
+                                        </td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td>
+                                            <input type="date" class="input-tabla" v-model="var_fecha_sugerencia" name="fecha_de_sugerencias">
+                                        </td>
+                                        <td>
+                                            <input type="date" class="input-tabla" v-model="var_fecha_inicio" name="fecha_de_inicio">
+                                        </td>
+                                        <td></td>
+                                        <td></td>
+                                        <td>
+                                            <select class="input-tabla" v-model="var_usuario_y_analista_de_factibilidad">
+                                                <option value="" disabled>Seleccione analista...</option>
+                                                <option v-for="factibilidad in lista_usuarios_y_analistas_factibilidad" :key="factibilidad.nombre" :value="factibilidad.nombre">
+                                                    {{ factibilidad.nombre }}
+                                                </option>
+                                            </select>
+                                        </td>
+                                        <td></td>
+                                        <td></td>
+                                        <td>{{ usuario }}</td>
+                                        <td>
+                                            <?php echo date("d-m-Y"); ?>
+                                        </td>
+                                        <td></td>
+                                        <td></td>
+                                    </tr>
+
+                                    <tr v-for="(concentrado, index) in concentrado_sugerencias" :key="concentrado.id">
+                                        <td class="col-sticky-acciones">
+                                            <div class="acciones-cell-group">
+                                                <button type="button" class="btn-accion-tabla btn-cancel" title="Cancelar" @click="mostrar_id('')" v-if="actualizar_sugerencia==index+1">
+                                                    <i class="bi bi-x-circle"></i>
+                                                </button>
+                                                <button type="button" class="btn-accion-tabla btn-save" title="Guardar" @click="guardar_nueva_sugerencia_y_actualizar('actualizar',concentrado.id)" v-if="actualizar_sugerencia==index+1">
+                                                    <i class="bi bi-check-circle"></i>
+                                                </button>
+                                                <button type="button" class="btn-accion-tabla btn-edit" title="Editar" @click="mostrar_id(index+1)" v-else>
+                                                    <i class="bi bi-pen"></i>
+                                                </button>
+
+                                                <button v-show="concentrado.cantidadDOC == 0" type="button" class="btn-accion-tabla btn-clip-empty" title="Subir Sugerencia" @click="modal_subir_ver_documentos('Subir',concentrado.id,concentrado.folio,'sugerencia',concentrado.cantidadDOC)">
+                                                    <i class="bi bi-paperclip"></i> {{ concentrado.cantidadDOC }}
+                                                </button>
+                                                <button v-show="concentrado.cantidadDOC != 0" type="button" class="btn-accion-tabla btn-clip-full" title="Ver/Subir Sugerencia" @click="modal_subir_ver_documentos('Subir',concentrado.id,concentrado.folio,'sugerencia',concentrado.cantidadDOC)">
+                                                    <i class="bi bi-paperclip"></i> {{ concentrado.cantidadDOC }}
+                                                </button>
+
+                                                <button v-show="concentrado.cumplimiento < 99 && concentrado.cumplimiento =='' || !(concentrado.status=='En Implementación' || concentrado.status=='Implementada')" type="button" class="btn-accion-tabla btn-clip-empty" title="Subir PPT (Deshabilitado)" disabled>
+                                                    <i class="bi bi-paperclip"></i> {{ concentrado.cantidadPPT }}
+                                                </button>
+                                                <button v-show="concentrado.cantidadPPT == 0 && concentrado.cumplimiento >= 99 && concentrado.status=='En Implementación' || concentrado.cantidadPPT == 0 && concentrado.cumplimiento >= 99 && concentrado.status=='Implementada'" type="button" class="btn-accion-tabla btn-clip-empty" title="Subir PPT" @click="modal_subir_ver_documentos('Subir',concentrado.id,concentrado.folio,'ppt',concentrado.cantidadPPT,concentrado.cumplimiento,index,concentrado.status_PPT)">
+                                                    <i class="bi bi-paperclip"></i> {{ concentrado.cantidadPPT }}
+                                                </button>
+                                                <button v-show="concentrado.cantidadPPT != 0 && concentrado.status=='En Implementación' || concentrado.cantidadPPT != 0 && concentrado.cumplimiento >= 99 && concentrado.status=='Implementada'" type="button" class="btn-accion-tabla btn-clip-full" title="Ver/Subir PPT" @click="modal_subir_ver_documentos('Subir',concentrado.id,concentrado.folio,'ppt',concentrado.cantidadPPT,concentrado.cumplimiento,index,concentrado.status_PPT)">
+                                                    <i class="bi bi-paperclip"></i> {{ concentrado.cantidadPPT }}
+                                                </button>
+                                            </div>
+                                        </td>
+
+                                        <th scope="row" class="text-center fw-bold text-secondary">
+                                            {{ (arregloPosicionPagina*cantidad_p_pagina)+(index+1) }}
+                                        </th>
+
+                                        <td class="text-center">
+                                            <span class="fw-bold">{{ concentrado.cumplimiento }}%</span>
+                                            <div v-show="concentrado.status_PPT == 'Por Validar' && concentrado.cumplimiento == '99'" class="mt-1">
+                                                <span class="badge bg-primary text-white">Pendiente por Revisar</span>
+                                            </div>
+                                            <div v-show="concentrado.status_PPT == 'Corregido' && concentrado.cumplimiento == '99'" class="mt-1">
+                                                <span class="badge bg-primary text-white">Corregido por Analista</span>
+                                            </div>
+                                            <div v-show="concentrado.status_PPT == 'Rechazado' && concentrado.cumplimiento == '99'" class="mt-1">
+                                                <span class="badge bg-warning text-dark">Rechazado. Pendiente corregir</span>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <select class="input-tabla" v-model="var_sindicalizado_empleado" v-if="actualizar_sugerencia==index+1">
+                                                <option>Sindicalizado</option>
+                                                <option>Empleado</option>
+                                            </select>
+                                            <span v-else>{{ concentrado.sindicalizado_empleado }}</span>
+                                        </td>
+
+                                        <td class="celda-titulo-sugerencia">
+                                            <textarea class="input-tabla" name="nombre_sugerencia" v-model="var_nombre_sugerencias" v-if="actualizar_sugerencia==index+1"></textarea>
+                                            <span v-else>{{ concentrado.nombre_sugerencia }}</span>
+                                        </td>
+
+                                        <td class="fw-semibold text-nowrap">
+                                            <input class="input-tabla" type="text" v-model="var_folio" v-if="actualizar_sugerencia==index+1">
+                                            <span v-else>{{ concentrado.folio }}</span>
+                                        </td>
+
+                                        <td class="text-center">
+                                            <span class="badge-concentrado"
+                                                :class="{
+                                                    'badge-status-factibilidad': concentrado.status === 'En Factibilidad',
+                                                    'badge-status-implementacion': concentrado.status === 'En Implementación',
+                                                    'badge-status-implementada': concentrado.status === 'Implementada',
+                                                    'badge-status-cerrada': concentrado.status === 'Cerrada/No Factible' || concentrado.status === 'Cerrada/Fast Response',
+                                                    'badge-status-default': !['En Factibilidad','En Implementación','Implementada','Cerrada/No Factible','Cerrada/Fast Response'].includes(concentrado.status) 
+                                                }">
+                                                {{ concentrado.status }}
+                                            </span>
+                                        </td>
+
+                                        <td class="celda-text-largo">{{ concentrado.causa_no_factibilidad }}</td>
+
+                                        <td class="celda-text-largo">
+                                            <textarea class="input-tabla" v-model="var_situacion_actual" v-if="actualizar_sugerencia==index+1"></textarea>
+                                            <span v-else>{{ concentrado.situacion_actual }}</span>
+                                        </td>
+
+                                        <td class="celda-text-largo">
+                                            <textarea class="input-tabla" v-model="var_idea_propuesta" v-if="actualizar_sugerencia==index+1"></textarea>
+                                            <span v-else>{{ concentrado.idea_propuesta }}</span>
+                                        </td>
+
+                                        <td>
+                                            <input class="input-tabla" type="text" v-model="var_nomina" v-if="actualizar_sugerencia==index+1">
+                                            <span v-else>{{ concentrado.numero_nomina }}</span>
+                                        </td>
+
+                                        <td>
+                                            <input class="input-tabla" type="text" v-model="var_colaborador" v-if="actualizar_sugerencia==index+1">
+                                            <span v-else>{{ concentrado.colaborador }}</span>
+                                        </td>
+
+                                        <td>
+                                            <input class="input-tabla" type="text" v-model="var_puesto" v-if="actualizar_sugerencia==index+1">
+                                            <span v-else>{{ concentrado.puesto }}</span>
+                                        </td>
+
+                                        <td>
+                                            <select class="input-tabla" v-model="var_planta" v-if="actualizar_sugerencia==index+1">
+                                                <option value="" disabled>Seleccione planta...</option>
+                                                <option v-for="planta in lista_planta" :key="planta.planta" :value="planta.planta">{{ planta.planta }}</option>
+                                            </select>
+                                            <span v-else>{{ concentrado.planta }}</span>
+                                        </td>
+
+                                        <td>
+                                            <select class="input-tabla" v-model="var_area" v-if="actualizar_sugerencia==index+1">
+                                                <option value="" disabled>Seleccione área...</option>
+                                                <option v-for="area in lista_area" :key="area.area" :value="area.area">
+                                                    {{ area.area }}
+                                                </option>
+                                            </select>
+                                            <span v-else>{{ concentrado.area }}</span>
+                                        </td>
+
+                                        <td>
+                                            <select class="input-tabla" v-model="var_area_participante" v-if="actualizar_sugerencia==index+1">
+                                                <option value="" disabled>Seleccione área part...</option>
+                                                <option v-for="area_participante in lista_area_participante" :key="area_participante.area_participante" :value="area_participante.area_participante">{{area_participante.area_participante}}</option>
+                                            </select>
+                                            <span v-else>{{ concentrado.area_participante }}</span>
+                                        </td>
+
+                                        <td>
+                                            <select class="input-tabla" v-model="var_subarea" v-if="actualizar_sugerencia==index+1">
+                                                <option value="" disabled>Seleccione subárea...</option>
+                                                <option v-for="subarea in lista_subarea" :key="subarea.subarea" :value="subarea.subarea">
+                                                    {{ subarea.subarea }}
+                                                </option>
+                                            </select>
+                                            <span v-else>{{ concentrado.subarea }}</span>
+                                        </td>
+
+                                        <td>
+                                            <select class="input-tabla" v-model="var_impacto_primario" v-if="actualizar_sugerencia==index+1">
+                                                <option value="" disabled>Seleccione impacto...</option>
+                                                <option v-for="impacto_primario in lista_impacto_primario" :key="impacto_primario.impacto" :value="impacto_primario.impacto">
+                                                    {{ impacto_primario.impacto }}
+                                                </option>
+                                            </select>
+                                            <span v-else>{{ concentrado.impacto_primario }}</span>
+                                        </td>
+
+                                        <td>
+                                            <select class="input-tabla" v-model="var_impacto_secundario" v-if="actualizar_sugerencia==index+1">
+                                                <option value="" disabled>Seleccione impacto...</option>
+                                                <option v-for="impacto_secundario in lista_impacto_secundario" :key="impacto_secundario.impacto" :value="impacto_secundario.impacto">
+                                                    {{ impacto_secundario.impacto }}
+                                                </option>
+                                            </select>
+                                            <span v-else>{{ concentrado.impacto_secundario }}</span>
+                                        </td>
+
+                                        <td>
+                                            <select class="input-tabla" v-model="var_tipo_desperdicio" v-if="actualizar_sugerencia==index+1">
+                                                <option value="" disabled>Seleccione desperdicio...</option>
+                                                <option v-for="tipo_desperdicio in lista_tipo_desperdicio" :key="tipo_desperdicio.tipo_de_desperdicio" :value="tipo_desperdicio.tipo_de_desperdicio">
+                                                    {{ tipo_desperdicio.tipo_de_desperdicio }}
+                                                </option>
+                                            </select>
+                                            <span v-else>{{ concentrado.tipo_de_desperdicio }}</span>
+                                        </td>
+
+                                        <td>
+                                            <div class="checklist-calidad-box" v-if="actualizar_sugerencia==index+1">
+                                                <small class="fw-bold text-primary">{{ var_objetivo_de_calidadMA }}</small>
+                                                <ul>
+                                                    <li v-for="objetivo_de_calidad in objetivo_de_calidadMA" :key="objetivo_de_calidad.objetivos_de_calidad">
+                                                        <input type="checkbox" :value="objetivo_de_calidad.objetivos_de_calidad" v-model="var_objetivo_de_calidadMA">
+                                                        <span>{{ objetivo_de_calidad.objetivos_de_calidad }}</span>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                            <span v-else>{{ concentrado.objetivo_de_calidad_ma }}</span>
+                                        </td>
+
+                                        <td>
+                                            <input class="input-tabla" type="date" v-model="var_fecha_sugerencia" v-if="actualizar_sugerencia==index+1">
+                                            <span v-else>{{ concentrado.fecha_de_sugerencia }}</span>
+                                        </td>
+
+                                        <td>
+                                            <input class="input-tabla" type="date" v-model="var_fecha_inicio" v-if="actualizar_sugerencia==index+1">
+                                            <span v-else>{{ concentrado.fecha_de_inicio }}</span>
+                                        </td>
+
+                                        <td>{{ concentrado.fecha_compromiso }}</td>
+                                        <td>{{ concentrado.fecha_real_cierre }}</td>
+
+                                        <td>
+                                            <select class="input-tabla" v-model="var_usuario_y_analista_de_factibilidad" v-if="actualizar_sugerencia==index+1">
+                                                <option value="" disabled>Seleccione analista...</option>
+                                                <option v-for="analistas_factibilidad in lista_usuarios_y_analistas_factibilidad" :key="analistas_factibilidad.nombre" :value="analistas_factibilidad.nombre">
+                                                    {{ analistas_factibilidad.nombre }}
+                                                </option>
+                                            </select>
+                                            <span v-else>{{ concentrado.analista_de_factibilidad }}</span>
+                                        </td>
+
+                                        <td>
+                                            <input class="input-tabla" type="text" v-model="var_impacto_planeado" v-if="actualizar_sugerencia==index+1 && concentrado.status == 'Implementada'">
+                                            <span v-else>{{ concentrado.impacto_planeado }}</span>
+                                        </td>
+
+                                        <td>
+                                            <input class="input-tabla" type="text" v-model="var_impacto_real" v-if="actualizar_sugerencia==index+1 && concentrado.status == 'Implementada'">
+                                            <span v-else>{{ concentrado.impacto_real }}</span>
+                                        </td>
+
+                                        <td>{{ concentrado.creado_por }}</td>
+                                        <td>
+                                            <span v-if="actualizar_sugerencia==index+1"><?php echo date("d-m-Y") ?></span>
+                                            <span v-else>{{ concentrado.creado }}</span>
+                                        </td>
+                                        <td>{{ concentrado.modificado_por }}</td>
+                                        <td>{{ concentrado.modificado }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <div v-if="loanding === true" class="d-flex justify-content-center align-items-center py-5 w-100">
+                                <img src="img/loading.gif" alt="Cargando...">
                             </div>
+                        </div>
 
+                        <div class="modal fade" id="modal" tabindex="-1" aria-labelledby="tituloModalConcentrado" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered modal-lg">
+                                <div class="modal-content modal-concentrado-box">
+                                    <div class="modal-concentrado-header">
+                                        <h6 class="modal-concentrado-title" id="tituloModalConcentrado">
+                                            <i class="bi bi-folder2-open"></i> {{ titulo_modal }}
+                                        </h6>
+                                        <button type="button" class="btn-cerrar-modal" data-bs-dismiss="modal" aria-label="Close">
+                                            <i class="bi bi-x-lg"></i>
+                                        </button>
+                                    </div>
 
-
-                            <!-- Modal Eliminar/Actualizar-->
-                            <div class="modal fade" id="modal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-                            <div class="modal-dialog modal-dialog-centered modal-xl">
-                                <div class="modal-content">
-                                <div class="modal-header">
-                                    <h6 class="modal-title" id="exampleModalLabel" >{{titulo_modal}} </h6>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                </div>
-                                <div class="modal-body">
-                                        <div class="text-center" v-if="contenido_modal_agregar_eliminar=='Agregar' && tipo_agregar_eliminar!='Analista'">
-                                                <input class="text-center border rounded-2 w-100" placeholder="Digite el nuevo registro" v-model="nueva_opcion"></input>
+                                    <div class="modal-concentrado-body">
+                                        <div v-if="contenido_modal_agregar_eliminar=='Agregar' && tipo_agregar_eliminar!='Analista'">
+                                            <label class="fw-semibold text-secondary mb-2 d-block" style="font-size: 0.85rem;">
+                                                Nombre del nuevo registro:
+                                            </label>
+                                            <input class="modal-input" placeholder="Escriba aquí el nuevo registro..." v-model="nueva_opcion">
                                         </div>
+
+                                        <div v-if="contenido_modal_agregar_eliminar=='Agregar' && tipo_agregar_eliminar=='Analista'">
+                                            <label class="fw-semibold text-secondary mb-1 d-block" style="font-size: 0.85rem;">
+                                                Nombre del analista:
+                                            </label>
+                                            <input class="modal-input mb-3" placeholder="Nombre completo" v-model="nueva_opcion">
+                                            <label class="fw-semibold text-secondary mb-1 d-block" style="font-size: 0.85rem;">
+                                                Correo electrónico:
+                                            </label>
+                                            <input class="modal-input" placeholder="correo@empresa.com" v-model="correo_analista">
+                                        </div>
+
                                         <div v-if="contenido_modal_agregar_eliminar=='Eliminar' && tipo_agregar_eliminar=='Planta'">
-                                              <div class="row mt-1 mb-2  d-flex align-items-center" v-for="(lis_plantas,index) in lista_planta" >
-                                                    <div class="col-10 text-center bg-secondary text-light"> {{index+1}} .- {{lis_plantas.planta}}</div>
-                                                    <div class="col-2"><button type="button" class="btn btn-danger"  @click="eliminar_elementos_lista(lis_plantas.id)">x</button></div>
-                                             </div>
+                                            <div class="lista-eliminar-item" v-for="(lis_plantas,index) in lista_planta" :key="lis_plantas.id">
+                                                <span class="fw-medium text-dark">
+                                                    <b>{{ index+1 }}.</b> {{ lis_plantas.planta }}
+                                                </span>
+                                                <button type="button" class="btn-modal btn-modal-danger py-1 px-2" @click="eliminar_elementos_lista(lis_plantas.id)">
+                                                    <i class="bi bi-trash"></i> Eliminar
+                                                </button>
+                                            </div>
                                         </div>
+
                                         <div v-if="contenido_modal_agregar_eliminar=='Eliminar' && tipo_agregar_eliminar=='Area'">
-                                              <div class="row mt-1 mb-2  d-flex align-items-center" v-for="(lis_area,index) in lista_area" >
-                                                    <div class="col-10 text-center bg-secondary text-light"> {{index+1}} .- {{lis_area.area}}</div>
-                                                    <div class="col-2"><button type="button" class="btn btn-danger"  @click="eliminar_elementos_lista(lis_area.id)">x</button></div>
-                                             </div>
+                                            <div class="lista-eliminar-item" v-for="(lis_area,index) in lista_area" :key="lis_area.id">
+                                                <span class="fw-medium text-dark">
+                                                    <b>{{ index+1 }}.</b> {{ lis_area.area }}
+                                                </span>
+                                                <button type="button" class="btn-modal btn-modal-danger py-1 px-2" @click="eliminar_elementos_lista(lis_area.id)">
+                                                    <i class="bi bi-trash"></i> Eliminar
+                                                </button>
+                                            </div>
                                         </div>
+
                                         <div v-if="contenido_modal_agregar_eliminar=='Eliminar' && tipo_agregar_eliminar=='Area Participante'">
-                                              <div class="row mt-1 mb-2  d-flex align-items-center" v-for="(lis_area_participante,index) in lista_area_participante" >
-                                                    <div class="col-10 text-center bg-secondary text-light"> {{index+1}} .- {{lis_area_participante.area_participante}}</div>
-                                                    <div class="col-2"><button type="button" class="btn btn-danger"  @click="eliminar_elementos_lista(lis_area_participante.id)">x</button></div>
-                                             </div>
+                                            <div class="lista-eliminar-item" v-for="(lis_area_participante,index) in lista_area_participante" :key="lis_area_participante.id">
+                                                <span class="fw-medium text-dark"><b>{{ index+1 }}.</b> {{ lis_area_participante.area_participante }}</span>
+                                                <button type="button" class="btn-modal btn-modal-danger py-1 px-2" @click="eliminar_elementos_lista(lis_area_participante.id)">
+                                                    <i class="bi bi-trash"></i> Eliminar
+                                                </button>
+                                            </div>
                                         </div>
+
                                         <div v-if="contenido_modal_agregar_eliminar=='Eliminar' && tipo_agregar_eliminar=='Subarea'">
-                                              <div class="row mt-1 mb-2  d-flex align-items-center" v-for="(lis_subarea,index) in lista_subarea" >
-                                                    <div class="col-10 text-center bg-secondary text-light"> {{index+1}} .- {{lis_subarea.subarea}}</div>
-                                                    <div class="col-2"><button type="button" class="btn btn-danger"  @click="eliminar_elementos_lista(lis_subarea.id)">x</button></div>
-                                             </div>
+                                            <div class="lista-eliminar-item" v-for="(lis_subarea,index) in lista_subarea" :key="lis_subarea.id">
+                                                <span class="fw-medium text-dark"><b>{{ index+1 }}.</b> {{ lis_subarea.subarea }}</span>
+                                                <button type="button" class="btn-modal btn-modal-danger py-1 px-2" @click="eliminar_elementos_lista(lis_subarea.id)">
+                                                    <i class="bi bi-trash"></i> Eliminar
+                                                </button>
+                                            </div>
                                         </div>
+
                                         <div v-if="contenido_modal_agregar_eliminar=='Eliminar' && tipo_agregar_eliminar=='Impacto'">
-                                              <div class="row mt-1 mb-2  d-flex align-items-center" v-for="(lis_impacto,index) in lista_impacto_primario" >
-                                                    <div class="col-10 text-center bg-secondary text-light"> {{index+1}} .- {{lis_impacto.impacto}}</div>
-                                                    <div class="col-2"><button type="button" class="btn btn-danger"  @click="eliminar_elementos_lista(lis_impacto.id)">x</button></div>
-                                             </div>
+                                            <div class="lista-eliminar-item" v-for="(lis_impacto,index) in lista_impacto_primario" :key="lis_impacto.id">
+                                                <span class="fw-medium text-dark">
+                                                    <b>{{ index+1 }}.</b> {{ lis_impacto.impacto }}
+                                                </span>
+                                                <button type="button" class="btn-modal btn-modal-danger py-1 px-2" @click="eliminar_elementos_lista(lis_impacto.id)">
+                                                    <i class="bi bi-trash"></i> Eliminar
+                                                </button>
+                                            </div>
                                         </div>
+
                                         <div v-if="contenido_modal_agregar_eliminar=='Eliminar' && tipo_agregar_eliminar=='Desperdicio'">
-                                              <div class="row mt-1 mb-2  d-flex align-items-center" v-for="(lis_desperdicio,index) in lista_tipo_desperdicio" >
-                                                    <div class="col-10 text-center bg-secondary text-light"> {{index+1}} .- {{lis_desperdicio.tipo_de_desperdicio}}</div>
-                                                    <div class="col-2"><button type="button" class="btn btn-danger"  @click="eliminar_elementos_lista(lis_desperdicio.id)">x</button></div>
-                                             </div>
+                                            <div class="lista-eliminar-item" v-for="(lis_desperdicio,index) in lista_tipo_desperdicio" :key="lis_desperdicio.id">
+                                                <span class="fw-medium text-dark">
+                                                    <b>{{ index+1 }}.</b> {{ lis_desperdicio.tipo_de_desperdicio }}
+                                                </span>
+                                                <button type="button" class="btn-modal btn-modal-danger py-1 px-2" @click="eliminar_elementos_lista(lis_desperdicio.id)">
+                                                    <i class="bi bi-trash"></i> Eliminar
+                                                </button>
+                                            </div>
                                         </div>
+
                                         <div v-if="contenido_modal_agregar_eliminar=='Eliminar' && tipo_agregar_eliminar=='Calidad'">
-                                              <div class="row mt-1 mb-2  d-flex align-items-center" v-for="(lis_calidad,index) in objetivo_de_calidadMA" >
-                                                    <div class="col-10 text-center bg-secondary text-light"> {{index+1}} .- {{lis_calidad.objetivos_de_calidad}}</div>
-                                                    <div class="col-2"><button type="button" class="btn btn-danger"  @click="eliminar_elementos_lista(lis_calidad.id)">x</button></div>
-                                             </div>
+                                            <div class="lista-eliminar-item" v-for="(lis_calidad,index) in objetivo_de_calidadMA" :key="lis_calidad.id">
+                                                <span class="fw-medium text-dark">
+                                                    <b>{{ index+1 }}.</b> {{ lis_calidad.objetivos_de_calidad }}
+                                                </span>
+                                                <button type="button" class="btn-modal btn-modal-danger py-1 px-2" @click="eliminar_elementos_lista(lis_calidad.id)">
+                                                    <i class="bi bi-trash"></i> Eliminar
+                                                </button>
+                                            </div>
                                         </div>
+
                                         <div v-if="contenido_modal_agregar_eliminar=='Eliminar' && tipo_agregar_eliminar=='Analista'">
-                                              <div class="row mt-1 mb-2  d-flex align-items-center" v-for="(lis_calidad,index) in lista_analista_factibilidad" >
-                                                    <div class="col-10 text-center bg-secondary text-light"> {{index+1}} .- {{lis_calidad.nombre}}</div>
-                                                    <div class="col-2"><button type="button" class="btn btn-danger"  @click="eliminar_elementos_lista(lis_calidad.id)">x</button></div>
-                                             </div>
+                                            <div class="lista-eliminar-item" v-for="(lis_calidad,index) in lista_analista_factibilidad" :key="lis_calidad.id">
+                                                <span class="fw-medium text-dark">
+                                                    <b>{{ index+1 }}.</b> {{ lis_calidad.nombre }}
+                                                </span>
+                                                <button type="button" class="btn-modal btn-modal-danger py-1 px-2" @click="eliminar_elementos_lista(lis_calidad.id)">
+                                                    <i class="bi bi-trash"></i> Eliminar
+                                                </button>
+                                            </div>
                                         </div>
 
-                                        <div class="text-center" v-if="contenido_modal_agregar_eliminar=='Agregar' && tipo_agregar_eliminar=='Analista'">
-                                                <input class="text-center border rounded-2 w-100 mt-3" placeholder="Nombre del analista" v-model="nueva_opcion"></input><br>
-                                                <input class="text-center border rounded-2 w-100 mt-3" placeholder="Correo" v-model="correo_analista"></input>
-                                        </div>
+                                        <div v-if="contenido_modal_agregar_eliminar=='Subir'">
+                                            <form @submit.prevent="uploadFile('admin')">
+                                                <div class="dropzone">
+                                                    <i class="bi bi-cloud-arrow-up fs-1 text-danger d-block mb-2"></i>
+                                                    <p class="fw-semibold text-dark mb-1">
+                                                        Selecciona los archivos que deseas adjuntar
+                                                    </p>
+                                                    <small class="text-muted d-block mb-3">
+                                                        Extensiones permitidas: <b>{{ extensiones_valida }}</b>
+                                                    </small>
+                                                    <input type="file" id="input_file_subir" ref="archivosydocumentos" class="form-control mb-3" multiple required>
+                                                    <button type="submit" name="upload" class="btn-modal btn-modal-primary">
+                                                        <i class="bi bi-upload"></i> Subir Archivos
+                                                    </button>
+                                                </div>
 
-                                        <div class="text-center" v-if="contenido_modal_agregar_eliminar=='Subir'">
-                                                <form @submit.prevent="uploadFile('admin')">
-                                                    <!--Subir Documento Sugerencia-->
-                                                    <div class="row">
-                                                        <div class="col-12">
-                                                            <div class="custom-file my-5"> 
-                                                                <input type="file" id="input_file_subir"  ref="archivosydocumentos" multiple required/>{{extensiones_valida}}</input>
+                                                <div v-show="filedoc.length>0 && cual_documento=='sugerencia'">
+                                                    <div class="doc-preview-card" v-for="(filedocsug,index) in filedoc" :key="index">
+                                                        <div class="d-flex justify-content-between align-items-center mb-3">
+                                                            <span class="badge-concentrado badge-status-default">
+                                                                Documento {{ index+1 }}
+                                                            </span>
+                                                            <button type="button" class="btn-modal btn-modal-danger py-1 px-3" @click="eliminarDocumento(filedocsug)">
+                                                                <i class="bi bi-trash"></i> Eliminar
+                                                            </button>
+                                                        </div>
+                                                        <iframe :src="filedoc[index]" style="width:100%; height:450px; border-radius:8px; border:1px solid #e2e8f0;"></iframe>
+                                                    </div>
+                                                </div>
+
+                                                <div v-show="fileppt.length>0 && cual_documento=='ppt'">
+                                                    <div class="doc-preview-card text-center" v-for="(fileppts,index) in fileppt" :key="index">
+                                                        <div class="d-flex justify-content-between align-items-center mb-3">
+                                                            <span class="badge-concentrado badge-status-default">
+                                                                Archivo {{ index+1 }}
+                                                            </span>
+                                                            <button type="button" class="btn-modal btn-modal-danger py-1 px-3" @click="eliminarDocumento(fileppts,tipo_usuario)">
+                                                                <i class="bi bi-trash"></i> Eliminar
+                                                            </button>
+                                                        </div>
+                                                        <p class="small text-muted mb-2">{{ fileppts.substr(fileppts.lastIndexOf('/')+1) }}</p>
+                                                        <a :href="fileppts" :download="fileppts.substr(fileppts.lastIndexOf('/') + 1)" class="d-inline-block text-decoration-none">
+                                                            <div v-if="fileppts.substr(fileppts.lastIndexOf('.')+1).trim() =='ppt' || fileppts.substr(fileppts.lastIndexOf('.')+1).trim()=='pptx'">
+                                                                <img src="img/descargar_ppt.png" style="width:85px; height:85px;" alt="PPT">
                                                             </div>
-                                                        </div>
-                                                        <div class="col-12">
-                                                            <button  type="submit" name="upload" class="btn btn-primary">Subir Archivos </button>
-                                                        </div>
-                                                    </div> 
-                                                       
-                                                        <!-- Mostrando los archivos nuevos cargados -->
-                                                        <!--<div v-show="filenames.length>0 && cual_documento=='sugerencia'" >
-                                                        <hr>
-                                                                <div class="col-12" v-for= "(filename,index) in filenames">
-                                                                    <div class="row">
-                                                                    <span class="badge bg-success">Nuevo documento  {{index+1}} agregado</span>
-                                                                            <div class="">
-                                                                                <button type="button" class="btn btn-danger" @click="eliminarDocumento(filename)" >Eliminar</button>
-                                                                            </div>
-                                                                        <iframe  :src="filenames[index]" style="width:100%;height:500px;"></iframe>
-                                                                    </div>
-                                                                  //iframe src="https://vvnorth.com/Sugerencias/documentos/pdf.pdf" style="width:100%;height:500px;"></iframe>
-                                                                </div>
-                                                        </div>-->
-                                                       
-                                                        <!-- Mostrando los archivos cargados -->
-                                                        <div v-show="filedoc.length>0 && cual_documento=='sugerencia'" >
-                                                        <hr>
-                                                                <div class="col-12" v-for= "(filedocsug,index) in filedoc">
-                                                                    <div class="row">
-                                                                        <span class="badge bg-secondary">Documento {{index+1}}</span><br>
-                                                                            <div class="">
-                                                                                <button type="button" class="btn btn-danger" @click="eliminarDocumento(filedocsug)" >Eliminar</button>
-                                                                            </div>
-                                                                    </div>
-                                                                    <iframe  :src="filedoc[index]" style="width:100%;height:500px;"></iframe>
-                                                                    
-                                                                   <!-- <iframe src="https://vvnorth.com/Sugerencias/documentos/pdf.pdf" style="width:100%;height:500px;"></iframe>-->
-                                                                </div>
-                                                        </div>
-
-                                                         <!-- Mostrando los archivos nuevos y cargados de PPT-->
-                                                         <div v-show="fileppt.length>0 && cual_documento=='ppt'">
-                                                         <hr>
-                                                                <div class="col-12" v-for= "(fileppts,index) in fileppt">
-                                                                    <div class="row">
-                                                                        <span class="badge bg-secondary mt-3">Documento {{index+1}}</span><br>
-                                                                            <div class="col-12 col-md-12">
-                                                                                <button type="button" class="btn btn-danger" @click="eliminarDocumento(fileppts,tipo_usuario)" >Eliminar</button>
-                                                                            </div>
-                                                                            <div class="col-12 col-md-12">
-                                                                            Descargar <br><label style="font-size: 0.8em;">{{fileppts.substr(fileppts.lastIndexOf('/')+1)}}</label><br>
-                                                                                <a :href="fileppts" :download="fileppts.substr(fileppts.lastIndexOf('/') + 1)">
-
-                                                                                    <div v-if="fileppts.substr(fileppts.lastIndexOf('.')+1).trim() =='ppt' || fileppts.substr(fileppts.lastIndexOf('.')+1).trim()=='pptx'">
-                                                                                        <img src="img/descargar_ppt.png" style="width:100px; height:100px;"></img>
-                                                                                     </div>
-                                                                                     <div v-if="fileppts.substr(fileppts.lastIndexOf('.')+1).trim() =='xls' || fileppts.substr(fileppts.lastIndexOf('.')+1).trim()=='xlsx'">
-                                                                                        <img src="img/descargar_excel.png" style="width:100px; height:100px;"></img>
-                                                                                     </div>
-                                                                                     <div v-if="fileppts.substr(fileppts.lastIndexOf('.')+1).trim() =='doc' || fileppts.substr(fileppts.lastIndexOf('.')+1).trim()=='docx'">
-                                                                                        <img src="img/descargar_word.png" style="width:100px; height:100px;"></img>
-                                                                                     </div>
-                                                                                </a>
-                                                                                <!--aceptar y rechazar documentos de analista-->
-                                                                            </div>
-                                                                    </div>
-                                                                </div>
-                                                         </div>
-                                                    <!---->
-                                                    <!---->
-                                                </form>
+                                                            <div v-if="fileppts.substr(fileppts.lastIndexOf('.')+1).trim() =='xls' || fileppts.substr(fileppts.lastIndexOf('.')+1).trim()=='xlsx'">
+                                                                <img src="img/descargar_excel.png" style="width:85px; height:85px;" alt="Excel">
+                                                            </div>
+                                                            <div v-if="fileppts.substr(fileppts.lastIndexOf('.')+1).trim() =='doc' || fileppts.substr(fileppts.lastIndexOf('.')+1).trim()=='docx'">
+                                                                <img src="img/descargar_word.png" style="width:85px; height:85px;" alt="Word">
+                                                            </div>
+                                                            <span class="d-block mt-1 fw-semibold text-primary small">Clic para descargar</span>
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            </form>
                                         </div>
-                                </div>
-                                <div class="modal-footer">
-                                    <div v-show="cumplimientoPPT != 100 && (status_ppt == 'Corregido' || status_ppt == 'Por Validar')"> <!-- cuando el analista no ha subido documentos-->
-                                        <button type="button" class="btn btn-success me-2" @click="aceptarRechazar_DocAnalista('aceptar')" >Aceptar</button>
-                                        <button type="button" class="btn btn-warning" @click="aceptarRechazar_DocAnalista('rechazar')" >Rechazar</button>
                                     </div>
-                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-                                    <button v-if="contenido_modal_agregar_eliminar=='Agregar'" type="button" class="btn btn-primary "  data-bs-dismiss="modal" @click="agregar_nuevo_lista">Guardar</button>
-                                </div>
+
+                                    <div class="modal-concentrado-footer">
+                                        <div v-show="cumplimientoPPT != 100 && (status_ppt == 'Corregido' || status_ppt == 'Por Validar')" class="d-flex gap-2 me-auto">
+                                            <button type="button" class="btn-modal btn-modal-success" @click="aceptarRechazar_DocAnalista('aceptar')">
+                                                <i class="bi bi-check-lg"></i> Aceptar
+                                            </button>
+                                            <button type="button" class="btn-modal btn-modal-warning" @click="aceptarRechazar_DocAnalista('rechazar')">
+                                                <i class="bi bi-x-lg"></i> Rechazar
+                                            </button>
+                                        </div>
+
+                                        <button type="button" class="btn-modal btn-modal-neutral" data-bs-dismiss="modal">
+                                            Cerrar
+                                        </button>
+                                        <button v-if="contenido_modal_agregar_eliminar=='Agregar'" type="button" class="btn-modal btn-modal-primary" data-bs-dismiss="modal" @click="agregar_nuevo_lista">
+                                            <i class="bi bi-save"></i> Guardar
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
-                            </div>
-                   </div>
+                        </div>
+                    </div>
                   <!--////////////////////////////////////////////////////////APARTADO PREMIOS SUGERENCIAS-->
                    <div v-else-if="ventana=='premios'" v-cloak>
                             <!--cinta apartado-->
@@ -2393,6 +2644,7 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                                 </tbody>
                             </table>
                         </div>
+                        </div>
                     </div>
 
                     <div class="modal fade" id="modalAltaUsuario" tabindex="-1" aria-labelledby="modalAltaUsuarioLabel" aria-hidden="true">
@@ -2477,7 +2729,7 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                         </div>
                     </div>
                 </div>
-            </div>
+
                 <div v-else-if="ventana=='solicitados'" v-cloak>
                     <!--//////////////////////////////////////////////////////////////////////////////REMIOS SOLICITADOS-->
                     
