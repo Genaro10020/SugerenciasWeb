@@ -61,10 +61,14 @@
             ELSE 7
         END,
         id DESC
-        LIMIT 50 OFFSET $pagina
-        ";
+        LIMIT 50 OFFSET $pagina";
         $query = mysqli_query($conexion,$consulta);
 
+        while ($fila = $query->fetch_assoc()) {
+            $producto[] =$fila;
+        }
+
+        $query->close();
     }else if($accion=='principalSinPaginacion'){
         $consulta = "SELECT * FROM concentrado_sugerencias ORDER BY
         CASE 
