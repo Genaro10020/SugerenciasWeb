@@ -3040,6 +3040,9 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
         data(){
             return {
                 /*Variables Principal Mejora*/
+                busquedaConcentrado: '',
+                timerBusquedaConcentrado: null,
+                totalCoincidenciasConcentrado: 0,
                 username: '',
                 prueba: '',
                 ventana: 'principalMejora',  
