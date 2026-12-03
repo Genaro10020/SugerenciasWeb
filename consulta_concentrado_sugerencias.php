@@ -46,7 +46,7 @@
         $where = " WHERE (" . implode(" OR ", $condiciones) . ")";
         $tipos = str_repeat('s', count($columnas)); $params = array_fill(0, count($columnas), $like);
 
-        return [$where, $tipos, $params]
+        return [$where, $tipos, $params];
     }
 
     if($accion == 'acomodar'){
