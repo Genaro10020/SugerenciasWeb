@@ -3328,14 +3328,12 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
             clearTimeout(this.timerBusquedaConcentrado);
             this.timerBusquedaConcentrado = setTimeout(() => {
                 this.arregloPosicionPagina = 0;
-
                 if (this.busquedaConcentrado.trim() === '') {
                     this.limpiarFiltroConcentrado();
-
                     return;
                 }
                 this.ejecutarBusquedaConcentrado(0);
-            }, 3800);
+            }, 380);
         },
         ejecutarBusquedaConcentrado(offset) {
             this.loanding = true;
@@ -3369,15 +3367,15 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
         },
 
     mostrar(dato){
-        this.ventana=dato;
-        if(dato=='principalMejora'){ this.pintarUno=true; this.valorBtnPag = 'ordenar'; this.arregloPosicionPagina = 0; this.bandera_paginacion = true; this.ver_todo = false;} else{this.pintarUno=false}
-        if(dato=='planesDeTrabajo'){ this.pintarDos=true; this.consultar_planes_de_trabajo(); this.consultar_listas_selected_filtrados(), this.bandera_paginacion = false;this.ver_todo = false;}else{this.pintarDos=false}
-        if(dato=='concentrado'){ this.pintarTres=true; this.valorBtnPag = 'no ordenar'; this.arregloPosicionPagina = 0; this.bandera_paginacion = true; this.ver_todo = false;}else{this.pintarTres=false}
-        if(dato=='premios'){this.pintarCuatro=true;  this.consultar_concentrado_premios(); this.bandera_paginacion = false;  this.ver_todo = false;}else{this.pintarCuatro=false;}
-        if(dato=='retos'){this.pintarCinco=true; this.consultaConcentradoRetos(); this.bandera_paginacion = false;  this.ver_todo = false;}else{this.pintarCinco=false;}
-        if(dato=='configuracion'){this.pintarSeis=true; this. consultar_usuarios(); this.bandera_paginacion = false; this.ver_todo = false;}else{this.pintarSeis=false;}
-        if(dato=='solicitados'){this.pintarSiete=true; this.consultar_premios_solicitados(); this.bandera_paginacion = false; this.ver_todo = false;}else{this.pintarSiete=false;}
-        if(dato=='colaboradores'){this.pintarOcho=true; this.consultar_colaboradores(); this.bandera_paginacion = false; this.ver_todo = false;}else{this.pintarOcho=false; }
+    this.ventana=dato;
+    if(dato=='principalMejora'){ this.pintarUno=true; this.valorBtnPag = 'ordenar'; this.arregloPosicionPagina = 0; this.bandera_paginacion = true; this.ver_todo = false;} else{this.pintarUno=false}
+    if(dato=='planesDeTrabajo'){ this.pintarDos=true; this.consultar_planes_de_trabajo(); this.consultar_listas_selected_filtrados(), this.bandera_paginacion = false;this.ver_todo = false;}else{this.pintarDos=false}
+    if(dato=='concentrado'){ this.pintarTres=true; this.valorBtnPag = 'no ordenar'; this.arregloPosicionPagina = 0; this.bandera_paginacion = true; this.ver_todo = false; this.busquedaConcentrado = ''; this.consultando_total_sugerencias();}else{this.pintarTres=false}
+    if(dato=='premios'){this.pintarCuatro=true;  this.consultar_concentrado_premios(); this.bandera_paginacion = false;  this.ver_todo = false;}else{this.pintarCuatro=false;}
+    if(dato=='retos'){this.pintarCinco=true; this.consultaConcentradoRetos(); this.bandera_paginacion = false;  this.ver_todo = false;}else{this.pintarCinco=false;}
+    if(dato=='configuracion'){this.pintarSeis=true; this. consultar_usuarios(); this.bandera_paginacion = false; this.ver_todo = false;}else{this.pintarSeis=false;}
+    if(dato=='solicitados'){this.pintarSiete=true; this.consultar_premios_solicitados(); this.bandera_paginacion = false; this.ver_todo = false;}else{this.pintarSiete=false;}
+    if(dato=='colaboradores'){this.pintarOcho=true; this.consultar_colaboradores(); this.bandera_paginacion = false; this.ver_todo = false;}else{this.pintarOcho=false; }
     },
 
        /*METODOS PRINCIPAL MEJORA*/      
@@ -4044,161 +4042,122 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
     },
 
     retrocederPagina(){
-        this.loanding = true;
         this.arregloPosicionPagina--;
         let pagina = (this.arregloPosicionPagina) * this.cantidad_p_pagina;
-
-        //console.log('la posicion en la que esta es', pagina);
-
-        if(this.valorBtnPag == 'ordenar'){
-            this.valor = 'acomodar';
-        }else if(this.valorBtnPag == 'no ordenar'){
-            this.valor = '';
+        if(this.ventana == 'concentrado' && this.busquedaConcentrado.trim() !== ''){
+            this.ejecutarBusquedaConcentrado(pagina);
+            return;
         }
+        this.loanding = true;
+        this.valor = (this.valorBtnPag == 'ordenar') ? 'acomodar' : '';
         axios.post('consulta_concentrado_sugerencias.php',{
             numero_pagina: pagina,
             accion: this.valor,
             palabra:''
-
         }).then(response =>{
             this.concentrado_sugerencias = response.data
-        }).catch(error => {
-            console.log(error);
-        }).finally(() =>{
-            this.loanding = false;
-        })
+        }).finally(() =>{ this.loanding = false; });
     },
-            
     primerPagina(){
-        this.loanding = true;
         this.arregloPosicionPagina = 0;
-        
-        if(this.valorBtnPag == 'ordenar'){
-            this.valor = 'acomodar';
-        }else if(this.valorBtnPag == 'no ordenar'){
-            this.valor = '';
+        if(this.ventana == 'concentrado' && this.busquedaConcentrado.trim() !== ''){
+            this.ejecutarBusquedaConcentrado(0);
+            return;
         }
-
+        this.loanding = true;
+        this.valor = (this.valorBtnPag == 'ordenar') ? 'acomodar' : '';
         axios.post('consulta_concentrado_sugerencias.php',{
             numero_pagina: 0,
             accion: this.valor,
             palabra:''
-
         }).then(response =>{
             this.concentrado_sugerencias = response.data
-        }).catch(error => {
-            console.log(error);
-        }).finally(() =>{
-            this.loanding = false;
-        })
-        //console.log('la posicion esss',this.arregloPosicionPagina)
+        }).finally(() =>{ this.loanding = false; });
     },
 
     avanzarPagina(){
-        this.loanding = true;
-        this.palabra = '';
         let pagina = ((this.arregloPosicionPagina+1) * this.cantidad_p_pagina);
         this.arregloPosicionPagina++;
-
-        if(this.valorBtnPag == 'ordenar'){
-            this.valor = 'acomodar';
-        }else if(this.valorBtnPag == 'no ordenar'){
-            this.valor = '';
+        if(this.ventana == 'concentrado' && this.busquedaConcentrado.trim() !== ''){
+            this.ejecutarBusquedaConcentrado(pagina);
+            return;
         }
-
+        this.loanding = true;
+        this.palabra = '';
+        this.valor = (this.valorBtnPag == 'ordenar') ? 'acomodar' : '';
         axios.post('consulta_concentrado_sugerencias.php',{
             numero_pagina: pagina,
             accion: this.valor,
             palabra:''
-
         }).then(response =>{
             this.concentrado_sugerencias = response.data
-            //console.log('el concentrado es:',this.concentrado_sugerencias)
-        }).catch(error => {
-            console.log(error);
-        }).finally(() =>{
-            this.loanding = false;
-        })
-        //console.log('la posicion esss',this.arregloPosicionPagina)
+        }).finally(() =>{ this.loanding = false; });
     },
 
     ultimaPagina(){
-        this.loanding = true;
-        this.palabra = '';
         this.arregloPosicionPagina = this.total_paginas-1;
         let pagina = ((this.arregloPosicionPagina) * this.cantidad_p_pagina);
-
-        if(this.valorBtnPag == 'ordenar'){
-            this.valor = 'acomodar';
-        }else if(this.valorBtnPag == 'no ordenar'){
-            this.valor = '';
+        if(this.ventana == 'concentrado' && this.busquedaConcentrado.trim() !== ''){
+            this.ejecutarBusquedaConcentrado(pagina);
+            return;
         }
-
+        this.loanding = true;
+        this.palabra = '';
+        this.valor = (this.valorBtnPag == 'ordenar') ? 'acomodar' : '';
         axios.post('consulta_concentrado_sugerencias.php',{
             numero_pagina: pagina,
             accion: this.valor,
             palabra:''
-
         }).then(response =>{
             this.concentrado_sugerencias = response.data
-            //console.log('el concentrado es:',this.concentrado_sugerencias)
-        }).catch(error => {
-            console.log(error);
-        }).finally(() =>{
-            this.loanding = false;
-        })
+        }).finally(() =>{ this.loanding = false; });
     },
 
-    verTodo(){
-        this.loanding = true;
+    verTodo() {
         this.palabra = '';
         this.bandera_buscador = false;
 
-        if(this.ventana=="concentrado"){
-            if(this.ver_todo == true){
-                /*const button1 = document.getElementById('btn1');
-                button1.disabled = true;
-                const button2 = document.getElementById('btn2');
-                button2.disabled = true;
-                const button3 = document.getElementById('btn3');
-                button3.disabled = true;
-                const button4 = document.getElementById('btn4');
-                button4.disabled = true;*/
-
+        if (this.ventana == "concentrado") {
+            if (this.busquedaConcentrado.trim() !== '') {
                 this.arregloPosicionPagina = 0;
-                axios.post('consulta_concentrado_sugerencias.php',{
-                    accion:'total',
-                    numero_pagina: this.arregloPosicionPagina,
-                    palabra:''
-                }).then(response =>{
-                    this.concentrado_sugerencias = response.data
+                this.ejecutarBusquedaConcentrado(0);
+                return;
+            }
 
+            this.loanding = true;
+            if (this.ver_todo == true) {
+                this.arregloPosicionPagina = 0;
+                axios.post('consulta_concentrado_sugerencias.php', {
+                    accion: 'total',
+                    numero_pagina: this.arregloPosicionPagina,
+                    palabra: ''
+                }).then(response => {
+                    this.concentrado_sugerencias = response.data;
                 }).catch(error => {
-                console.log(error);
-                }).finally(() =>{
+                    console.log(error);
+                }).finally(() => {
                     this.loanding = false;
-                })
-            }else if(this.ver_todo == false){
+                });
+            } else {
                 this.consultado_concentrado();
                 this.arregloPosicionPagina = 0;
             }
-        }else if(this.ventana=="principalMejora"){
-            if(this.ver_todo == true){
-
+        } else if (this.ventana == "principalMejora") {
+            this.loanding = true;
+            if (this.ver_todo == true) {
                 this.arregloPosicionPagina = 0;
-                axios.post('consulta_concentrado_sugerencias.php',{
-                    accion:'principalSinPaginacion',
+                axios.post('consulta_concentrado_sugerencias.php', {
+                    accion: 'principalSinPaginacion',
                     numero_pagina: this.arregloPosicionPagina,
-                    palabra:''
-                }).then(response =>{
-                    this.concentrado_sugerencias = response.data
-
+                    palabra: ''
+                }).then(response => {
+                    this.concentrado_sugerencias = response.data;
                 }).catch(error => {
-                console.log(error);
-                }).finally(() =>{
+                    console.log(error);
+                }).finally(() => {
                     this.loanding = false;
-                })
-            }else if(this.ver_todo == false){
+                });
+            } else {
                 this.acomodarSugerencias();
                 this.arregloPosicionPagina = 0;
             }
