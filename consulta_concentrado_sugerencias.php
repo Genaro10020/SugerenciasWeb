@@ -3,10 +3,8 @@
     header('Content-Type: application/json');
 
     $producto = [];
-    $variables = json_decode(file_get_contents('php://input'), true);
-    $accion = $variables['accion'];
-    $pagina = $variables['numero_pagina'];
-    $palabra = $variables['palabra'];
+    $variables = json_decode(file_get_contents('php://input'), true);$accion = $variables['accion'] ?? '';$pagina = isset($variables['numero_pagina']) ? max(0, (int)$variables['numero_pagina']) : 0;
+    $palabra = isset($variables['palabra']) ? trim($variables['palabra']) : '';
 
     include "conexionGhoner.php";
 
