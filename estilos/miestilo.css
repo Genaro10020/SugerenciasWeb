@@ -967,6 +967,78 @@ textarea.input-tabla {
   color: #334155;
 }
 
+.concentrado-buscador-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 320px;
+  max-width: 460px;
+}
+
+.concentrado-buscador-icon {
+  position: absolute;
+  left: 13px;
+  color: #94a3b8;
+  font-size: 0.9rem;
+  pointer-events: none;
+  transition: color 0.2s ease;
+}
+
+.input-buscador-concentrado {
+  width: 100%;
+  padding: 8px 38px 8px 36px;
+  font-size: 0.84rem;
+  color: #1e293b;
+  background-color: #f8fafc;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  transition: all 0.2 ease;
+}
+
+.input-buscador-concentrado:focus {
+  outline: none;
+  background-color: #ffffff;
+  border-color: #b50000;
+  box-shadow: 0 0 0 3.5px rgba(181, 0, 0, 0.12);
+}
+
+.concentrado-buscador-box:focus-within .concentrado-buscador-icon {
+  color: #b50000;
+}
+
+.btn-limpiar-buscador {
+  position: absolute;
+  right: 8px;
+  background: #e2e8f0;
+  border: none;
+  color: #475569;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.btn-limpiar-buscador:hover {
+  background-color: #b50000;
+  color: #ffffff;
+}
+
+.badge-filtro-activo {
+  background-color: #fff1f2;
+  color: #b50000;
+  border: 1px solid #fecdd3;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
 @media (max-width: 768px) {
   .concentrado-toolbar {
     flex-direction: column;
