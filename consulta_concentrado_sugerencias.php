@@ -9,7 +9,7 @@ $palabra = isset($variables['palabra']) ? trim($variables['palabra']) : '';
 include "conexionGhoner.php";
 
 function filtroGlobal($palabra) {
-    $like = "\%" . $palabra . "%";
+    $like = "%" . $palabra . "%";
     $columnas = [
         "folio",
         "nombre_sugerencia",
