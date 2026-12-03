@@ -80,9 +80,14 @@
             WHEN validacion_de_impacto = '' AND status = 'Implementada' THEN 6
             ELSE 7
         END,
-        id DESC
-        ";
+        id DESC";
         $query = mysqli_query($conexion,$consulta);
+
+        while ($fila = $query->fetch_assoc()) {
+            $producto[] =$fila;
+        }
+
+        $query->close();
     }else if($accion==''){
         $consulta = "SELECT * FROM concentrado_sugerencias ORDER BY id DESC
         LIMIT 50 OFFSET $pagina
