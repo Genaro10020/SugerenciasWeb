@@ -5177,6 +5177,10 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
             this.paginaColaborador = 0;
             this.consultar_colaboradores();
         },
+        toggleVerTodoColaboradores() {
+            this.paginaColaborador = 0;
+            this.consultar_colaboradores();
+        },
           subirExcelNuevosColaboradores(){
             let formData = new FormData();
                
