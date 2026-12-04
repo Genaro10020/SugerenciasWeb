@@ -3030,7 +3030,7 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                                     </td>
                                 </tr>
 
-                                <tr v-for="(colaboradores, index) in colaboradoresFiltrados" :key="colaboradores.id || index">
+                                <tr v-for="(colaboradores, index) in concentrado_colaboradores" :key="colaboradores.id || index">
                                     <th scope="row" class="text-center fw-bold text-secondary">
                                         {{ index + 1 }}
                                     </th>
