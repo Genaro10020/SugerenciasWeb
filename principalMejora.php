@@ -3509,7 +3509,17 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
     if(dato=='retos'){this.pintarCinco=true; this.consultaConcentradoRetos(); this.bandera_paginacion = false;  this.ver_todo = false;}else{this.pintarCinco=false;}
     if(dato=='configuracion'){this.pintarSeis=true; this. consultar_usuarios(); this.bandera_paginacion = false; this.ver_todo = false;}else{this.pintarSeis=false;}
     if(dato=='solicitados'){this.pintarSiete=true; this.consultar_premios_solicitados(); this.bandera_paginacion = false; this.ver_todo = false;}else{this.pintarSiete=false;}
-    if(dato=='colaboradores'){this.pintarOcho=true; this.busquedaColaborador = ''; this.consultar_colaboradores(); this.bandera_paginacion = false; this.ver_todo = false;}else{this.pintarOcho=false; }
+        if (dato == 'colaboradores') {
+            this.pintarOcho = true;
+            this.busquedaColaborador = '';
+            this.paginaColaborador = 0;
+            this.verTodoColaboradores = false;
+            this.consultar_colaboradores();
+            this.bandera_paginacion = false;
+            this.ver_todo = false;
+        } else {
+            this.pintarOcho = false;
+    }
     },
 
        /*METODOS PRINCIPAL MEJORA*/      
