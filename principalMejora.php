@@ -5147,11 +5147,22 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                 })
           },
           consultar_colaboradores(){
+            this.loanding = true;
+            const offset = this.paginaColaborador * this.cantidad_p_pagina;
             axios.post("consultar_colaboradores.php",{
             }).then(response =>{
-                this.concentrado_colaboradores = response.data
+                this.concentrado_colaboradores = response.data || [];
+                this.totalCoincidenciasColaborador   = response.data.total || 0;
+                this.totalColaboradoresRegistrados   = response.data.Registrados || 0;
+                this.totalColaboradoresNoRegistrados = response.data.NoRegistrados || 0;
+                const calcPag = Math.ceil(this.totalCoincidenciasColaborador / this.cantidad_p_pagina);
+                this.totalPaginasColaborador = calcPag > 0 ? calcPag : 1;
                // console.log("AVER",this.concentrado_colaboradores)
-            })
+            }).catch(error => {
+                console.error(error);
+            }).finally(() => {
+                this.loanding = false;
+            });
           },
           subirExcelNuevosColaboradores(){
             let formData = new FormData();
