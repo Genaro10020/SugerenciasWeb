@@ -3522,56 +3522,39 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
         })
     },
 
-    buscadorSugerencia(){
+    buscadorSugerencia() {
         this.arregloPosicionPagina = 0;
-        if(this.palabra == ''){
+        if (this.palabra.trim() == '') {
             this.bandera_inputVacio = true;
-            document.getElementById('inputBuscar').style.borderColor  = '#ff0000';
-            //this.palabra = 'vacio';
-            //this.bandera_inputVacio = true;
+            const input = document.getElementById('inputBuscar');
+            if (input) input.style.borderColor = '#ff0000';
 
             setTimeout(() => {
-                document.getElementById('inputBuscar').style.borderColor  = '#bdbdbd';
+                if (input) input.style.borderColor = '#cbd5e1';
                 this.bandera_inputVacio = false;
             }, 3000);
-
-        }else{
+        } else {
             this.loanding = true;
             this.ver_todo = false;
             this.bandera_buscador = true;
 
-            /*if(this.ver_todo == false){
-                const button3 = document.getElementById('btn3');
-                button3.disabled = true;
-                const button4 = document.getElementById('btn4');
-                button4.disabled = true;
-            }else{
-                const button1 = document.getElementById('btn1');
-                button1.disabled = true;
-                const button2 = document.getElementById('btn2');
-                button2.disabled = true;
-            }*/
-
-            console.log('buscar:',this.palabra)
-            axios.post("consulta_concentrado_sugerencias.php",{
-                accion:'buscar',
-                numero_pagina: '',
-                palabra:this.palabra
-            }).then(response =>{
-                //console.log(response.data)
-                this.coincidencias = response.data
-                    this.concentrado_sugerencias = response.data
-                    console.log('las coincidencias son:',this.concentrado_sugerencias);
+            axios.post("consulta_concentrado_sugerencias.php", {
+                accion: 'buscar',
+                numero_pagina: 0,
+                palabra: this.palabra.trim(),
+                sin_limite: true,
+                ordenar_principal: true
+            }).then(response => {
+                const lista = Array.isArray(response.data) ? response.data : (response.data.datos || []);
+                this.coincidencias = lista;
+                this.concentrado_sugerencias = lista;
             }).catch(error => {
                 console.log(error);
-            }).finally(() =>{
+            }).finally(() => {
                 this.loanding = false;
-            })
-            //this.bandera_inputVacio = false;
+            });
         }
-        
     },
-
     limpiarFiltro(){
         this.acomodarSugerencias();
         this.palabra = '';

@@ -111,8 +111,21 @@ if ($accion == 'acomodar') {
     if ($palabra !== '') {
         list($where, $tipos, $params) = filtroGlobal($palabra);
 
+        $ordenarPrincipal = !empty($variables['ordenar_principal']);
+        $orderBy = $ordenarPrincipal
+            ? "ORDER BY CASE 
+                WHEN status = 'En Factibilidad' AND check_mc = '' THEN 1
+                WHEN check_mc IN ('Pendiente', 'Rechazado', 'Corregido') AND cumplimiento != 100 THEN 2
+                WHEN cumplimiento = 99 AND status IN ('Cerrada/No Factible','Cerrada/Fast Response') THEN 3
+                WHEN status = 'En implementación' THEN 4
+                WHEN validacion_calificada = '0' AND status = 'Implementada' AND validacion_de_impacto IN ('Cuantitativo','Cualitativo') THEN 5
+                WHEN validacion_de_impacto = '' AND status = 'Implementada' THEN 6
+                ELSE 7
+            END, id DESC"
+            : "ORDER BY id DESC";
+
         $sinLimite = !empty($variables['sin_limite']);
-        $sql = "SELECT SQL_CALC_FOUND_ROWS * FROM concentrado_sugerencias " . $where . " ORDER BY id DESC";
+        $sql = "SELECT SQL_CALC_FOUND_ROWS * FROM concentrado_sugerencias " . $where . " " . $orderBy;
         if (!$sinLimite) {
             $sql .= " LIMIT 50 OFFSET ?";
             $tipos .= "i";
