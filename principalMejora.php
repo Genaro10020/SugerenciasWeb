@@ -2921,7 +2921,7 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                     <div class="concentrado-toolbar">
                         <div class="colaboradores-stats">
                             <div class="form-check form-switch m-0">
-                                <input 
+                                <input
                                     class="form-check-input"
                                     type="checkbox"
                                     role="switch"
@@ -2931,23 +2931,22 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                                 <label
                                     class="form-check-label fw-semibold text-secondary"
                                     for="switchVerTodoColaboradores"
-                                    style="font-size: 0.85rem;"
-                                >
+                                    style="font-size: 0.85rem;">
                                     Ver todo
                                 </label>
                             </div>
 
                             <span class="stat-pill stat-pill-success">
                                 <i class="bi bi-person-check-fill"></i>
-                                Registrados: <b>{{ concentrado_colaboradores.Registrados || 0 }}</b>
+                                Registrados: <b>{{ totalColaboradoresRegistrados }}</b>
                             </span>
                             <span class="stat-pill stat-pill-warning">
                                 <i class="bi bi-person-dash-fill"></i>
-                                No Registrados: <b>{{ concentrado_colaboradores.NoRegistrados || 0 }}</b>
+                                No Registrados: <b>{{ totalColaboradoresNoRegistrados }}</b>
                             </span>
 
                             <span v-if="busquedaColaborador.trim() !== ''" class="badge-filtro-activo">
-                                {{ totalCoincidenciasColaborador }}
+                                {{ totalCoincidenciasColaborador }} resultado(s)
                             </span>
                         </div>
 
@@ -2957,18 +2956,19 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                                 type="text"
                                 class="input-buscador-concentrado"
                                 v-model="busquedaColaborador"
+                                @input="filtrarColaboradoresGlobal"
                                 placeholder="Buscar por nombre, nómina, planta o estatus...">
                             <button
                                 v-if="busquedaColaborador !== ''"
                                 type="button"
                                 class="btn-limpiar-buscador"
                                 title="Limpiar filtro"
-                                @click="busquedaColaborador = ''"
-                            >
+                                @click="limpiarFiltroColaborador">
                                 <i class="bi bi-x-lg"></i>
                             </button>
                         </div>
 
+                        <!-- Derecha: Importar CSV + Paginación -->
                         <div class="d-flex flex-wrap align-items-center gap-2">
                             <form @submit.prevent="subirExcelNuevosColaboradores" class="csv-upload-group">
                                 <input type="file" ref="documentoExcel" class="input-file" accept=".csv" required>
@@ -2999,30 +2999,16 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                         <table class="tabla-concentrado">
                             <thead>
                                 <tr>
-                                    <th scope="col">
-                                        #
-                                    </th>
-                                    <th scope="col">
-                                        Nombre Colaborador
-                                    </th>
-                                    <th scope="col">
-                                        Número de Nómina
-                                    </th>
-                                    <th scope="col">
-                                        Password
-                                    </th>
-                                    <th scope="col">
-                                        Planta
-                                    </th>
-                                    <th scope="col">
-                                        Baja laboral
-                                    </th>
-                                    <th scope="col">
-                                        Actualizar
-                                    </th>
+                                    <th scope="col">#</th>
+                                    <th scope="col">Nombre Colaborador</th>
+                                    <th scope="col">Número de Nómina</th>
+                                    <th scope="col">Password</th>
+                                    <th scope="col">Planta</th>
+                                    <th scope="col">Baja laboral</th>
+                                    <th scope="col">Actualizar</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody v-if="loanding === false">
                                 <tr v-if="concentrado_colaboradores.length === 0">
                                     <td colspan="7" class="text-center py-5 text-muted">
                                         <i class="bi bi-search fs-4 d-block mb-2 opacity-50"></i>
@@ -3032,7 +3018,7 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
 
                                 <tr v-for="(colaboradores, index) in concentrado_colaboradores" :key="colaboradores.id || index">
                                     <th scope="row" class="text-center fw-bold text-secondary">
-                                        {{ index + 1 }}
+                                        {{ (paginaColaborador * cantidad_p_pagina) + index + 1 }}
                                     </th>
                                     <td class="fw-semibold text-dark text-start">
                                         {{ colaboradores.colaborador }}
@@ -3067,8 +3053,7 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                                                 title="Actualizar colaborador"
                                                 @click="modalActualizarColaborador(colaboradores.colaborador, colaboradores.id, colaboradores.planta, colaboradores.status)"
                                                 data-bs-toggle="modal"
-                                                data-bs-target="#modalColaborador"
-                                            >
+                                                data-bs-target="#modalColaborador">
                                                 <i class="bi bi-pen"></i> Editar
                                             </button>
                                         </div>
@@ -3076,6 +3061,10 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                                 </tr>
                             </tbody>
                         </table>
+
+                        <div v-if="loanding === true" class="d-flex justify-content-center align-items-center py-5 w-100">
+                            <img src="img/loading.gif" alt="Cargando...">
+                        </div>
                     </div>
 
                     <div 
@@ -3090,7 +3079,7 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                             <div class="modal-content modal-concentrado-box">
                                 <div class="modal-concentrado-header">
                                     <h6 class="modal-concentrado-title" id="staticBackdropLabel">
-                                        <i class="bi bi-person-gear"></i>Actualizar: {{ colaborador_nombre }}
+                                        <i class="bi bi-person-gear"></i> Actualizar: {{ colaborador_nombre }}
                                     </h6>
                                     <button type="button" class="btn-cerrar-modal" data-bs-dismiss="modal" aria-label="Close">
                                         <i class="bi bi-x-lg"></i>
@@ -5146,24 +5135,26 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                     }
                 })
           },
-          consultar_colaboradores(){
+        consultar_colaboradores() {
             this.loanding = true;
             const offset = this.paginaColaborador * this.cantidad_p_pagina;
-            axios.post("consultar_colaboradores.php",{
-            }).then(response =>{
-                this.concentrado_colaboradores = response.data || [];
-                this.totalCoincidenciasColaborador   = response.data.total || 0;
-                this.totalColaboradoresRegistrados   = response.data.Registrados || 0;
+            axios.post("consultar_colaboradores.php", {
+                numero_pagina: offset,
+                palabra: this.busquedaColaborador.trim(),
+                sin_limite: this.verTodoColaboradores
+            }).then(response => {
+                this.concentrado_colaboradores = response.data.datos || [];
+                this.totalCoincidenciasColaborador = response.data.total || 0;
+                this.totalColaboradoresRegistrados = response.data.Registrados || 0;
                 this.totalColaboradoresNoRegistrados = response.data.NoRegistrados || 0;
                 const calcPag = Math.ceil(this.totalCoincidenciasColaborador / this.cantidad_p_pagina);
                 this.totalPaginasColaborador = calcPag > 0 ? calcPag : 1;
-               // console.log("AVER",this.concentrado_colaboradores)
             }).catch(error => {
                 console.error(error);
             }).finally(() => {
                 this.loanding = false;
             });
-          },
+        },
         filtrarColaboradoresGlobal() {
             clearTimeout(this.timerBusquedaColaborador);
             this.timerBusquedaColaborador = setTimeout(() => {
