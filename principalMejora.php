@@ -3350,6 +3350,28 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                 }
             }
         },
+        computed: {
+            colaboradoresFiltrados() {
+                const lista = Object.values(this.concentrado_colaboradores || {}).filter(
+                    item => item && typeof item === 'object' && item.numero_nomina
+                );
+                const term = this.busquedaColaborador.trim().toLowerCase();
+                if (!term) return lista;
+
+                return lista.filter(c => {
+                    const nombre = (c.colaborador || '').toLowerCase();
+                    const nomina = String(c.numero_nomina || '').toLowerCase();
+                    const planta = (c.planta || '').toLowerCase();
+                    const estatus = (c.status === 'Baja' ? 'baja' : 'activo');
+                    return (
+                        nombre.includes(term) ||
+                        nomina.includes(term) ||
+                        planta.includes(term) ||
+                        estatus.includes(term)
+                    );
+                });
+            }
+        },
         mounted(){
 
             //Consultado concentrado de sugerencias.
