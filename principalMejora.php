@@ -2920,6 +2920,23 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
 
                     <div class="concentrado-toolbar">
                         <div class="colaboradores-stats">
+                            <div class="form-check form-switch m-0">
+                                <input 
+                                    class="form-check-input"
+                                    type="checkbox"
+                                    role="switch"
+                                    id="switchVerTodoColaboradores"
+                                    v-model="verTodoColaboradores"
+                                    @change="toggleVerTodoColaboradores">
+                                <label
+                                    class="form-check-label fw-semibold text-secondary"
+                                    for="switchVerTodoColaboradores"
+                                    style="font-size: 0.85rem;"
+                                >
+                                    Ver todo
+                                </label>
+                            </div>
+
                             <span class="stat-pill stat-pill-success">
                                 <i class="bi bi-person-check-fill"></i>
                                 Registrados: <b>{{ concentrado_colaboradores.Registrados || 0 }}</b>
@@ -2927,6 +2944,10 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                             <span class="stat-pill stat-pill-warning">
                                 <i class="bi bi-person-dash-fill"></i>
                                 No Registrados: <b>{{ concentrado_colaboradores.NoRegistrados || 0 }}</b>
+                            </span>
+
+                            <span v-if="busquedaColaborador.trim() !== ''" class="badge-filtro-activo">
+                                {{ totalCoincidenciasColaborador }}
                             </span>
                         </div>
 
@@ -2948,13 +2969,29 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                             </button>
                         </div>
 
-                        <div>
+                        <div class="d-flex flex-wrap align-items-center gap-2">
                             <form @submit.prevent="subirExcelNuevosColaboradores" class="csv-upload-group">
                                 <input type="file" ref="documentoExcel" class="input-file" accept=".csv" required>
                                 <button type="submit" class="btn-concentrado-nuevo">
                                     <i class="bi bi-file-earmark-spreadsheet-fill"></i> Importar Registros
                                 </button>
                             </form>
+
+                            <div class="concentrado-paginacion">
+                                <button type="button" class="btn-pag" title="Primera página" :disabled="paginaColaborador < 1 || verTodoColaboradores" @click="primerPaginaColab()">
+                                    <i class="bi bi-chevron-bar-left"></i>
+                                </button>
+                                <button type="button" class="btn-pag" title="Anterior" :disabled="paginaColaborador < 1 || verTodoColaboradores" @click="retrocederPaginaColab()">
+                                    <i class="bi bi-chevron-left"></i>
+                                </button>
+                                <span class="pag-indicador">{{ paginaColaborador + 1 }} / {{ totalPaginasColaborador }}</span>
+                                <button type="button" class="btn-pag" title="Siguiente" :disabled="paginaColaborador >= totalPaginasColaborador - 1 || verTodoColaboradores" @click="avanzarPaginaColab()">
+                                    <i class="bi bi-chevron-right"></i>
+                                </button>
+                                <button type="button" class="btn-pag" title="Última página" :disabled="paginaColaborador >= totalPaginasColaborador - 1 || verTodoColaboradores" @click="ultimaPaginaColab()">
+                                    <i class="bi bi-chevron-bar-right"></i>
+                                </button>
+                            </div>
                         </div>
                     </div>
 
