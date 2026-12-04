@@ -5164,6 +5164,13 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                 this.loanding = false;
             });
           },
+        filtrarColaboradoresGlobal() {
+            clearTimeout(this.timerBusquedaColaborador);
+            this.timerBusquedaColaborador = setTimeout(() => {
+                this.paginaColaborador = 0;
+                this.consultar_colaboradores();
+            }, 380);
+        },
           subirExcelNuevosColaboradores(){
             let formData = new FormData();
                
