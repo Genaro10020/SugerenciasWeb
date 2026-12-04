@@ -1161,3 +1161,102 @@ textarea.input-tabla {
     justify-content: center;
   }
 }
+
+/* PRINCIPAL MEJORA */
+
+.pm-subtitulo-barra {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: #f8fafc;
+  color: #334155;
+  border: 1px solid #e2e8f0;
+  padding: 5px 14px;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-top: 10px;
+}
+
+.btn-pm-plan {
+  border: none;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  transition: all 0.2s ease;
+}
+
+.btn-pm-plan:hover {
+  transform: translateY(-1.5px);
+  filter: brightness(1.05);
+}
+
+.btn-pm-pendiente {
+  background-color: #64748b;
+  color: #ffffff;
+}
+
+.btn-pm-rechazado {
+  background-color: #ef4444;
+  color: #ffffff;
+}
+
+.btn-pm-corregido {
+  background-color: #f59e0b;
+  color: #1e293b;
+}
+
+.btn-pm-acceptado {
+  background-color: #16a34a;
+  color: #ffffff;
+}
+
+.btn-pm-primary {
+  background-color: #2563eb;
+  color: #ffffff;
+}
+
+.link-status-pm {
+  font-weight: 700;
+  color: #b50000;
+  text-decoration: none;
+  border-bottom: 1.5px dashed #b50000;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.tabla-concentrado tbody tr.pm-row-factibilidad {
+  background-color: #eff6ff;
+}
+
+.tabla-concentrado tbody tr.pm-row-alerta {
+  background-color: #fff1f2;
+}
+
+.tabla-concentrado tbody tr.pm-row-implementacion {
+  background-color: #f0fdf4;
+}
+
+.tabla-concentrado tbody tr.pm-row-validar {
+  background-color: #fffbeb;
+}
+
+.tabla-concentrado tbody tr.pm-row-sin-impacto {
+  background-color: #faf5ff;
+}
+
+.tabla-concentrado tbody tr.pm-row-factibilidad:hover,
+.tabla-concentrado tbody tr.pm-row-alerta:hover,
+.tabla-concentrado tbody tr.pm-row-implementacion:hover,
+.tabla-concentrado tbody tr.pm-row-validar:hover,
+.tabla-concentrado tbody tr.pm-row-sin-impacto:hover {
+  filter: brightness(0.97);
+}
