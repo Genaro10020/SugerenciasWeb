@@ -3107,6 +3107,7 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
         data(){
             return {
                 /*Variables Principal Mejora*/
+                busquedaColaborador: '',
                 busquedaConcentrado: '',
                 timerBusquedaConcentrado: null,
                 totalCoincidenciasConcentrado: 0,
