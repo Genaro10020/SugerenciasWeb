@@ -2911,124 +2911,191 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                             </div>
                         <!--Fin Modal subir imagenes en retos-->
                    </div>
-                   <div v-else-if="ventana=='colaboradores'" v-cloak>
-                                    <div class="row justify-content-center align-items-start ">
-                                                <div class="cintilla col-12 text-center">
-                                                    <b>COLABORADORES</b>
-                                                </div>
-                                    </div>
-                                    <div class="row  justify-content-center align-items-center">
-                                                            <div class="text-center pt-3 ">
-                                                                <span class="badge bg-light text-dark" style="font-size:0.7em;">Listado de Colaboradores Registrados: {{ concentrado_colaboradores.Registrados}}</span><br>
-                                                                <span class="badge bg-light text-dark" style="font-size:0.7em;">No Registrados: {{ concentrado_colaboradores.NoRegistrados}}</span>
-                                                            </div>
-                                                            <div>
-                                                                <div class="row">
-                                                                    <div class="col-12 col-md-12"> 
-                                                                    <!-- Contenido -->
-                                                                        <div class="outer-container" style=" font-size:1em">
-                                                                            <form @submit.prevent="subirExcelNuevosColaboradores" style="font-size:0.7em;">
-                                                                                <div>
-                                                                                    
-                                                                                    <input type="file"  ref="documentoExcel" accept=".csv" required/></input>
-                                                                                    <button type="submit" class="btn btn-primary" style=" font-size: 0.8em" >Importar Registros</button>
-                                                                                </div>
-                                                                            </form>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            <!-- Fin Contenido --> 
-                                                            </div>
-
-                                                            <!---->
-                                                            <div class="" style="height:70vh; overflow-x: scroll;">
-                                                                <table class="tablaMonitoreo-sugerencias table table-striped table-bordered ">
-                                                                <thead class="encabezado-tabla text-center text-light ">
-                                                                    <tr>
-                                                                        <!--<th scope="col" class="sticky">Editar</th>-->
-                                                                        <th scope="col" >#</th>
-                                                                        <th scope="col">Nombre Colaborador</th>
-                                                                        <th scope="col">Número de Nómina</th>
-                                                                        <th scope="col">Password</th>
-                                                                        <th scope="col">Planta</th>
-                                                                        <th scope="col">Baja laboral</th>
-                                                                        <th scope="col">Actualizar</th>
-                                                                        <!--<th scope="col">Entregado</th>-->
-                                                                    </tr>
-                                                                </thead>
-                                                                <tbody>
-                                                                    <tr class="text-center align-middle " v-for="(colaboradores, index) in concentrado_colaboradores">    
-                                                                          <!--<td>
-                                                                           <button v-if="id_updates==index+1" type="button" class="btn btn-danger me-2" title="Cancelar" @click="editarStutasPremioSolicitado(0,0)" ><i class="bi bi-x-circle" ></i></button>
-                                                                            <button v-if="bandera_editar_solicitud == false" type="button" class="btn btn-warning me-2" title="Actualizar" @click="editarStutasPremioSolicitado(1,index+1)"><i class="bi bi-pen" ></i></button>
-                                                                            <button v-if="id_updates==index+1" class="btn btn-primary me-2" title="Guardar" @click="guardarStutasPremioSolicitado(status_premios.id)"><i class="bi bi-check-circle"></i></button> 
-                                                                            <button v-if="status_premios.status=='Entregado'" type="button" class="btn btn-success  ms-2" title="Subir Imagen" @click="modal_subir_ver_documentos('Subir',status_premios.id,status_premios.solped,'entregado',status_premios.cant_img_evidencia)"><i class="bi bi-paperclip"></i>{{status_premios.cant_img_evidencia}}</button>
-                                                                            <button v-else-if="status_premios.solped!='' && status_premios.status=='Pte. Entrega'" type="button" class="btn btn-secondary" type="button" title="Subir evidencia de la entrega del premios." @click="modal_subir_ver_documentos('Subir',status_premios.id,status_premios.solped,'entregado',status_premios.cant_img_evidencia)"><i class="bi bi-paperclip"></i>{{concentrado_status_premios.cant_img_evidencia}}</button> 
-                                                                            <button v-else-if="status_premios.solped==''" title="Coloque número de solped para que se active." class="btn btn-secondary" disabled><i class="bi bi-paperclip"></i></button> 
-                                                                        </td> -->
-                                                                        <td>
-                                                                            <b>{{index}}</b>
-                                                                        </td> 
-                                                                        <td>
-                                                                                {{colaboradores.colaborador}}
-                                                                        </td>  
-                                                                        <td>
-                                                                                {{colaboradores.numero_nomina}}   
-                                                                        </td>   
-                                                                        <td v-if="colaboradores.password=='123456'">
-                                                                                {{colaboradores.password}}
-                                                                        </td> 
-                                                                        <td v-else class="bg-success text-white">
-                                                                            <b>{{colaboradores.password}}</b>
-                                                                        </td>
-                                                                        <td>
-                                                                             {{colaboradores.planta}}
-                                                                        </td>
-                                                                        <td v-if="colaboradores.status=='Baja'" class="bg-danger text-white">
-                                                                            {{colaboradores.status}}
-                                                                        </td>
-                                                                        <td v-else>
-                                                                            
-                                                                        </td>   
-                                                                        <td>
-                                                                             <button type="button" class="btn btn-warning me-2" title="Actualizar" @click="modalActualizarColaborador(colaboradores.colaborador,colaboradores.id,colaboradores.planta,colaboradores.status)" data-bs-toggle="modal" data-bs-target="#modalColaborador"><i class="bi bi-pen" ></i></button>
-                                                                        </td>
-                                                                    </tr>
-                                                                </tbody>
-                                                                </table>
-                                                            </div>          
-                                    </div>
-
-                                    <!-- Modal -->
-                                    <div class="modal fade" id="modalColaborador" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
-                                        <div class="modal-dialog modal-dialog-centered">
-                                            <div class="modal-content">
-                                            <div class="modal-header tamanio-text-grande">
-                                                <label class="modal-title" id="staticBackdropLabel"> Actualizar a: <b>{{colaborador_nombre}}<b></label>
-                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                            </div>
-                                            <div class="modal-body tamanio-text-grande text-center d-flex justify-content-around">
-                                                        <select v-model="selector_planta_colaborador">
-                                                            <option  value="" selected>Selecciona una planta</option>
-                                                            <option v-for="planta in lista_planta" :key="planta.planta" :value="planta.planta">{{planta.planta}}</option>
-                                                        </select>
-
-                                                        <select v-model="selector_baja_colaborador">
-                                                            <option  value="" selected>¡¡Sigue activo!!</option>
-                                                            <option  value="Baja">Dado de BAJA</option>
-                                                        </select>
-                                            </div>
-                                            <div class="modal-footer taminio-text-mediano ">
-                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-                                                <button type="button" class="btn btn-success" data-bs-dismiss="modal" @click="actualizarColaborador(id_colaborador)">Actualizar</button>
-                                            </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                     <!-- Fin Modal -->
+                <div v-else-if="ventana=='colaboradores'" v-cloak>
+                    <div class="row justify-content-center align-items-start">
+                        <div class="cintilla col-12 text-center">
+                            <b>COLABORADORES</b>
+                        </div>
                     </div>
 
+                    <div class="concentrado-toolbar">
+                        <div class="colaboradores-stats">
+                            <span class="stat-pill stat-pill-success">
+                                <i class="bi bi-person-check-fill"></i>
+                                Registrados: <b>{{ concentrado_colaboradores.Registrados || 0 }}</b>
+                            </span>
+                            <span class="stat-pill stat-pill-warning">
+                                <i class="bi bi-person-dash-fill"></i>
+                                No Registrados: <b>{{ concentrado_colaboradores.NoRegistrados || 0 }}</b>
+                            </span>
+                        </div>
 
+                        <div class="concentrado-buscador-box">
+                            <i class="bi bi-search concentrado-buscador-icon"></i>
+                            <input 
+                                type="text"
+                                class="input-buscador-concentrado"
+                                v-model="busquedaColaborador"
+                                placeholder="Buscar por nombre, nómina, planta o estatus...">
+                            <button
+                                v-if="busquedaColaborador !== ''"
+                                type="button"
+                                class="btn-limpiar-buscador"
+                                title="Limpiar filtro"
+                                @click="busquedaColaborador = ''"
+                            >
+                                <i class="bi bi-x-lg"></i>
+                            </button>
+                        </div>
+
+                        <div>
+                            <form @submit.prevent="subirExcelNuevosColaboradores" class="csv-upload-group">
+                                <input type="file" ref="documentoExcel" class="input-file" accept=".csv" required>
+                                <button type="submit" class="btn-concentrado-nuevo">
+                                    <i class="bi bi-file-earmark-spreadsheet-fill"></i> Importar Registros
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="concentrado-table-wrapper">
+                        <table class="tabla-concentrado">
+                            <thead>
+                                <tr>
+                                    <th scope="col">
+                                        #
+                                    </th>
+                                    <th scope="col">
+                                        Nombre Colaborador
+                                    </th>
+                                    <th scope="col">
+                                        Número de Nómina
+                                    </th>
+                                    <th scope="col">
+                                        Password
+                                    </th>
+                                    <th scope="col">
+                                        Planta
+                                    </th>
+                                    <th scope="col">
+                                        Baja laboral
+                                    </th>
+                                    <th scope="col">
+                                        Actualizar
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-if="colaboradoresFiltrados.length === 0">
+                                    <td colspan="7" class="text-center py-5 text-muted">
+                                        <i class="bi bi-search fs-4 d-block mb-2 opacity-50"></i>
+                                        No se encontraron colaboradores que coincidan con <b>"{{ busquedaColaborador }}"</b>
+                                    </td>
+                                </tr>
+
+                                <tr v-for="(colaboradores, index) in colaboradoresFiltrados" :key="colaboradores.id || index">
+                                    <th scope="row" class="text-center fw-bold text-secondary">
+                                        {{ index + 1 }}
+                                    </th>
+                                    <td class="fw-semibold text-dark text-start">
+                                        {{ colaboradores.colaborador }}
+                                    </td>
+                                    <td class="text-center fw-semibold">
+                                        {{ colaboradores.numero_nomina }}
+                                    </td>
+                                    <td class="text-center">
+                                        <span v-if="colaboradores.password === '123456'" class="badge-concentrado badge-status-default">
+                                            {{ colaboradores.password }}
+                                        </span>
+                                        <span v-else class="badge-concentrado badge-status-implementacion">
+                                            <i class="bi bi-shield-lock-fill me-1"></i> {{ colaboradores.password }}
+                                        </span>
+                                    </td>
+                                    <td class="text-center fw-medium">
+                                        {{ colaboradores.planta }}
+                                    </td>
+                                    <td class="text-center">
+                                        <span v-if="colaboradores.status == 'Baja'" class="badge-concentrado badge-status-cerrada">
+                                            <i class="bi bi-person-x-fill me-1"></i> {{ colaboradores.status }}
+                                        </span>
+                                        <span v-else class="badge-concentrado badge-status-factibilidad">
+                                            Activo
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="acciones-cell-grupo">
+                                            <button
+                                                type="button"
+                                                class="btn-accion-tabla btn-edit"
+                                                title="Actualizar colaborador"
+                                                @click="modalActualizarColaborador(colaboradores.colaborador, colaboradores.id, colaboradores.planta, colaboradores.status)"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#modalColaborador"
+                                            >
+                                                <i class="bi bi-pen"></i> Editar
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div 
+                        class="modal fade" 
+                        id="modalColaborador" 
+                        data-bs-backdrop="static" 
+                        data-bs-keyboard="false" 
+                        tabindex="-1" 
+                        aria-labelledby="staticBackdropLabel" 
+                        aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content modal-concentrado-box">
+                                <div class="modal-concentrado-header">
+                                    <h6 class="modal-concentrado-title" id="staticBackdropLabel">
+                                        <i class="bi bi-person-gear"></i>Actualizar: {{ colaborador_nombre }}
+                                    </h6>
+                                    <button type="button" class="btn-cerrar-modal" data-bs-dismiss="modal" aria-label="Close">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
+                                </div>
+
+                                <div class="modal-concentrado-body">
+                                    <div class="mb-3 text-start">
+                                        <label class="fw-semibold text-secondary mb-2 d-block" style="font-size: 0.85rem;">
+                                            Planta asignada:
+                                        </label>
+                                        <select class="modal-input" v-model="selector_planta_colaborador">
+                                            <option value="" selected>Selecciona una planta...</option>
+                                            <option v-for="planta in lista_planta" :key="planta.planta" :value="planta.planta">
+                                                {{ planta.planta }}
+                                            </option>
+                                        </select>
+                                    </div>
+
+                                    <div class="text-start">
+                                        <label class="fw-semibold text-secondary mb-2 d-block" style="font-size: 0.85rem;">
+                                            Estatus laboral:
+                                        </label>
+                                        <select class="modal-input" v-model="selector_baja_colaborador">
+                                            <option value="" selected>¡¡Sigue activo!!</option>
+                                            <option value="Baja">Dado de BAJA</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="modal-concentrado-footer">
+                                    <button type="button" class="btn-modal btn-modal-neutral" data-bs-dismiss="modal">
+                                        Cerrar
+                                    </button>
+                                    <button type="button" class="btn-modal btn-modal-success" data-bs-dismiss="modal" @click="actualizarColaborador(id_colaborador)">
+                                        <i class="bi bi-check-circle"></i> Actualizar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
             <!--FOOTER-->
                 <div class="row" style="height:10vh; background: url(img/pie.jpg); background-repeat: repeat-x; background-size: 8% 100%;"></div>
