@@ -5191,6 +5191,12 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                 this.consultar_colaboradores();
             }
         },
+        avanzarPaginaColab() {
+            if (this.paginaColaborador < this.totalPaginasColaborador - 1) {
+                this.paginaColaborador++;
+                this.consultar_colaboradores();
+            }
+        },
           subirExcelNuevosColaboradores(){
             let formData = new FormData();
                
