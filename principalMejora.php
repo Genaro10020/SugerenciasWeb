@@ -3023,10 +3023,10 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr v-if="colaboradoresFiltrados.length === 0">
+                                <tr v-if="concentrado_colaboradores.length === 0">
                                     <td colspan="7" class="text-center py-5 text-muted">
                                         <i class="bi bi-search fs-4 d-block mb-2 opacity-50"></i>
-                                        No se encontraron colaboradores que coincidan con <b>"{{ busquedaColaborador }}"</b>
+                                        No se encontraron colaboradores<span v-if="busquedaColaborador.trim() !== ''"> que coincidan con <b>"{{ busquedaColaborador }}"</b></span>.
                                     </td>
                                 </tr>
 
