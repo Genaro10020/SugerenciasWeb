@@ -3145,6 +3145,13 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
             return {
                 /*Variables Principal Mejora*/
                 busquedaColaborador: '',
+                timerBusquedaColaborador: null,
+                paginaColaborador: 0,
+                totalPaginasColaborador: 1,
+                totalCoincidenciasColaborador: 0,
+                totalColaboradoresRegistrados: 0,
+                totalColaboradoresNoRegistrados: 0,
+                verTodoColaboradores: false,
                 busquedaConcentrado: '',
                 timerBusquedaConcentrado: null,
                 totalCoincidenciasConcentrado: 0,
