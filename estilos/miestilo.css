@@ -1067,3 +1067,97 @@ textarea.input-tabla {
     min-width: 240px;
   }
 }
+
+/* COLABORADOR */
+
+.colaboradores-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border: 1px solid #e2e8f0;
+  background-color: #f8fafc;
+  color: #334155;
+}
+
+.stat-pill-success {
+  background-color: #f0fdf4;
+  color: #15803d;
+  border-color: #bbf7d0;
+}
+
+.stat-pill-warining {
+  background-color: #fffbeb;
+  color: #b45309;
+  border-color: #fde68a;
+}
+
+.csv-upload-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.input-file {
+  font-size: 0.8rem;
+  color: #475569;
+  background-color: #f8fafc;
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 9px;
+  padding: 5px 10px;
+  max-width: 260px;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background-colo 0.2s ease;
+}
+
+.input-file:hover {
+  border-color: #b50000;
+  background-color: #fffafa;
+}
+
+.input-file::file-selector-button {
+  background-color: #e2e8f0;
+  color: #1e293b;
+  border: none;
+  border-radius: 6px;
+  padding: 4px 10px;
+  margin-right: 10px;
+  font-weight: 600;
+  font-size: 0.76rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.input-file::file-selector-button:hover {
+  background-color: #cbd5e1;
+}
+
+#modalColaborador.show {
+  animation: modalBackdropFade 0.25 ease-out;
+  backdrop-filter: blur(4px);
+  background-color: rgba(15, 23, 42, 0.45);
+}
+
+#modalColaborador.show .modal-dialog {
+  animation: modalSlideSpring 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (max-width: 768px) {
+  .colaboradores-stats,
+  .csv-upload-group {
+    justify-content: center;
+  }
+}
