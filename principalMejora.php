@@ -3554,23 +3554,34 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
             }
         },
         computed: {
-            colaboradoresFiltrados() {
-                const lista = Object.values(this.concentrado_colaboradores || {}).filter(
-                    item => item && typeof item === 'object' && item.numero_nomina
-                );
-                const term = this.busquedaColaborador.trim().toLowerCase();
+            premiosSolicitadosFiltrados() {
+                const lista = this.concentrado_status_premios || [];
+                const term = this.busquedaPremiosSolicitados.trim().toLowerCase();
                 if (!term) return lista;
 
-                return lista.filter(c => {
-                    const nombre = (c.colaborador || '').toLowerCase();
-                    const nomina = String(c.numero_nomina || '').toLowerCase();
-                    const planta = (c.planta || '').toLowerCase();
-                    const estatus = (c.status === 'Baja' ? 'baja' : 'activo');
+                return lista.filter(item => {
+                    const nomina = String(item.numero_nomina || '').toLowerCase();
+                    const colaborador = (item.colaborador || '').toLowerCase();
+                    const planta = (item.planta || '').toLowerCase();
+                    const areaPart = (item.area_participante || '').toLowerCase();
+                    const area = (item.area || '').toLowerCase();
+                    const codigo = (item.codigo_premio || '').toLowerCase();
+                    const solped = String(item.solped || '').toLowerCase();
+                    const oc = String(item.oc_generada || '').toLowerCase();
+                    const statusOriginal = (item.status || '').toLowerCase();
+                    const statusVisible = (this.TitleStatus[item.status] || '').toLowerCase();
+
                     return (
-                        nombre.includes(term) ||
                         nomina.includes(term) ||
+                        colaborador.includes(term) ||
                         planta.includes(term) ||
-                        estatus.includes(term)
+                        areaPart.includes(term) ||
+                        area.includes(term) ||
+                        codigo.includes(term) ||
+                        solped.includes(term) ||
+                        oc.includes(term) ||
+                        statusOriginal.includes(term) ||
+                        statusVisible.includes(term)
                     );
                 });
             }
