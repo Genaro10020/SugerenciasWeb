@@ -2992,7 +2992,7 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                                         </span>
                                         <span
                                             v-else-if="status_premios.status == 'Pte. Entrega'"
-                                            class="badge-concentrado badge-status-entraga">
+                                            class="badge-concentrado badge-status-entrega">
                                             {{ TitleStatus[status_premios.status] || status_premios.status }}
                                         </span>
                                         <span
