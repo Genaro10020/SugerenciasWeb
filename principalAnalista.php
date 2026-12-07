@@ -75,19 +75,21 @@ $incrementar=1;
                     <img src="img/logo_opex.jpg" alt="Logo OPEX">
                 </div>
             </header>
-             <!--BARRA MENÚ-->
-            <div class="row" style="height:4vh">
-                <div class="d-flex justify-content-center text-white align-items-center" >
-               
-                            <button class="opciones mx-lg-2 rounded-3 " @click="mostrar('principalAnalista')"  v-bind:class="{pintarUno}" >
-                               Seguimiento a Sugerencias
-                            </button>  
-                            <button class="opciones  mx-lg-2 rounded-3" @click="mostrar('impactoSugerencia')" v-bind:class="{pintarDos}">
-                                Impacto de Sugerencias
-                            </button> 
 
+            <!--BARRA MENÚ-->
+            <nav class="nav-analista-bar" aria-label="Navegación principal analista">
+                <div class="nav-analista-grupo">
+                    <button type="button" class="opciones" @click="mostrar('principalAnalista')" v-bind:class="{ pintarUno }">
+                        <i class="bi bi-clipboard-check"></i>
+                        <span>Seguimiento a Sugerencias</span>
+                    </button>
+
+                    <button type="button" class="opciones" @click="mostrar('impactoSugerencia')" v-bind:class="{ pintarDos }">
+                        <i class="bi bi-graph-up-arrow"></i>
+                        <span>Impacto de Sugerencias</span>
+                    </button>
                 </div>
-            </div>
+            </nav>
                  <!--CUERPO-->
             <div class="row" style="min-height:76vh">
             <!--////////////////////////////////////////////////////////PRINCIPAL MEJORA-->
