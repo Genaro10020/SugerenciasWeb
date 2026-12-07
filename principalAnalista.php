@@ -95,10 +95,20 @@ $incrementar=1;
             <!--////////////////////////////////////////////////////////PRINCIPAL MEJORA-->
                    <div v-if="ventana=='principalAnalista'">
                             <!--cinta apartado-->
-                            <div class="row justify-content-center align-items-start ">
-                                    <div class="cintilla col-12 text-center">
-                                    <b> PRINCIPAL ANALISTA </b>
+                            <div class="cintilla-wrapper">
+                                <div class="cintilla">
+                                    <div class="cintilla-titulo-grupo">
+                                        <span class="cintilla-icono">
+                                            <i class="bi bi-person-badge"></i>
+                                        </span>
+                                        <h2 class="cintilla-texto">PRINCIPAL ANALISTA</h2>
                                     </div>
+
+                                    <span class="cintilla-usuario-pill">
+                                        <i class="bi bi-person-circle"></i>
+                                        Analista: <?php echo $_SESSION['nombre']; ?>
+                                    </span>
+                                </div>
                             </div>
                             <!--fin cinta apartado-->
                             <!-- contenido principal analista gonher-->
