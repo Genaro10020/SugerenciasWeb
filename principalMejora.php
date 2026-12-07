@@ -2768,7 +2768,7 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                         <div class="colaboradores-stats">
                             <span class="stat-pill">
                                 <i class="bi bi-gift-fill text-danger"></i>
-                                Listado de Premios Solicitados: <b>{{ premiosSolicitadosFiltradors.length }}</b>
+                                Listado de Premios Solicitados: <b>{{ premiosSolicitadosFiltrados.length }}</b>
                             </span>
 
                             <span v-if="busquedaPremiosSolicitados.trim() !== ''" class="badge-filtro-activo">
@@ -2847,7 +2847,7 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                                     </th>
                                 </tr>
                             </thead>
-                            <tbody v-if="loading === false">
+                            <tbody v-if="loanding === false">
                                 <tr v-if="premiosSolicitadosFiltrados.length === 0">
                                     <td colspan="13" class="text-center py-5 text-muted">
                                         <i class="bi bi-search fs-4 d-block mb-2 opacity-50"></i>
@@ -3077,7 +3077,7 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                                 </div>
                             </div>
                         </div>
-                    </di>
+                    </div>
                 </div>
                 <div v-else-if="ventana=='colaboradores'" v-cloak>
                     <div class="row justify-content-center align-items-start">
