@@ -2790,7 +2790,7 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                                 type="button"
                                 class="btn-limpiar-buscador"
                                 title="Limpiar filtro"
-                                @click="busquedaPremiosSolicitados">
+                                @click="busquedaPremiosSolicitados = ''">
                                 <i class="bi bi-x-lg"></i>
                             </button>
                         </div>
