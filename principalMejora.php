@@ -3677,7 +3677,17 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
     if(dato=='premios'){this.pintarCuatro=true;  this.consultar_concentrado_premios(); this.bandera_paginacion = false;  this.ver_todo = false;}else{this.pintarCuatro=false;}
     if(dato=='retos'){this.pintarCinco=true; this.consultaConcentradoRetos(); this.bandera_paginacion = false;  this.ver_todo = false;}else{this.pintarCinco=false;}
     if(dato=='configuracion'){this.pintarSeis=true; this. consultar_usuarios(); this.bandera_paginacion = false; this.ver_todo = false;}else{this.pintarSeis=false;}
-    if(dato=='solicitados'){this.pintarSiete=true; this.consultar_premios_solicitados(); this.bandera_paginacion = false; this.ver_todo = false;}else{this.pintarSiete=false;}
+    if (dato == 'solicitados') {
+        this.pintarSiete = true;
+        this.busquedaPremiosSolicitados = '';
+        this.id_updates = 0;
+        this.bandera_editar_solicitud = false;
+        this.consultar_premios_solicitados();
+        this.bandera_paginacion = false;
+        this.ver_todo = false;
+    } else {
+        this.pintarSiete = false;
+    }
         if (dato == 'colaboradores') {
             this.pintarOcho = true;
             this.busquedaColaborador = '';
