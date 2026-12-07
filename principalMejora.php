@@ -5237,30 +5237,30 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
             },
             /*PREMIOS SOLICITADOS*/
             consultar_premios_solicitados(){
-                axios.post("consultar_solicitud_premios_colaborador.php",{
-                }).then(response =>{
-                    this.concentrado_status_premios = response.data
-                    console.log("RESULTADOO",this.concentrado_status_premios)
+                this.loanding = true;
+                axios.post("consultar_solicitud_premios_colaborador.php", {})
+                .then(response => {
+                    this.concentrado_status_premios = response.data || [];
                 })
+                .catch(error => {
+                    console.log(error);
+                })
+                .finally(() => {
+                    this.loanding = false;
+                });
             },
-            editarStutasPremioSolicitado(bandera,index){
-              this.id_updates = index
-              if(bandera==1){
-                  /*this.bandera_editar_user = true
-                  this.u_user=this.array_usuarios[index-1].user
-                  this.u_password=this.array_usuarios[index-1].password
-                  this.u_email=this.array_usuarios[index-1].email
-                  this.u_nombre=this.array_usuarios[index-1].nombre
-                  this.u_departamento=this.array_usuarios[index-1].departamento
-                  this.u_tipo=this.array_usuarios[index-1].tipo*/
-                  this.numero_solped=this.concentrado_status_premios[index-1].solped
-                  this.oc_generada=this.concentrado_status_premios[index-1].oc_generada
-                  this.premio_status=this.concentrado_status_premios[index-1].status
-              }
-              if(bandera==0){
-                  this.bandera_editar_solicitud = false
-              }
-          },
+            editarStutasPremioSolicitado(bandera, item) {
+                if (bandera == 1 && item) {
+                    this.id_updates = item.id;
+                    this.bandera_editar_solicitud = true;
+                    this.numero_solped = item.solped;
+                    this.oc_generada = item.oc_generada;
+                    this.premio_status = item.status;
+                } else {
+                    this.id_updates = 0;
+                    this.bandera_editar_solicitud = false;
+                }
+            },
           guardarStutasPremioSolicitado(id_seguimiento){
             axios.post("actualizar_solped_status.php",{
                 id_seguimiento: id_seguimiento,
