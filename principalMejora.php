@@ -2980,16 +2980,6 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                                     </td>
 
                                     <td class="text-center">
-                                        <input
-                                            v-if="id_updates == status_premios.id"
-                                            class="input-tabla text-center"
-                                            type="text"
-                                            placeholder="Orden de Compra"
-                                            v-model="oc_generada"/>
-                                        <span v-else class="fw-medium">{{ status_premios.oc_generada || '-' }}</span>
-                                    </td>
-
-                                    <td class="text-center">
                                         <span
                                             v-if="status_premios.status == 'Entregado'"
                                             class="badge-concentrado badge-status-implementacion">
