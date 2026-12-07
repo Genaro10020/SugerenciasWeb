@@ -2910,7 +2910,7 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                                                 class="btn-accion-tabla btn-clip-empty"
                                                 title="Subir evidencia de la entrega del premio"
                                                 @click="modal_subir_ver_documentos('Subir', status_premios.id, status_premios.id, 'entregado', status_premios.cant_img_evidencia)">
-                                                <i class="bi bi-paperclip"></i> {{ status.premios.cant_img_evidencia || 0 }}
+                                                <i class="bi bi-paperclip"></i> {{ status_premios.cant_img_evidencia || 0 }}
                                             </button>
                                             <button
                                                 v-else-if="status_premios.solped == ''"
