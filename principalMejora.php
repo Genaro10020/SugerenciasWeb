@@ -2893,7 +2893,7 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                                                 class="btn-accion-tabla btn-confirm-llegada"
                                                 title="Confirmar llegada del producto"
                                                 @click="confirmarLlegadaProducto(status_premios.id)">
-                                                <i class="bi bi-box-seam-fill"></i>
+                                                <i class="bi bi-box-seam"></i>
                                             </button>
 
                                             <button
