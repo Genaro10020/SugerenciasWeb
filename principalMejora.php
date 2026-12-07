@@ -2793,159 +2793,322 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
 
                 <div v-else-if="ventana=='solicitados'" v-cloak>
                     <!--//////////////////////////////////////////////////////////////////////////////REMIOS SOLICITADOS-->
-                    
-                                <div class="row justify-content-center align-items-start ">
-                                        <div class="cintilla col-12 text-center">
-                                        <b>PREMIOS SOLICITADOS</b>
+                    <div class="row justify-content-center align-items-start">
+                        <div class="cintilla col-12 text-center">
+                            <b>PREMIOS SOLICITADOS</b>
+                        </div>
+                    </div>
+
+                    <div class="concentrado-toolbar">
+                        <div class="colaboradores-stats">
+                            <span class="stat-pill">
+                                <i class="bi bi-gift-fill text-danger"></i>
+                                Listado de Premios Solicitados: <b>{{ premiosSolicitadosFiltrados.length }}</b>
+                            </span>
+
+                            <span v-if="busquedaPremiosSolicitados.trim() !== ''" class="badge-filtro-activo">
+                                Filtro activo
+                            </span>
+                        </div>
+
+                        <div class="concentrado-buscador-box">
+                            <i class="bi bi-search concentrado-buscador-icon"></i>
+
+                            <input 
+                                type="text"
+                                class="input-buscador-concentrado"
+                                v-model="busquedaPremiosSolicitados"
+                                placeholder="Buscar por nómina, colaborador, planta, código, solped, OC o estatus...">
+                            
+                            <button
+                                v-if="busquedaPremiosSolicitados !== ''"
+                                type="button"
+                                class="btn-limpiar-buscador"
+                                title="Limpiar filtro"
+                                @click="busquedaPremiosSolicitados = ''">
+                                <i class="bi bi-x-lg"></i>
+                            </button>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-2">
+                            <button type="button" class="btn-modal btn-modal-neutral" @click="consultar_premios_solicitados">
+                                <i class="bi bi-arrow-clockwise"></i> Actualizar
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="concentrado-table-wrapper">
+                        <table class="tabla-concentrado">
+                            <thead>
+                                <tr>
+                                    <th scope="col" class="col-sticky-acciones">
+                                        Acciones / Evidencia
+                                    </th>
+                                    <th scope="col">
+                                        #
+                                    </th>
+                                    <th scope="col">
+                                        Número de Nómina
+                                    </th>
+                                    <th scope="col">
+                                        Colaborador
+                                    </th>
+                                    <th scope="col">
+                                        Planta
+                                    </th>
+                                    <th scope="col">
+                                        Área de Participante
+                                    </th>
+                                    <th scope="col">
+                                        Área
+                                    </th>
+                                    <th scope="col">
+                                        Fecha de Solicitud
+                                    </th>
+                                    <th scope="col">
+                                        Código de Premio
+                                    </th>
+                                    <th scope="col">
+                                        Cantidad (Pzs.)
+                                    </th>
+                                    <th scope="col">
+                                        No. Solped
+                                    </th>
+                                    <th scope="col">
+                                        Orden de Compra
+                                    </th>
+                                    <th scope="col">
+                                        Status
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody v-if="loanding === false">
+                                <tr v-if="premiosSolicitadosFiltrados.length === 0">
+                                    <td colspan="13" class="text-center py-5 text-muted">
+                                        <i class="bi bi-search fs-4 d-block mb-2 opacity-50"></i>
+                                        No se encontraron premios solicitados <span v-if="busquedaPremiosSolicitados.trim() !== ''">
+                                            que coincidan con <b>{{ busquedaPremiosSolicitados }}</b>
+                                        </span>
+                                    </td>
+                                </tr>
+
+                                <tr v-for="(status_premios, index) in premiosSolicitadosFiltrados" :key="status_premios.id || index">
+                                    <td class="col-sticky-acciones">
+                                        <div class="acciones-cell-grupo">
+                                            <button
+                                                v-if="id_updates === status_premios.id"
+                                                type="button"
+                                                class="btn-accion-tabla btn-cancel"
+                                                title="Cancelar"
+                                                @click="editarStutasPremioSolicitado(0, 0)">
+                                                <i class="bi bi-x-circle"></i>
+                                            </button>
+
+                                            <button
+                                                v-if="id_updates === status_premios.id"
+                                                type="button"
+                                                class="btn-accion-tabla btn-save"
+                                                title="Guardar"
+                                                @click="guardarStutasPremioSolicitado(status_premios.id)">
+                                                <i class="bi bi-check-circle"></i>
+                                            </button>
+
+                                            <button
+                                                v-else-if="bandera_editar_solicitud == false"
+                                                type="button"
+                                                class="btn-accion-tabla btn-edit"
+                                                title="Actualizar"
+                                                @click="editarStutasPremioSolicitado(1, status_premios)">
+                                                <i class="bi bi-pen"></i>
+                                            </button>
+
+                                            <button
+                                                v-if="status_premios.solped?.trim() && status_premios.oc_generada?.trim() && Number(status_premios.producto_llego) === 0"
+                                                type="button"
+                                                class="btn-accion-tabla btn-confirm-llegada"
+                                                title="Confirmar llegada del producto"
+                                                @click="confirmarLlegadaProducto(status_premios.id)">
+                                                <i class="bi bi-box-seam"></i>
+                                            </button>
+
+                                            <button
+                                                v-if="status_premios.status == 'Entregado'"
+                                                type="button"
+                                                class="btn-accion-tabla btn-clip-full"
+                                                title="Ver/Subir Evidencia"
+                                                @click="modal_subir_ver_documentos('Subir', status_premios.id, status_premios.id, 'entregado', status_premios.cant_img_evidencia)">
+                                                <i class="bi bi-paperclip"></i> {{ status_premios.cant_img_evidencia }}
+                                            </button>
+                                            <button
+                                                v-else-if="status_premios.producto_llego != '' && status_premios.status == 'Pte. Repartir'"
+                                                type="button"
+                                                class="btn-accion-tabla btn-clip-empty"
+                                                title="Subir evidencia de la entrega del premio"
+                                                @click="modal_subir_ver_documentos('Subir', status_premios.id, status_premios.id, 'entregado', status_premios.cant_img_evidencia)">
+                                                <i class="bi bi-paperclip"></i> {{ status_premios.cant_img_evidencia || 0 }}
+                                            </button>
+                                            <button
+                                                v-else-if="status_premios.solped == ''"
+                                                type="button"
+                                                class="btn-accion-tabla btn-clip-empty"
+                                                title="Coloque número de solped para que se active"
+                                                disabled>
+                                                <i class="bi bi-paperclip"></i>
+                                            </button>
                                         </div>
+                                    </td>
+
+                                    <th scope="row" class="text-center fw-bold text-secondary">
+                                        {{ index + 1 }}
+                                    </th>
+
+                                    <td class="text-center fw-semibold">
+                                        {{ status_premios.numero_nomina }}
+                                    </td>
+
+                                    <td class="fw-semibold text-dark text-start">
+                                        {{ status_premios.colaborador }}
+                                    </td>
+
+                                    <td class="text-center">
+                                        {{ status_premios.planta }}
+                                    </td>
+
+                                    <td class="text-center">
+                                        {{ status_premios.area_participante }}
+                                    </td>
+
+                                    <td class="text-center">
+                                        {{ status_premios.area }}
+                                    </td>
+                                    
+                                    <td class="text-center text-nowrap">
+                                        {{ status_premios.fecha ? status_premios.fecha.substring(0, 10) : ''}}
+                                    </td>
+
+                                    <td class="text-center fw-semibold text-primary">
+                                        {{ status_premios.codigo_premio }}
+                                    </td>
+
+                                    <td class="text-center fw-bold">
+                                        {{ status_premios.cantidad }}
+                                    </td>
+
+                                    <td class="text-center">
+                                        <input
+                                            v-if="id_updates == status_premios.id"
+                                            class="input-tabla text-center"
+                                            type="text"
+                                            placeholder="No. Solped"
+                                            v-model="numero_solped">
+                                        <span v-else class="fw-medium">{{ status_premios.solped || '-' }}</span>
+                                    </td>
+
+                                    <td class="text-center">
+                                        <input
+                                            v-if="id_updates == status_premios.id"
+                                            class="input-tabla text-center"
+                                            type="text"
+                                            placeholder="Orden de Compra"
+                                            v-model="oc_generada">
+                                        <span v-else class="fw-medium">{{ status_premios.oc_generada || '-' }}</span>
+                                    </td>
+
+                                    <td class="text-center">
+                                        <span
+                                            v-if="status_premios.status == 'Entregado'"
+                                            class="badge-concentrado badge-status-implementacion">
+                                            {{ TitleStatus[status_premios.status] || status_premios.status }}
+                                        </span>
+                                        <span
+                                            v-else-if="status_premios.status == 'Pte. Repartir'"
+                                            class="badge-concentrado badge-status-cerrada">
+                                            {{ TitleStatus[status_premios.status] || status_premios.status }}
+                                        </span>
+                                        <span
+                                            v-else-if="status_premios.status == 'Pte. Llegada'"
+                                            class="badge-concentrado badge-status-llegada">
+                                            {{ TitleStatus[status_premios.status] || status_premios.status }}
+                                        </span>
+                                        <span
+                                            v-else-if="status_premios.status == 'Pte. Entrega'"
+                                            class="badge-concentrado badge-status-entrega">
+                                            {{ TitleStatus[status_premios.status] || status_premios.status }}
+                                        </span>
+                                        <span
+                                            v-else
+                                            class="badge-concentrado badge-status-default">
+                                            {{ TitleStatus[status_premios.status] || status_premios.status }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div v-if="loanding === true" class="d-flex justify-content-center align-items-center py-5 w-100">
+                            <img src="img/loading.gif" alt="Cargando...">
+                        </div>
+                    </div>
+
+                    <div class="modal fade" id="modal" tabindex="-1" aria-labelledby="tituloModalPremiosSolicitados" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered modal-lg">
+                            <div class="modal-content modal-concentrado-box">
+                                <div class="modal-concentrado-header">
+                                    <h6 class="modal-concentrado-title" id="tituloModalPremiosSolicitados">
+                                        <i class="bi bi-image"></i> {{ titulo_modal }}
+                                    </h6>
+                                    <button type="button" class="btn-cerrar-modal" data-bs-dismiss="modal" aria-label="Close">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
                                 </div>
-                                <div class="row  justify-content-center align-items-center">
-                                                            <div class="text-center pt-3 ">
-                                                                <span class="badge bg-light text-dark" style="font-size:0.7em;">Listado de Premios Solicitados</span>
-                                                            </div>
-                                                            <div class="" style="height:70vh; overflow-x: scroll;">
-                                                                <table class="tablaMonitoreo-sugerencias table table-striped table-bordered ">
-                                                                <thead class="encabezado-tabla text-center text-light ">
-                                                                    <tr>
-                                                                        <th scope="col">#</th>
-                                                                        <th scope="col" class="sticky">Editar</th>
-                                                                        <th scope="col">Número de Nómina</th>
-                                                                        <th scope="col">Colaborador</th>
-                                                                        <th scope="col">Planta</th>
-                                                                        <th scope="col">Área de Participante</th>
-                                                                        <th scope="col">Área</th>
-                                                                        <th scope="col">Fecha de Solicitud</th>
-                                                                        <th scope="col">Código de Premio</th>
-                                                                        <th scope="col">Cantidad (Pzs.)</th>
-                                                                        <th scope="col">No. Solped</th>
-                                                                        <th scope="col">Orden de Compra</th>
-                                                                        <th scope="col">Status</th>
-                                                                        <!--<th scope="col">Entregado</th>-->
-                                                                    </tr>
-                                                                </thead>
-                                                                <tbody>
-                                                                    <tr class="text-center" v-for="(status_premios, index) in concentrado_status_premios">   
-                                                                        <td>
-                                                                            {{index+1}}
-                                                                        </td> 
-                                                                         <td>
-                                                                            <button v-if="id_updates==index+1" type="button" class="btn btn-danger me-2" title="Cancelar" @click="editarStutasPremioSolicitado(0,0)" ><i class="bi bi-x-circle" ></i></button>
-                                                                            <button v-if="bandera_editar_solicitud == false" type="button" class="btn btn-warning me-2" title="Actualizar" @click="editarStutasPremioSolicitado(1,index+1)"><i class="bi bi-pen" ></i></button>
-                                                                            <button v-if="id_updates==index+1" class="btn btn-primary me-2" title="Guardar" @click="guardarStutasPremioSolicitado(status_premios.id)"><i class="bi bi-check-circle"></i></button>
-                                                                            <!-- Para indicar que llegó el paquete -->
-                                                                        <button v-if="status_premios.solped?.trim() && status_premios.oc_generada?.trim() && Number(status_premios.producto_llego) === 0" type="button" class="btn btn-info me-2" title="Confirmar llegada del producto." @click="confirmarLlegadaProducto(status_premios.id)">
-                                                                        <svg xmlns="http://www.w3.org/2000/svg" width="1.2em" height="1.2em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                                            <path d="M12 22V12" /><path d="m16 17 2 2 4-4" /><path d="M21 11.127V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.729l7 4a2 2 0 0 0 2 .001l1.32-.753" /><path d="M3.29 7 12 12l8.71-5" /><path d="m7.5 4.27 8.997 5.148" />
-                                                                        </svg>
-                                                                        </button>
 
-
-                                                                            <button v-if="status_premios.status=='Entregado'" type="button" class="btn btn-success  ms-2" title="Subir Imagen" @click="modal_subir_ver_documentos('Subir',status_premios.id,status_premios.id,'entregado',status_premios.cant_img_evidencia)"><i class="bi bi-paperclip"></i>{{status_premios.cant_img_evidencia}}</button>
-                                                                            <button v-else-if="status_premios.producto_llego!='' && status_premios.status=='Pte. Repartir'" type="button" class="btn btn-secondary" type="button" title="Subir evidencia de la entrega del premios." @click="modal_subir_ver_documentos('Subir',status_premios.id,status_premios.id,'entregado',status_premios.cant_img_evidencia)"><i class="bi bi-paperclip"></i>{{concentrado_status_premios.cant_img_evidencia}}</button> 
-                                                                            <button v-else-if="status_premios.solped==''" title="Coloque número de solped para que se active." class="btn btn-secondary" disabled><i class="bi bi-paperclip"></i></button>  
-                                                                        </td> 
-                                                                        <td>
-                                                                                {{status_premios.numero_nomina}}
-                                                                        </td>  
-                                                                        <td>
-                                                                                {{status_premios.colaborador}}   
-                                                                        </td>   
-                                                                        <td>
-                                                                                {{status_premios.planta}}
-                                                                        </td>   
-                                                                        <td>
-                                                                                {{status_premios.area_participante}}
-                                                                        </td>
-                                                                        <td>
-                                                                                {{status_premios.area}}
-                                                                        </td>    
-                                                                        <td>
-                                                                               {{ status_premios.fecha.substring(0, 10) }}
-                                                                        </td>   
-                                                                        <td>
-                                                                                {{status_premios.codigo_premio}}
-                                                                        </td> 
-                                                                        <td>
-                                                                                {{status_premios.cantidad}}
-                                                                        </td> 
-                                                                        <td >
-                                                                                <input class="inputs-concentrado text-center" type="text"  v-model="numero_solped"  v-if="id_updates==index+1">
-                                                                                <label v-else>{{status_premios.solped}}</label>   
-                                                                        </td>
-                                                                        <td >
-                                                                                <input class="inputs-concentrado text-center" type="text"  v-model="oc_generada"  v-if="id_updates==index+1">
-                                                                                <label v-else>{{status_premios.oc_generada}}</label>   
-                                                                        </td>    
-                                                                        <td>
-                                                                                    <label v-if="status_premios.status=='Entregado'" class="fw-bold text-success">{{ TitleStatus[status_premios.status] || status_premios.status }}</label>
-                                                                                    <label v-else-if="status_premios.status=='Pte. Repartir'" class="fw-bold text-danger">{{ TitleStatus[status_premios.status] || status_premios.status }}</label>
-                                                                                    <label v-else-if="status_premios.status=='Pte. Llegada'" class="fw-bold text-info">{{ TitleStatus[status_premios.status] || status_premios.status }}</label>
-                                                                                    <label v-else-if="status_premios.status=='Pte. Entrega'" class="fw-bold text-warning">{{ TitleStatus[status_premios.status] || status_premios.status }}</label>
-                                                                                    <label v-else-if="status_premios.status=='Pte. Solped'" class="fw-bold text-secondary">{{ TitleStatus[status_premios.status] || status_premios.status }}</label>
-                                                                        </td>   
-                                                                        <!--<td class="text-center">
-                                                                                <button class="boton-nuevo" @click="finalizarEntregaPremio(status_premios.id)" >Finalizar</button>
-                                                                        </td> -->
-                                                                    </tr>
-                                                                </tbody>
-                                                                </table>
-                                                            </div>          
-                                    </div>
-
-
-
-                           <!-- Modal Eliminar/Actualizar-->
-                            <div class="modal fade " id="modal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-                            <div class="modal-dialog modal-dialog-centered modal-xl">
-                                <div class="modal-content">
-                                <div class="modal-header">
-                                    <h6 class="modal-title" id="exampleModalLabel" >{{titulo_modal}} </h6>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                </div>
-                                <div class="modal-body">
-                                        <div class="text-center">
-                                                <form @submit.prevent="uploadFile('admin')">
-                                                    <!--Subir Documento Sugerencia-->
-                                                    <div class="row">
-                                                        <div class="col-12">
-                                                            <div class="custom-file my-5"> 
-                                                                <input type="file" id="input_file_subir"  ref="archivosydocumentos" multiple required/>{{extensiones_valida}}</input>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-12">
-                                                            <button  type="submit" name="upload" class="btn btn-primary">Subir Archivos </button>
-                                                        </div>
-                                                    </div> 
-                                                       
-                                                          <!-- Mostrando los archivos cargados -->
-                                                        <div class="div" v-show="fileentregado.length>0 && cual_documento=='entregado'" >
-                                                        <hr>
-                                                                <div v-for= "(fileimgreto,index) in fileentregado" :key="index"  class="col-12 text-center">
-                                                                    <div class="row">
-                                                                     <span class="badge bg-secondary">Documento {{index+1}}</span><br>
-                                                                        <div class=" d-flex justify-content-center mt-3">
-                                                                                <div>
-                                                                                    <button type="button" class="btn btn-danger" @click="eliminarDocumento(fileimgreto)" >Eliminar</button><br>
-                                                                                   
-                                                                                </div>
-                                                                        </div>
-                                                                        <img class="centered-iframe" :src="fileentregado[index]" style="width:100%; height:100%;"></img>
-                                                                    </div>
-                                                                   
-                                                                   <!-- <iframe src="https://vvnorth.com/Sugerencias/documentos/pdf.pdf" style="width:100%;height:500px;"></iframe>-->
-                                                                </div>
-                                                        </div>
-                                                </form>
+                                <div class="modal-concentrado-body">
+                                    <form @submit.prevent="uploadFile('admin')">
+                                        <div class="dropzone">
+                                            <i class="bi bi-cloud-arrow-up fs-1 text-danger d-block mb-2"></i>
+                                            <p class="fw-semibold text-dark mb-1">
+                                                Selecciona la evidencia fotográfica de entrega
+                                            </p>
+                                            <small class="text-muted d-block mb-3">
+                                                Extensiones permitidas: <b>{{ extensiones_valida }}</b>
+                                            </small>
+                                            <input 
+                                                type="file"
+                                                id="input_file_subir"
+                                                ref="archivosydocumentos"
+                                                class="form-control mb-3"
+                                                multiple
+                                                require>
+                                            <button type="submit" name="upload" class="btn-modal btn-modal-primary">
+                                                <i class="bi bi-upload"></i> Subir Archivos
+                                            </button>
                                         </div>
+
+                                        <div v-show="fileentregado.length > 0 && cual_documento == 'entregado'">
+                                            <div class="doc_preview-card text-center" v-for="(fileimgreto, index) in fileentregado" :key="index">
+                                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                                    <span class="badge-concentrado badge-status-default">
+                                                        Evidencia {{ index + 1 }}
+                                                    </span>
+                                                    <button type="button" class="btn-modal btn-modal-danger py-1 px-3" @click="eliminarDocumento(fileimgreto)">
+                                                        <i class="bi bi-trash"></i> Eliminar
+                                                    </button>
+                                                </div>
+                                                <img class="evidencia-premio-img" :src="fileentregado[index]" alt="Evidencia de entrega">
+                                            </div>
+                                        </div>
+                                    </form>
                                 </div>
-                                    <div class="modal-footer">
-                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-                                    </div>
+
+                                <div class="modal-concentrado-footer">
+                                    <button type="button" class="btn-modal btn-modal-neutral" data-bs-dismiss="modal">
+                                        Cerrar
+                                    </button>
                                 </div>
                             </div>
-                            </div>
-                        <!--Fin Modal subir imagenes en retos-->
-                   </div>
+                        </div>
+                    </div>
+                </div>
                 <div v-else-if="ventana=='colaboradores'" v-cloak>
                     <div class="row justify-content-center align-items-start">
                         <div class="cintilla col-12 text-center">
@@ -3169,6 +3332,7 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
             return {
                 /*Variables Principal Mejora*/
                 busquedaColaborador: '',
+                busquedaPremiosSolicitados: '',
                 timerBusquedaColaborador: null,
                 paginaColaborador: 0,
                 totalPaginasColaborador: 1,
@@ -3427,23 +3591,34 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
             }
         },
         computed: {
-            colaboradoresFiltrados() {
-                const lista = Object.values(this.concentrado_colaboradores || {}).filter(
-                    item => item && typeof item === 'object' && item.numero_nomina
-                );
-                const term = this.busquedaColaborador.trim().toLowerCase();
+            premiosSolicitadosFiltrados() {
+                const lista = this.concentrado_status_premios || [];
+                const term = this.busquedaPremiosSolicitados.trim().toLowerCase();
                 if (!term) return lista;
 
-                return lista.filter(c => {
-                    const nombre = (c.colaborador || '').toLowerCase();
-                    const nomina = String(c.numero_nomina || '').toLowerCase();
-                    const planta = (c.planta || '').toLowerCase();
-                    const estatus = (c.status === 'Baja' ? 'baja' : 'activo');
+                return lista.filter(item => {
+                    const nomina = String(item.numero_nomina || '').toLowerCase();
+                    const colaborador = (item.colaborador || '').toLowerCase();
+                    const planta = (item.planta || '').toLowerCase();
+                    const areaPart = (item.area_participante || '').toLowerCase();
+                    const area = (item.area || '').toLowerCase();
+                    const codigo = (item.codigo_premio || '').toLowerCase();
+                    const solped = String(item.solped || '').toLowerCase();
+                    const oc = String(item.oc_generada || '').toLowerCase();
+                    const statusOriginal = (item.status || '').toLowerCase();
+                    const statusVisible = (this.TitleStatus[item.status] || '').toLowerCase();
+
                     return (
-                        nombre.includes(term) ||
                         nomina.includes(term) ||
+                        colaborador.includes(term) ||
                         planta.includes(term) ||
-                        estatus.includes(term)
+                        areaPart.includes(term) ||
+                        area.includes(term) ||
+                        codigo.includes(term) ||
+                        solped.includes(term) ||
+                        oc.includes(term) ||
+                        statusOriginal.includes(term) ||
+                        statusVisible.includes(term)
                     );
                 });
             }
@@ -3539,7 +3714,17 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
     if(dato=='premios'){this.pintarCuatro=true;  this.consultar_concentrado_premios(); this.bandera_paginacion = false;  this.ver_todo = false;}else{this.pintarCuatro=false;}
     if(dato=='retos'){this.pintarCinco=true; this.consultaConcentradoRetos(); this.bandera_paginacion = false;  this.ver_todo = false;}else{this.pintarCinco=false;}
     if(dato=='configuracion'){this.pintarSeis=true; this. consultar_usuarios(); this.bandera_paginacion = false; this.ver_todo = false;}else{this.pintarSeis=false;}
-    if(dato=='solicitados'){this.pintarSiete=true; this.consultar_premios_solicitados(); this.bandera_paginacion = false; this.ver_todo = false;}else{this.pintarSiete=false;}
+    if (dato == 'solicitados') {
+        this.pintarSiete = true;
+        this.busquedaPremiosSolicitados = '';
+        this.id_updates = 0;
+        this.bandera_editar_solicitud = false;
+        this.consultar_premios_solicitados();
+        this.bandera_paginacion = false;
+        this.ver_todo = false;
+    } else {
+        this.pintarSiete = false;
+    }
         if (dato == 'colaboradores') {
             this.pintarOcho = true;
             this.busquedaColaborador = '';
@@ -5122,30 +5307,30 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
             },
             /*PREMIOS SOLICITADOS*/
             consultar_premios_solicitados(){
-                axios.post("consultar_solicitud_premios_colaborador.php",{
-                }).then(response =>{
-                    this.concentrado_status_premios = response.data
-                    console.log("RESULTADOO",this.concentrado_status_premios)
+                this.loanding = true;
+                axios.post("consultar_solicitud_premios_colaborador.php", {})
+                .then(response => {
+                    this.concentrado_status_premios = response.data || [];
                 })
+                .catch(error => {
+                    console.log(error);
+                })
+                .finally(() => {
+                    this.loanding = false;
+                });
             },
-            editarStutasPremioSolicitado(bandera,index){
-              this.id_updates = index
-              if(bandera==1){
-                  /*this.bandera_editar_user = true
-                  this.u_user=this.array_usuarios[index-1].user
-                  this.u_password=this.array_usuarios[index-1].password
-                  this.u_email=this.array_usuarios[index-1].email
-                  this.u_nombre=this.array_usuarios[index-1].nombre
-                  this.u_departamento=this.array_usuarios[index-1].departamento
-                  this.u_tipo=this.array_usuarios[index-1].tipo*/
-                  this.numero_solped=this.concentrado_status_premios[index-1].solped
-                  this.oc_generada=this.concentrado_status_premios[index-1].oc_generada
-                  this.premio_status=this.concentrado_status_premios[index-1].status
-              }
-              if(bandera==0){
-                  this.bandera_editar_solicitud = false
-              }
-          },
+            editarStutasPremioSolicitado(bandera, item) {
+                if (bandera == 1 && item) {
+                    this.id_updates = item.id;
+                    this.bandera_editar_solicitud = true;
+                    this.numero_solped = item.solped;
+                    this.oc_generada = item.oc_generada;
+                    this.premio_status = item.status;
+                } else {
+                    this.id_updates = 0;
+                    this.bandera_editar_solicitud = false;
+                }
+            },
           guardarStutasPremioSolicitado(id_seguimiento){
             axios.post("actualizar_solped_status.php",{
                 id_seguimiento: id_seguimiento,
