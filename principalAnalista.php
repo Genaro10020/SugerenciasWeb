@@ -27,7 +27,7 @@ $incrementar=1;
     <!--Subtitulos-->
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Goldman&family=Koulen&display=swap" rel="stylesheet"> 
     <!--Incluyendo Estilo-->
-    <link rel="stylesheet" type="text/css"  href="estilos/miestilo.css">
+    <link rel="stylesheet" type="text/css"  href="estilos/principalAnalistaEstilos.css">
     <!--Iconos boostrap-->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
     <title>Sugerencias</title>
