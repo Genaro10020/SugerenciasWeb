@@ -28,7 +28,7 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
     <!--Subtitulos-->
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Goldman&family=Koulen&display=swap" rel="stylesheet"> 
     <!--Incluyendo Estilo-->
-    <link rel="stylesheet" type="text/css" href="estilos/miestilo.css?v=<?php echo filemtime('estilos/miestilo.css'); ?>">
+    <link rel="stylesheet" href="estilos/miestilo.css?v=<?php echo time(); ?>">
     <!-- Alert confirmar -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <!--Iconos boostrap-->
