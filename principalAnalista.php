@@ -60,12 +60,21 @@ $incrementar=1;
                 
     </style>
     <div id="app" class="container-fluid" >
-                <!--BARRA SUPERIOR-->
-            <div class="div_susperior d-flex justify-content-around align-items-center" style="height:10vh">
-                <div class=""><img class="img-fluid" src="img/logo_gonher.png"></img></div>
-                <div class=" titulo fs-2 lh-1 text-center">SISTEMA DE SUGERENCIAS DE MEJORA</div>
-                <div class=""><img class="img-fluid ms-2" style=" height:80px;" src="img/logo_opex.jpg"></img></div>
-            </div>
+            <!--BARRA SUPERIOR-->
+            <header class="header-analista">
+                <div class="header-logo header-logo-left">
+                    <img src="img/logo_gonher.png" alt="Logo Gonher">
+                </div>
+
+                <div class="header-titulo-box">
+                    <h1 class="header-titulo">SISTEMA DE SUGERENCIAS DE MEJORA</h1>
+                    <span class="header-subtitulo">Portal de Analistas</span>
+                </div>
+
+                <div class="header-logo header-logo-right">
+                    <img src="img/logo_opex.jpg" alt="Logo OPEX">
+                </div>
+            </header>
              <!--BARRA MENÚ-->
             <div class="row" style="height:4vh">
                 <div class="d-flex justify-content-center text-white align-items-center" >
