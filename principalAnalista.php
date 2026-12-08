@@ -1504,10 +1504,8 @@ $incrementar=1;
                     var_tipo_usuario: this.var_tipo_usuario,
                     accion: 'guardar'
                 }).then(response => {
-                    if(response.data == 'Bien') {
-                        // Limpiamos el formulario
+                    if (response.data == 'Bien') {
                         this.nuevo_usuario = '';
-                        this.nuevo_password = '';
                         this.nuevo_nombre = '';
                         this.nuevo_correo = '';
                         this.analista_planta = '';
@@ -1515,18 +1513,10 @@ $incrementar=1;
                         this.analista_subarea = '';
                         this.nuevo_departamento = '';
                         this.var_tipo_usuario = 'Responsable';
-                        this.var_tipo_usuario = '';
-                        
-                        // Cerramos el modal
-                        let botonCerrar = document.querySelector('#modalAltaUsuario .btn-close');
-                        if (botonCerrar) { 
-                            botonCerrar.click(); 
-                        }
 
+                        this.cerrarModal();
                         alert("Usuario dado de alta con Éxito.");
-                        
-                        // Actualizamos la lista de responsables en el Plan de Trabajo al instante
-                        this.consulta_responsable_plan(); 
+                        this.consulta_responsable_plan();
                     } else {
                         alert("Algo salió mal al guardar el usuario.");
                     }
