@@ -877,6 +877,11 @@
   background: #f1f5f9;
 }
 
+.modal-analista-body::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+
 .modal-analista-body::-webkit-scrollbar-thumb:hover {
   background: var(--rojo-oscuro);
 }
@@ -1088,6 +1093,13 @@ textarea.form-analista-control {
   align-items: center;
   gap: 6px;
   min-width: 210px;
+}
+
+.fecha-compromiso-grupo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 .fecha-compromiso-bar {
