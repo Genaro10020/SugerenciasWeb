@@ -1144,7 +1144,7 @@ $incrementar=1;
 
 
     </div>
-
+<script src="js/ModalBase.js"></script>
 <script>
     const vue3 = 
     {
