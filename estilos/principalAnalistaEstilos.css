@@ -1464,3 +1464,91 @@ textarea.form-analista-control {
     text-align: center;
   }
 }
+
+.analista-tablas-grid {
+  gap: 14px;
+  padding: 12px 14px 20px 14px;
+}
+
+.tabla-analista thead th {
+  white-space: normal;
+  line-height: 1.25;
+  padding: 10px 8px;
+  font-size: 0.7rem;
+}
+
+.tabla-analista tbody td,
+.tabla-analista tbody th {
+  padding: 10px 8px;
+  font-size: 0.77rem;
+}
+
+.celda-indice {
+  width: 32px;
+  padding-left: 6px !important;
+  padding-right: 6px !important;
+}
+
+.celda-folio {
+  font-size: 0.76rem;
+}
+
+.celda-nombre-sug {
+  min-width: 130px;
+  max-width: 220px;
+  font-size: 0.77rem;
+}
+
+.celda-fecha {
+  font-size: 0.74rem;
+}
+
+.status-impl-grupo {
+  gap: 8px 10px;
+  padding: 2px 0;
+}
+
+.btn-analista {
+  padding: 6px 11px;
+  font-size: 0.74rem;
+  gap: 6px;
+}
+
+.porcentaje-pill {
+  min-width: 42px;
+  padding: 5px 8px;
+  font-size: 0.74rem;
+}
+
+@media (max-width: 1536px) and (min-width: 1201px) {
+  .analista-tablas-grid {
+    gap: 12px;
+    padding: 10px 12px 18px 12px;
+  }
+
+  .tabla-analista thead th {
+    padding: 9px 6px;
+    font-size: 0.67rem;
+    letter-spacing: 0.25px;
+  }
+
+  .tabla-analista tbody td,
+  .tabla-analista tbody th {
+    padding: 9px 6px;
+    font-size: 0.75rem;
+  }
+
+  .celda-nombre-sug {
+    min-width: 115px;
+    max-width: 190px;
+  }
+
+  .btn-analista {
+    padding: 5px 9px;
+    font-size: 0.72rem;
+  }
+
+  .status-impl-grupo {
+    gap: 8px;
+  }
+}
