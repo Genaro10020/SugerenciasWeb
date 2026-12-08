@@ -294,6 +294,16 @@ $incrementar=1;
                                                     <button
                                                         v-show="concentrado.cantidadPPT == 0 && concentrado.cumplimiento >= 99 && concentrado.status=='En Implementación' || concentrado.cantidadPPT == 0 && concentrado.cumplimiento >= 99 && concentrado.status=='Implementada'"
                                                         type="button"
+                                                        class="btn-analista btn-analista-primary"
+                                                        title="Subir PPT"
+                                                        @click="modal_subir_ver_documentos('Subir',concentrado.id,concentrado.folio,'ppt',concentrado.cantidadPPT)">
+                                                        <i class="bi bi-paperclip"></i>
+                                                        <span>{{ concentrado.cantidadPPT }}</span>
+                                                    </button>
+
+                                                    <button
+                                                        v-show="concentrado.cantidadPPT != 0 && concentrado.cumplimiento >= 99 && concentrado.status=='En Implementación' || concentrado.cantidadPPT != 0 && concentrado.cumplimiento >= 99 && concentrado.status=='Implementada'"
+                                                        type="button"
                                                         class="btn-analista btn-analista-success"
                                                         title="Subir PPT"
                                                         @click="modal_subir_ver_documentos('Subir',concentrado.id,concentrado.folio,'ppt',concentrado.cantidadPPT)">
