@@ -90,26 +90,245 @@ $incrementar=1;
                     </button>
                 </div>
             </nav>
-                 <!--CUERPO-->
+            <!--CUERPO-->
             <div class="row" style="min-height:76vh">
             <!--////////////////////////////////////////////////////////PRINCIPAL MEJORA-->
-                   <div v-if="ventana=='principalAnalista'">
-                            <!--cinta apartado-->
-                            <div class="cintilla-wrapper">
-                                <div class="cintilla">
-                                    <div class="cintilla-titulo-grupo">
-                                        <span class="cintilla-icono">
-                                            <i class="bi bi-person-badge"></i>
-                                        </span>
-                                        <h2 class="cintilla-texto">PRINCIPAL ANALISTA</h2>
-                                    </div>
-
-                                    <span class="cintilla-usuario-pill">
-                                        <i class="bi bi-person-circle"></i>
-                                        Analista: <?php echo $_SESSION['nombre']; ?>
+                <div v-if="ventana=='principalAnalista'">
+                    <div class="analista-tablas-grid">
+                        <section class="analista-tabla-card">
+                            <div class="analista-tabla-header">
+                                <div class="analista-tabla-titulo-box">
+                                    <span class="analista-tabla-icono">
+                                        <i class="bi bi-hourglass-split"></i>
                                     </span>
+                                    <div>
+                                        <h3 class="analista-tabla-titulo">Sugerencias Pendientes de Factibilidad</h3>
+                                        <span class="analista-tabla-subtitulo"><?php echo $_SESSION['nombre']; ?></span>
+                                    </div>
                                 </div>
+                                <span class="analista-contador-pill">
+                                    {{ concentrado_sugerencias_pendiente_factibilidad.length }} pendiente(s)
+                                </span>
                             </div>
+
+                            <div class="analista-table-wrapper">
+                                <table class="tabla-analista">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">#</th>
+                                            <th scope="col">Folio</th>
+                                            <th scope="col">Nombre de Sugerencia</th>
+                                            <th scope="col">Fecha de Inicio</th>
+                                            <th scope="col">Fecha Límite</th>
+                                            <th scope="col">Status de Factibilidad</th>
+                                            <th scope="col">Status Plan de Trabajo</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-if="concentrado_sugerencias_pendiente_factibilidad.length === 0">
+                                            <td colspan="7" class="celda-vacia-analista">
+                                                No tienes sugerencias pendientes de factibilidad
+                                            </td>
+                                        </tr>
+
+                                        <tr v-for="(concentrado, index) in concentrado_sugerencias_pendiente_factibilidad" :key="concentrado.id || index">
+                                            <th scope="row" class="celda-indice">{{ index + 1 }}</th>
+
+                                            <td class="celda-folio">
+                                                <div>{{ concentrado.folio }}</div>
+                                                <div v-if="concentrado.VoBo_gerente == 'SI'" :title="concentrado.motivo_gerente" class="vobo-gerencia-box">
+                                                    <span class="badge-analista badge-analista-infor">
+                                                        Regresada por Gerencia
+                                                    </span>
+                                                    <span v-if="concentrado.motivo_gerente != ''" class="vobo-chat-icon">
+                                                        <i class="bi bi-chat-left-text-fill"></i>
+                                                    </span>
+                                                </div>
+                                            </td>
+
+                                            <td class="celda-nombre-sug">
+                                                {{ concentrado.nombre_sugerencia }}
+                                            </td>
+
+                                            <td class="celda-fecha">
+                                                {{ concentrado.fecha_de_inicio }}
+                                            </td>
+
+                                            <td class="celda-fecha">
+                                                {{ concentrado.fecha_limite }}
+                                            </td>
+
+                                            <td class="celda-centrada">
+                                                <button
+                                                    v-if="concentrado.status_factibilidad=='Pendiente'"
+                                                    type="button"
+                                                    class="btn-analista btn-analista-warning"
+                                                    title="Factible o No Factible"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#modal"
+                                                    @click="datos_modal_factibilidad('factibilidad',concentrado.id,concentrado.folio,concentrado.numero_nomina, concentrado.status,concentrado.respuesta_analista,concentrado.check_mc,concentrado.validacion_de_impacto)">
+                                                    <i class="bi bi-eye"></i>
+                                                    <span>{{ concentrado.status }}</span>
+                                                </button>
+                                            </td>
+
+                                            <td class="celda-entrada">
+                                                <span
+                                                    v-if="concentrado.check_mc"
+                                                    class="badge-analista"
+                                                    :class="{
+                                                        'badge-analista-success': concentrado.check_mc === 'Aceptado',
+                                                        'badge-analista-danger': concentrado.check_mc === 'Rechazado',
+                                                        'badge-analista-warning': concentrado.check_mc === 'Pendiente' || concentrado.check_mc === 'Corregido',
+                                                        'badge-analista-neutral': !['Aceptado', 'Rechazado', 'Pendiente', 'Corregido'].includes(cocentrado.check_mc)
+                                                    }">
+                                                    {{ concentrado.check_mc }}
+                                                </span>
+                                                <span v-eslse class="badge-analista badge-analista-neutral">-</span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+
+                        <section class="analista-tabla-card">
+                            <div class="analista-tabla-header">
+                                <div class="analista-tabla-titulo-box">
+                                    <span class="analista-tabla-icono">
+                                        <i class="bi bi-gear-wide-connected"></i>
+                                    </span>
+                                    <div>
+                                        <h3 class="analista-tabla-titulo">Sugerencias Pendientes de Implementación</h3>
+                                        <span class="analista-tabla-subtitulo"><?php echo $_SESSION['nombre']; ?></span>
+                                    </div>
+                                </div>
+                                <span class="analista-contador-pill">
+                                    {{ concentrado_sugerencias_pendiente_implementacion.length }} pendiente(s)
+                                </span>
+                            </div>
+
+                            <div class="analista-tabla-wrapper">
+                                <table class="tabla-analista">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">#</th>
+                                            <th scope="col">Folio</th>
+                                            <th scope="col">Nombre de Sugerencia</th>
+                                            <th scope="col">Status</th>
+                                            <th scope="col">Días Restantes</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-if="concentrado_sugerencias_pendiente_implementacion.length === 0">
+                                            <td colspan="5" class="celda-vacia-analista">
+                                                <i class="bi bi-check2-circle"></i>
+                                                No tienes sugerencias pendientes de implementación
+                                            </td>
+                                        </tr>
+
+                                        <tr v-for="(concentrado, index) in concentrado_sugerencias_pendiente_implementacion" :key="concentrado.id || index">
+                                            <th scope="row" class="celda-indice">{{ index + 1 }}</th>
+
+                                            <td class="celda-folio">{{ concentrado.folio }}</td>
+
+                                            <td class="celda-nombre-sug">
+                                                <div>{{ concentrado.nombre_sugerencia }}</div>
+                                                <div class="ppt-estado-box">
+                                                    <span v-show="concentrado.status_PPT == 'Rechazado' && concentrado.cumplimiento == 99" class="badge-analista badge-analista-warning">
+                                                        Rechazado por Mejora Continua
+                                                    </span>
+                                                    <span v-show="concentrado.status_PPT == 'Por Validar' && concentrado.cumplimiento == 99" class="badge-analista badge-analista-info">
+                                                        Pendiente a Validar por Mejora Continua
+                                                    </span>
+                                                    <span v-show="concentrado.status_PPT == 'Corregido' && concentrado.cumplimiento == 99" class="badge-analista badge-analista-info">
+                                                        Documento Corregido. Pendiente por Aceptar
+                                                    </span>
+                                                    <span v-show="concentrado.status_PPT == 'Eliminado' && concentrado.cantidadPPT == '0' && concentrado.cumplimiento == 99" class="badge-analista badge-analista-neutral">
+                                                        El administrador eliminó los documentos
+                                                    </span>
+                                                </div>
+                                            </td>
+
+                                            <td class="celda-centrada">
+                                                <div class="status-impl-grupo">
+                                                    <span class="porcentaje-pill">{{ concentrado.cumplimiento }}%</span>
+
+                                                    <button
+                                                        v-show="concentrado.cumplimiento < 99 || concentrado.cumplimiento =='' || concentrado.status!='En Implementación' && concentrado.status!='Implementada'"
+                                                        type="button"
+                                                        class="btn-analista btn-analista-disabled"
+                                                        title="Subir PPT (Deshabilitado)"
+                                                        disabled>
+                                                        <i class="bi bi-paperclip"></i>
+                                                        <span>{{ concentrado.cantidadPPT }}</span>
+                                                    </button>
+
+                                                    <button
+                                                        v-show="concentrado.cantidadPPT == 0 && concentrado.cumplimiento >= 99 && concentrado.status=='En Implementación' || concentrado.cantidadPPT == 0 && concentrado.cumplimiento >= 99 && concentrado.status=='Implementada'"
+                                                        type="button"
+                                                        class="btn-analista btn-analista-success"
+                                                        title="Subir PPT"
+                                                        @click="modal_subir_ver_documentos('Subir',concentrado.id,concentrado.folio,'ppt',concentrado.cantidadPPT)">
+                                                        <i class="bi bi-paperclip"></i>
+                                                        <span>{{ concentrado.cantidadPPT }}</span>
+                                                    </button>
+
+                                                    <button
+                                                        v-show="concentrado.dias_restantes > 7"
+                                                        type="button"
+                                                        class="btn-analista btn-analista-warning"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#modal"
+                                                        title="En tiempo"
+                                                        @click="datos_modal_factibilidad('En Implementación',concentrado.id,concentrado.folio,concentrado.numero_nomina, concentrado.status,concentrado.respuesta_analista,concentrado.check_mc,concentrado.validacion_de_impacto)">
+                                                        <i class="bi bi-pencil"></i>
+                                                        <span>{{ concentrado.status }}</span>
+                                                    </button>
+
+                                                    <button
+                                                        v-show="concentrado.dias_restantes >= 0 && concentrado.dias_restantes <= 7"
+                                                        type="button"
+                                                        class="btn-analista btn-analista-orange"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#modal"
+                                                        title="Por Vencer"
+                                                        @click="datos_modal_factibilidad('En Implementación',concentrado.id,concentrado.folio,concentrado.numero_nomina, concentrado.status,concentrado.respuesta_analista,concentrado.check_mc,concentrado.validacion_de_impacto)">
+                                                        <i class="bi bi-pencil"></i>
+                                                        <span>{{ concentrado.status }}</span>
+                                                    </button>
+
+                                                    <button
+                                                        v-show="concentrado.dias_restantes < 0"
+                                                        type="button"
+                                                        class="btn-analista btn-analista-danger"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#modal"
+                                                        title="Vencida"
+                                                        @click="datos_modal_factibilidad('En Implementación',concentrado.id,concentrado.folio,concentrado.numero_nomina, concentrado.status,concentrado.respuesta_analista,concentrado.check_mc,concentrado.validacion_de_impacto)">
+                                                        <i class="bi bi-pencil"></i>
+                                                        <span>{{ concentrado.status }}</span>
+                                                    </button>
+                                                </div>
+                                            </td>
+
+                                            <td class="celda-centrada">
+                                                <span
+                                                    class="dias-pill"
+                                                    :class="{
+                                                        'dias-ok': concentrado.dias_restantes > 7,
+                                                        'dias-por-vencer': concentrado.dias_restantes >= 0 && concentrado.dias_restantes <= 7,
+                                                        'dias-vencida': concentrado.dias_restantes < 0
+                                                    }">
+                                                    {{ concentrado.dias_restantes }}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+                    </div>
                             <!--fin cinta apartado-->
                             <!-- contenido principal analista gonher-->
                           <div class="row">  
