@@ -1282,6 +1282,18 @@ $incrementar=1;
         },
 
         methods:{
+            abrirModal(nombre, volverA = '') {
+                this.modalAnterior = volverA;
+                this.modalActivo = nombre;
+            },
+            cerrarModal() {
+                if (this.modalAnterior !== '') {
+                    this.modalActivo = this.modalAnterior;
+                    this.modalAnterior = '';
+                } else {
+                    this.modalActivo = '';
+                }
+            },
             consultando_plantas() {
                 axios.post('lista_planta.php', {}).then(response => {
                     this.lista_planta = response.data;
