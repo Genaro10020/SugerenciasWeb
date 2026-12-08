@@ -381,3 +381,133 @@
   font-weight: 700;
   white-space: nowrap;
 }
+
+/* CONTENEDOR SCROLL Y TABLA  */
+.analista-table-wrapper {
+  max-height: 60vh;
+  overflow: auto;
+  position: relative;
+}
+
+.analista-table-wrapper::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.analista-table-wrapper::-webkit-scrollbar-track {
+  background: #f8fafc;
+}
+
+.analista-table-wrapper::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+  border: 2px solid #f8fafc;
+}
+
+.analista-table-wrapper::-webkit-scrollbar-thumb:hover {
+  background: #990000;
+}
+
+.tabla-analista {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.8rem;
+  color: var(--texto-medio);
+}
+
+.tabla-analista thead th {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  background: linear-gradient(180deg, #be0000 0%, #9b0000 100%);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.45px;
+  padding: 13px 14px;
+  text-align: center;
+  white-space: nowrap;
+  border-bottom: 2px solid #7f0000;
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
+  vertical-align: middle;
+}
+
+.tabla-analista thead th:last-child {
+  border-right: none;
+}
+
+.tabla-analista tbody tr {
+  background-color: #ffffff;
+  transition: background-color 0.18s ease;
+}
+
+.tabla-analista tbody tr:nth-child(even) {
+  background-color: #f8fafc;
+}
+
+.tabla-analista tbody tr:hover {
+  background-color: #fff1f2;
+}
+
+.tabla-analista tbody td,
+.tabla-analista tbody th {
+  padding: 12px 14px;
+  border-bottom: 1px solid #f1f5f9;
+  border-right: 1px solid #f8fafc;
+  vertical-align: middle;
+}
+
+.tabla-analista tbody td:last-child {
+  border-right: none;
+}
+
+.celda-centrada {
+  text-align: center;
+}
+
+.celda-indice {
+  text-align: center;
+  font-weight: 700;
+  color: var(--texto-suave);
+  width: 44px;
+}
+
+.celda-folio {
+  font-weight: 700;
+  color: var(--texto-oscuro);
+  white-space: nowrap;
+}
+
+.celda-fecha {
+  text-align: center;
+  white-space: nowrap;
+  font-size: 0.78rem;
+  color: var(--texto-medio);
+}
+
+.celda-nombre-sug {
+  min-width: 190px;
+  max-width: 280px;
+  white-space: normal;
+  word-wrap: break-word;
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--texto-oscuro);
+  text-align: left;
+}
+
+.celda-vacia-analista {
+  text-align: center;
+  padding: 36px 16px !important;
+  color: var(--texto-suave);
+  font-size: 0.84rem;
+}
+
+.celda-vacia-analista i {
+  display: block;
+  font-size: 1.6rem;
+  margin-bottom: 6px;
+  opacity: 0.45;
+}
