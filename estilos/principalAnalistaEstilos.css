@@ -512,6 +512,100 @@
   opacity: 0.45;
 }
 
+/* BOTONES */
+.btn-analista {
+  appearance: none;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+  transition:
+    transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.18s ease,
+    filter 0.18 ease;
+}
+
+.btn-analista:hover:not(:disabled) {
+  transform: translateY(-1.5px);
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.15);
+  filter: brightness(1.04);
+}
+
+.btn-analista:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btn-analista:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(181, 0, 0, 0.2);
+}
+
+.btn-analista-warning {
+  background-color: #facc15;
+  color: #1e293b;
+}
+
+.btn-analista-orange {
+  background-color: #f97316;
+  color: #ffffff;
+}
+
+.btn-analista-danger {
+  background-color: #ef4444;
+  color: #ffffff;
+}
+
+.btn-analista-primary {
+  background-color: #2563eb;
+  color: #ffffff;
+}
+
+.btn-analista-success {
+  background-color: #16a34a;
+  color: #ffffff;
+}
+
+.btn-analista-disabled {
+  background-color: #f1f5f9;
+  color: #64748b;
+  border: 1px solid #e2e8f0;
+  box-shadow: none;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.status-impl-grupo {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.porcentaje-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background-color: #f1f5f9;
+  color: var(--texto-oscuro);
+  font-weight: 700;
+  font-size: 0.76rem;
+  border: 1px solid var(--borde-suave);
+}
+
 /* BADGES */
 .badge-analista {
   display: inline-flex;
