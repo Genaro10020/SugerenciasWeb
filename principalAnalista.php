@@ -716,71 +716,60 @@ $incrementar=1;
                                 </div>
                         </div>
                              <!--fin modal-->
-                            <!--modal PPT-->
-                            <div class="modal fade" id="modalPPT" tabindex="-1" aria-labelledby="exampleModalLabel"> <!--aria-hidden="true"-->
-                            <div class="modal-dialog modal-dialog-centered modal-xl">
-                                <div class="modal-content">
-                                <div class="modal-header">
-                                    <h6 class="modal-title" id="exampleModalLabel" >{{titulo_modal}} </h6>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                </div>
-                                <div class="modal-body">
-                                        <div class="text-center" v-if="contenido_modal_agregar_eliminar=='Subir'">
-                                                <form @submit.prevent="SubirPPT('analista')">
-                                                    <!--Subir Documento Sugerencia-->
-                                                    <div class="row">
-                                                        <div class="col-12">
-                                                            <div class="custom-file my-5"> 
-                                                                <input type="file" id="input_file_subir"  ref="archivosydocumentos" multiple required/>{{extensiones_valida}}</input>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-12">
-                                                            <button  type="submit" name="upload" class="btn btn-primary">Subir Archivos </button>
-                                                        </div>
-                                                    </div> 
+                        <!--modal PPT-->
+                        <modal-base
+                            :mostrar="modalActivo === 'ppt'"
+                            :titulo="titulo_modal || 'Subir / Ver Documentos'"
+                            :subtitulo="'Folio: ' + folio_carpeta_doc"
+                            icono="bi-file-earmark-arrow-up"
+                            tamano="lg"
+                            @cerrar="cerrarModal">
 
-                                                         <!-- Mostrando los archivos nuevos y cargados de PPT-->
-                                                         <div v-show="fileppt.length> 0 && cual_documento=='ppt'" >
-                                                         <hr>
-                                                            <div class="col-12" v-for= "(fileppts,index) in fileppt">
-                                                                <div class="row">
-                                                                    <span class="badge bg-secondary mt-3">Documento {{index+1}}</span><br>
-                                                                    <div class="col-12 col-md-12">
-                                                                        <button type="button" class="btn btn-danger" @click="eliminarPPT(fileppts)" >Eliminar</button>
-                                                                    </div>
-                                                                    <div class="col-12 col-md-12">
-                                                                        Descargar <br><label style="font-size: 0.8em;">{{fileppts.substr(fileppts.lastIndexOf('/')+1)}}</label><br>
-                                                                        <a :href="fileppts" :download="fileppts.substr(fileppts.lastIndexOf('/') + 1)">
+                            <div class="modal-seccion-card" v-if="contenido_modal_agregar_eliminar == 'Subir'">
+                                <form @submit.prevent="SubirPPT('analista')">
+                                    <!-- Zona de carga -->
+                                    <div class="dropzone-analista">
+                                        <i class="bi bi-cloud-arrow-up" style="font-size: 2rem; color: var(--rojo-primario);"></i>
+                                        <input type="file" ref="archivosydocumentos" multiple required>
+                                        <span class="dropzone-ext-hint">{{ extensiones_valida }}</span>
+                                        <button type="submit" name="upload" class="btn-analista btn-analista-primary btn-analista-lg">
+                                            <i class="bi bi-upload"></i> Subir Archivos
+                                        </button>
+                                    </div>
 
-                                                                            <div v-if="fileppts.substr(fileppts.lastIndexOf('.')+1).trim() =='ppt' || fileppts.substr(fileppts.lastIndexOf('.')+1).trim()=='pptx'">
-                                                                                <img src="img/descargar_ppt.png" style="width:100px; height:100px;"></img>
-                                                                                </div>
-                                                                                <div v-if="fileppts.substr(fileppts.lastIndexOf('.')+1).trim() =='xls' || fileppts.substr(fileppts.lastIndexOf('.')+1).trim()=='xlsx'">
-                                                                                <img src="img/descargar_excel.png" style="width:100px; height:100px;"></img>
-                                                                                </div>
-                                                                                <div v-if="fileppts.substr(fileppts.lastIndexOf('.')+1).trim() =='doc' || fileppts.substr(fileppts.lastIndexOf('.')+1).trim()=='docx'">
-                                                                                <img src="img/descargar_word.png" style="width:100px; height:100px;"></img>
-                                                                                </div>
-                                                                        </a>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                         </div>
-                                                    <!---->
-                                                    <!---->
-                                                </form>
+                                    <!-- Archivos cargados -->
+                                    <div v-show="fileppt.length > 0 && cual_documento == 'ppt'" style="margin-top: 18px;">
+                                        <h5 class="modal-seccion-titulo">
+                                            <i class="bi bi-folder2-open"></i> Documentos Cargados ({{ fileppt.length }})
+                                        </h5>
+
+                                        <div class="docs-grid-analista">
+                                            <div class="doc-card-analista" v-for="(fileppts, index) in fileppt" :key="index">
+                                                <span class="badge-analista badge-analista-neutral">Documento {{ index + 1 }}</span>
+
+                                                <span class="doc-card-nombre">
+                                                    {{ fileppts.substr(fileppts.lastIndexOf('/') + 1) }}
+                                                </span>
+
+                                                <a :href="fileppts" :download="fileppts.substr(fileppts.lastIndexOf('/') + 1)">
+                                                    <img v-if="fileppts.substr(fileppts.lastIndexOf('.') + 1).trim() == 'ppt' || fileppts.substr(fileppts.lastIndexOf('.') + 1).trim() == 'pptx'"
+                                                        src="img/descargar_ppt.png" alt="PPT" style="width: 76px; height: 76px; object-fit: contain;">
+                                                    <img v-if="fileppts.substr(fileppts.lastIndexOf('.') + 1).trim() == 'xls' || fileppts.substr(fileppts.lastIndexOf('.') + 1).trim() == 'xlsx'"
+                                                        src="img/descargar_excel.png" alt="Excel" style="width: 76px; height: 76px; object-fit: contain;">
+                                                    <img v-if="fileppts.substr(fileppts.lastIndexOf('.') + 1).trim() == 'doc' || fileppts.substr(fileppts.lastIndexOf('.') + 1).trim() == 'docx'"
+                                                        src="img/descargar_word.png" alt="Word" style="width: 76px; height: 76px; object-fit: contain;">
+                                                </a>
+
+                                                <button type="button" class="btn-analista btn-analista-danger" @click="eliminarPPT(fileppts)">
+                                                    <i class="bi bi-trash3-fill"></i> Eliminar
+                                                </button>
+                                            </div>
                                         </div>
-                                </div>
-                                <div class="modal-footer">
-                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-                                    <button v-if="contenido_modal_agregar_eliminar=='Agregar'" type="button" class="btn btn-primary "  data-bs-dismiss="modal" @click="agregar_nuevo_lista">Guardar</button>
-                                </div>
-                                </div>
+                                    </div>
+                                </form>
                             </div>
-                            </div>
-
-
-                   </div>
+                        </modal-base>
+                    </div>
                        <!--/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////VENTANA IMPACTO DE SUGERENCIAS-->
                     <div v-if="ventana=='impactoSugerencia'">
                                             <!--cinta apartado-->
@@ -2632,7 +2621,7 @@ $incrementar=1;
         }   
     }
     const app = Vue.createApp(vue3);
-    app.component('modal-base', modalBase);
+    app.component('modal-base', ModalBase);
     const mountedApp = app.mount('#app');
 </script>
 </body>
