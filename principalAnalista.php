@@ -863,290 +863,366 @@ $incrementar=1;
                         </modal-base>
                     </div>
                     <!--/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////VENTANA IMPACTO DE SUGERENCIAS-->
-                    <div v-if="ventana=='impactoSugerencia'">
-                                            <!--cinta apartado-->
-                                            <div class="row justify-content-center align-items-start ">
-                                                    <div class="cintilla col-12 text-center">
-                                                     <b> CONCENTRADO IMPACTO DE SUGERENCIAS</b>
-                                                    </div>
-                                            </div>
-                                            <!--fin cinta apartado-->
-                                        <div class="row">  <!-- contenido impacto de sugerencia-->
-                                                                <div class="col-12">                                
-                                                                        <div class="text-center mt-3 ">
-                                                                            <span class="badge bg-light text-dark">Sugerencias Pendientes de Impacto: <?php echo $_SESSION['nombre']; ?></span><br>
-                                                                           <!-- {{concentrado_sugerencias_pendiente_impacto}}-->
-                                                                        </div>
-                                                                            <div class="div-scroll mt-3 "><!--Scroll-->
-                                                                            <table class="tablaMonitoreo-sugerencias table table-striped table-bordered text-center">
-                                                                                <thead class="encabezado-tabla text-center text-light ">
-                                                                                    <tr>
-                                                                                    <th scope="col" class="sticky">Editar/Guardar</th>
-                                                                                    <!--<th scope="col">Status</th>-->
-                                                                                    <th scope="col">Folio</th>
-                                                                                    <th scope="col">Nombre de Sugerencia</th>
-                                                                                    <th scope="col">Analista de Factibilidad</th>
-                                                                                    <th scope="col">Planta</th>
-                                                                                    <th scope="col">Área</th>
-                                                                                    <th scope="col">Subárea</th>
-                                                                                    <th scope="col">Fecha real de Cierra</th>
-                                                                                    <th scope="col">Indicador</th>
-                                                                                    <th scope="col">Unidades</th>
-                                                                                    <th scope="col">Línea Base</th>
-                                                                                    <th scope="col">Periodo de Medición</th>
-                                                                                    <th scope="col">Mes 1</th>
-                                                                                    <th scope="col">Mes 2</th>
-                                                                                    <th scope="col">Mes 3</th>
-                                                                                    <th scope="col">Mes 4</th>
-                                                                                    <th scope="col">Mes 5</th>
-                                                                                    <th scope="col">Mes 6</th>
-                                                                                    <th scope="col">Mes 7</th>
-                                                                                    <th scope="col">Mes 8</th>
-                                                                                    <th scope="col">Mes 9</th>
-                                                                                    <th scope="col">Mes 10</th>
-                                                                                    <th scope="col">Mes 11</th>
-                                                                                    <th scope="col">Mes 12</th>
-                                                                                    <th scope="col">Status</th>
-                                                                                    
-                                                                                    </tr>
-                                                                                </thead>
-                                                                                <tbody>
-                                                                                    
-                                                                                <tr class="align-middle " :style="pendiente_impacto.orden == 2? colorgreen : colorgris"  v-for="(pendiente_impacto, index) in concentrado_sugerencias_pendiente_impacto">
-                                                                                        
-                                                                                         <td class="sticky" style=" background: rgb(94, 94, 94); color: white;"> 
-                                                                                         
-                                                                                            <button v-show="btn_actualizar==true" v-if="id_actualiza==index+1" type="button" class="btn btn-danger me-2 " title="Cancelar" @click="editarIndicador('','')"><i class="bi bi-x-circle" ></i></button>
-                                                                                            <button v-show="btn_actualizar==false" type="button" class="btn btn-warning me-2" title="Editar" @click="editarIndicador(pendiente_impacto.id,index+1,pendiente_impacto.orden)"><i class="bi bi-pen" ></i></button>
-                                                                                            <button v-if="id_actualiza==index+1" type="button" class="btn btn-primary " title="Guardar" @click="guardarEditarIndicador(pendiente_impacto.id,pendiente_impacto.folio,pendiente_impacto.orden)" ><i class="bi bi-check-circle"></i></button>
-                                                                                            <button v-show="btn_actualizar==false && pendiente_impacto.orden == 2" @click="duplicarImpacto(pendiente_impacto.folio)" type="button" class="addnewImpacto" title="Nuevo Impacto">+</button>
-                                                                                            <!--<button v-show="btn_actualizar==false && pendiente_impacto.orden != 1 && pendiente_impacto.orden != 2" @click="duplicarImpacto(pendiente_impacto.folio)" type="button" class="deletenewImpacto" title="Eliminar impacto">-</button>-->
-   
-                                                                                        </td> 
-                                                                                        <!--<td><label >{{pendiente_impacto.status_impacto}}</label></td>-->
-                                                                                        <td><label>{{pendiente_impacto.folio}}</label></td>
-                                                                                        <td><label>{{pendiente_impacto.nombre_sugerencia}}</label></td>
-                                                                                        <td><label>{{pendiente_impacto.analista_de_factibilidad}}</label></td>
-                                                                                        <td><label>{{pendiente_impacto.planta}}</label></td>
-                                                                                        <td><label> {{pendiente_impacto.area}}</label></td>
-                                                                                        <td><label>{{pendiente_impacto.subarea}}</label></td>
-                                                                                        <td><label>{{pendiente_impacto.fecha_real_cierre}}</label>
-                                                                                        </td>
-                                                                                        <td>
-                                                                                           
-                                                                                                <input v-if="id_actualiza==index+1" class="rounded border-2" v-model="indicador" type="text" ></input> 
-                                                                                                <div v-else v-for="concentrado_impacto_midiendo in concentrado_impacto_sugerencias_midiendo">
-                                                                                                     <input v-if="concentrado_impacto_midiendo.id_concentrado == pendiente_impacto.id && pendiente_impacto.orden == concentrado_impacto_midiendo.orden" :value="concentrado_impacto_midiendo.indicador" class="rounded border-2 bg-light" type="text"  disabled></input>
-                                                                                                </div> 
-                                                                                        </td>
-                                                                                        <td>
-                                                                                                <input v-if="id_actualiza==index+1" class="rounded border-2" v-model="unidades" type="text" ></input>
-                                                                                                <div v-else v-for="concentrado_impacto_midiendo in concentrado_impacto_sugerencias_midiendo"> 
-                                                                                                            <input v-if="concentrado_impacto_midiendo.id_concentrado == pendiente_impacto.id && pendiente_impacto.orden == concentrado_impacto_midiendo.orden" :value="concentrado_impacto_midiendo.unidades" class="rounded border-2 bg-light" type="text" disabled></input> 
-                                                                                                </div>
-                                                                                        </td>
-                                                                                        <td>
-                                                                                                <input v-if="id_actualiza==index+1" class="rounded border-2" v-model="linea_base" type="text" ></input>
-                                                                                                <div v-else v-for="concentrado_impacto_midiendo in concentrado_impacto_sugerencias_midiendo"> 
-                                                                                                    <input v-if="concentrado_impacto_midiendo.id_concentrado == pendiente_impacto.id && pendiente_impacto.orden == concentrado_impacto_midiendo.orden" :value="concentrado_impacto_midiendo.linea_base" class="rounded border-2 bg-light" type="text" disabled></input> 
-                                                                                                </div>
-                                                                                        </td>
-                                                                                        <td>
-                                                                                       
-                                                                                                <select v-if="id_actualiza==index+1" v-model="periodo_de_medicion" class="rounded border-2  bg-body">
-                                                                                                    <option value="0" disabled selected>Seleccione Periodo..</option>
-                                                                                                    <option v-for="mes in 12" :value="mes" @click="vaciarMeses(pendiente_impacto.id)">{{mes}} Mes/es</option>
-                                                                                                </select>
-                                                                                                        <div v-else  v-for="concentrado_impacto_midiendo in concentrado_impacto_sugerencias_midiendo"> 
-                                                                                                            <input v-if="concentrado_impacto_midiendo.id_concentrado == pendiente_impacto.id && pendiente_impacto.orden == concentrado_impacto_midiendo.orden" :value="concentrado_impacto_midiendo.periodo" class="rounded border-2 bg-light" type="text" disabled></input> 
-                                                                                                        </div>   
-                                                                                        </td>
-                                                                                        <td style="background-color: #fffadf"><!--Mes1-->
-                                                                                                <div v-if="id_actualiza==index+1" v-show="periodo_de_medicion >= 1">    
-                                                                                                            <span class="d-block p-1 bg-dark text-white fw-bold">{{pendiente_impacto.mes1}}</span>
-                                                                                                            <span class="d-block p-1 bg-dark text-white"><input  class="rounded border-2" type="text" v-model="mes1"></input></span>
-                                                                                                </div>   
-                                                                                                <div v-else v-for="concentrado_impacto_midiendo in concentrado_impacto_sugerencias_midiendo">
-                                                                                                        <div v-if="concentrado_impacto_midiendo.id_concentrado == pendiente_impacto.id && pendiente_impacto.orden == concentrado_impacto_midiendo.orden  && concentrado_impacto_midiendo.periodo >=1">
-                                                                                                            <span  class="d-block p-1 bg-secondary text-white fw-bold">{{pendiente_impacto.mes1}}</span>
-                                                                                                            <span class="d-block p-1 bg-secondary text-white ">
-                                                                                                                <input  :value="concentrado_impacto_midiendo.mes1" class="border-2  text-center" type="text" disabled></input>
-                                                                                                            </span> 
-                                                                                                        </div>    
-                                                                                                </div>   
-                                                                                        </td>
-                                                                                        <td style="background-color: #fffadf">
-                                                                                                <div v-if="id_actualiza==index+1" v-show="periodo_de_medicion >= 2">
-                                                                                                            <span class="d-block p-1 bg-dark text-white fw-bold">{{pendiente_impacto.mes2}}</span>
-                                                                                                            <span class="d-block p-1 bg-dark text-white"><input  class="rounded border-2" type="text" v-model="mes2"></input></span>
-                                                                                                </div> 
-                                                                                                <div v-else v-for="concentrado_impacto_midiendo in concentrado_impacto_sugerencias_midiendo">
-                                                                                                        <div v-if="concentrado_impacto_midiendo.id_concentrado == pendiente_impacto.id && pendiente_impacto.orden == concentrado_impacto_midiendo.orden  && concentrado_impacto_midiendo.periodo >=2">
-                                                                                                            <span  class="d-block p-1 bg-secondary text-white fw-bold">{{pendiente_impacto.mes2}}</span>
-                                                                                                            <span class="d-block p-1 bg-secondary text-white ">
-                                                                                                                <input  :value="concentrado_impacto_midiendo.mes2" class="border-2  text-center" type="text" disabled></input>
-                                                                                                            </span> 
-                                                                                                        </div>     
-                                                                                                </div>      
-                                                                                        </td>
-                                                                                        <td style="background-color: #fffadf">
-                                                                                                <div v-if="id_actualiza==index+1" v-show="periodo_de_medicion >= 3">
-                                                                                                            <span class="d-block p-1 bg-dark text-white fw-bold">{{pendiente_impacto.mes3}}</span>
-                                                                                                            <span class="d-block p-1 bg-dark text-white"><input  class="rounded border-2" type="text" v-model="mes3"></input></span>
-                                                                                                </div> 
-                                                                                                <div v-else v-for="concentrado_impacto_midiendo in concentrado_impacto_sugerencias_midiendo">
-                                                                                                        <div v-if="concentrado_impacto_midiendo.id_concentrado == pendiente_impacto.id && pendiente_impacto.orden == concentrado_impacto_midiendo.orden  && concentrado_impacto_midiendo.periodo >=3">
-                                                                                                            <span  class="d-block p-1 bg-secondary text-white fw-bold">{{pendiente_impacto.mes3}}</span>
-                                                                                                            <span class="d-block p-1 bg-secondary text-white ">
-                                                                                                                <input  :value="concentrado_impacto_midiendo.mes3" class="border-2  text-center" type="text" disabled></input>
-                                                                                                            </span> 
-                                                                                                        </div>     
-                                                                                                </div>      
-                                                                                        </td>
-                                                                                        <td style="background-color: #fffadf">
-                                                                                            <div v-if="id_actualiza==index+1" v-show="periodo_de_medicion >= 4">
-                                                                                                            <span class="d-block p-1 bg-dark text-white fw-bold">{{pendiente_impacto.mes4}}</span>
-                                                                                                            <span class="d-block p-1 bg-dark text-white"><input  class="rounded border-2" type="text" v-model="mes4"></input></span>
-                                                                                            </div>  
-                                                                                            <div v-else  v-for="concentrado_impacto_midiendo in concentrado_impacto_sugerencias_midiendo">
-                                                                                                        <div v-if="concentrado_impacto_midiendo.id_concentrado == pendiente_impacto.id && pendiente_impacto.orden == concentrado_impacto_midiendo.orden  && concentrado_impacto_midiendo.periodo >=4">
-                                                                                                            <span  class="d-block p-1 bg-secondary text-white fw-bold">{{pendiente_impacto.mes4}}</span>
-                                                                                                            <span class="d-block p-1 bg-secondary text-white ">
-                                                                                                                <input  :value="concentrado_impacto_midiendo.mes4" class="border-2  text-center" type="text" disabled></input>
-                                                                                                            </span> 
-                                                                                                        </div>     
-                                                                                            </div>    
-                                                                                        </td>
-                                                                                        <td style="background-color: #fffadf">
-                                                                                            <div v-if="id_actualiza==index+1" v-show="periodo_de_medicion >= 5">
-                                                                                                    <span class="d-block p-1 bg-dark text-white fw-bold">{{pendiente_impacto.mes5}}</span>
-                                                                                                    <span class="d-block p-1 bg-dark text-white"><input  class="rounded border-2" type="text" v-model="mes5"></input></span>
-                                                                                            </div>
-                                                                                            <div v-else v-for="concentrado_impacto_midiendo in concentrado_impacto_sugerencias_midiendo">
-                                                                                                        <div v-if="concentrado_impacto_midiendo.id_concentrado == pendiente_impacto.id && pendiente_impacto.orden == concentrado_impacto_midiendo.orden  && concentrado_impacto_midiendo.periodo >=5">
-                                                                                                            <span  class="d-block p-1 bg-secondary text-white fw-bold">{{pendiente_impacto.mes5}}</span>
-                                                                                                            <span class="d-block p-1 bg-secondary text-white ">
-                                                                                                                <input  :value="concentrado_impacto_midiendo.mes5" class="border-2  text-center" type="text" disabled></input>
-                                                                                                            </span> 
-                                                                                                        </div>     
-                                                                                            </div>   
-                                                                                        </td>
-                                                                                        <td style="background-color: #fffadf">
-                                                                                            <div v-if="id_actualiza==index+1" v-show="periodo_de_medicion >= 6">
-                                                                                                    <span class="d-block p-1 bg-dark text-white fw-bold">{{pendiente_impacto.mes6}}</span>
-                                                                                                    <span class="d-block p-1 bg-dark text-white"><input  class="rounded border-2" type="text" v-model="mes6"></input></span>
-                                                                                            </div>    
-                                                                                            <div v-else v-for="concentrado_impacto_midiendo in concentrado_impacto_sugerencias_midiendo">
-                                                                                                        <div v-if="concentrado_impacto_midiendo.id_concentrado == pendiente_impacto.id && pendiente_impacto.orden == concentrado_impacto_midiendo.orden  && concentrado_impacto_midiendo.periodo >=6">
-                                                                                                            <span  class="d-block p-1 bg-secondary text-white fw-bold">{{pendiente_impacto.mes6}}</span>
-                                                                                                            <span class="d-block p-1 bg-secondary text-white ">
-                                                                                                                <input  :value="concentrado_impacto_midiendo.mes6" class="border-2  text-center" type="text" disabled></input>
-                                                                                                            </span> 
-                                                                                                        </div>     
-                                                                                            </div>    
-                                                                                        </td>
-                                                                                        <td style="background-color: #fffadf">
-                                                                                            <div v-if="id_actualiza==index+1" v-show="periodo_de_medicion >= 7">
-                                                                                                    <span class="d-block p-1 bg-dark text-white fw-bold">{{pendiente_impacto.mes7}}</span>
-                                                                                                    <span class="d-block p-1 bg-dark text-white"><input  class="rounded border-2" type="text" v-model="mes7"></input></span>
-                                                                                            </div>   
-                                                                                            <div v-else v-for="concentrado_impacto_midiendo in concentrado_impacto_sugerencias_midiendo">
-                                                                                                        <div v-if="concentrado_impacto_midiendo.id_concentrado == pendiente_impacto.id && pendiente_impacto.orden == concentrado_impacto_midiendo.orden  && concentrado_impacto_midiendo.periodo >=7">
-                                                                                                            <span  class="d-block p-1 bg-secondary text-white fw-bold">{{pendiente_impacto.mes7}}</span>
-                                                                                                            <span class="d-block p-1 bg-secondary text-white ">
-                                                                                                                <input  :value="concentrado_impacto_midiendo.mes7" class="border-2  text-center" type="text" disabled></input>
-                                                                                                            </span> 
-                                                                                                        </div>     
-                                                                                            </div>    
-                                                                                        </td>
-                                                                                        <td style="background-color: #fffadf">
-                                                                                            <div v-if="id_actualiza==index+1" v-show="periodo_de_medicion >= 8">
-                                                                                                    <span class="d-block p-1 bg-dark text-white fw-bold">{{pendiente_impacto.mes8}}</span>
-                                                                                                    <span class="d-block p-1 bg-dark text-white"><input  class="rounded border-2"type="text" v-model="mes8"></input></span>
-                                                                                            </div>    
-                                                                                            <div v-else  v-for="concentrado_impacto_midiendo in concentrado_impacto_sugerencias_midiendo">
-                                                                                                        <div v-if="concentrado_impacto_midiendo.id_concentrado == pendiente_impacto.id && pendiente_impacto.orden == concentrado_impacto_midiendo.orden  && concentrado_impacto_midiendo.periodo >=8">
-                                                                                                            <span  class="d-block p-1 bg-secondary text-white fw-bold">{{pendiente_impacto.mes8}}</span>
-                                                                                                            <span class="d-block p-1 bg-secondary text-white ">
-                                                                                                                <input  :value="concentrado_impacto_midiendo.mes8" class="border-2  text-center" type="text" disabled></input>
-                                                                                                            </span> 
-                                                                                                        </div>       
-                                                                                            </div>   
-                                                                                        </td>
-                                                                                        <td style="background-color: #fffadf">
-                                                                                            <div v-if="id_actualiza==index+1" v-show="periodo_de_medicion >= 9">
-                                                                                            <span class="d-block p-1 bg-dark text-white fw-bold">{{pendiente_impacto.mes9}}</span>
-                                                                                                    <span class="d-block p-1 bg-dark text-white"><input  class="rounded border-2"type="text" v-model="mes9"></input></span>
-                                                                                            </div> 
-                                                                                            <div v-else v-for="concentrado_impacto_midiendo in concentrado_impacto_sugerencias_midiendo">
-                                                                                                        <div v-if="concentrado_impacto_midiendo.id_concentrado == pendiente_impacto.id && pendiente_impacto.orden == concentrado_impacto_midiendo.orden  && concentrado_impacto_midiendo.periodo >=9">
-                                                                                                            <span  class="d-block p-1 bg-secondary text-white fw-bold">{{pendiente_impacto.mes9}}</span>
-                                                                                                            <span class="d-block p-1 bg-secondary text-white ">
-                                                                                                                <input  :value="concentrado_impacto_midiendo.mes9" class="border-2  text-center" type="text" disabled></input>
-                                                                                                            </span> 
-                                                                                                        </div>    
-                                                                                            </div>   
-                                                                                        </td>
-                                                                                        <td style="background-color: #fffadf">
-                                                                                            <div v-if="id_actualiza==index+1" v-show="periodo_de_medicion >= 10">
-                                                                                                    <span class="d-block p-1 bg-dark text-white fw-bold">{{pendiente_impacto.mes10}}</span>
-                                                                                                    <span class="d-block p-1 bg-dark text-white"><input  class="rounded border-2"type="text" v-model="mes10"></input></span>
-                                                                                            </div>    
-                                                                                            <div v-else v-for="concentrado_impacto_midiendo in concentrado_impacto_sugerencias_midiendo">
-                                                                                            <div v-if="concentrado_impacto_midiendo.id_concentrado == pendiente_impacto.id && pendiente_impacto.orden == concentrado_impacto_midiendo.orden  && concentrado_impacto_midiendo.periodo >=10">
-                                                                                                            <span  class="d-block p-1 bg-secondary text-white fw-bold">{{pendiente_impacto.mes10}}</span>
-                                                                                                            <span class="d-block p-1 bg-secondary text-white ">
-                                                                                                                <input  :value="concentrado_impacto_midiendo.mes10" class="border-2  text-center" type="text" disabled></input>
-                                                                                                            </span> 
-                                                                                                        </div>    
-                                                                                            </div>  
-                                                                                        </td>
-                                                                                        <td style="background-color: #fffadf">
-                                                                                            <div v-if="id_actualiza==index+1" v-show="periodo_de_medicion >= 11">
-                                                                                                    <span class="d-block p-1 bg-dark text-white fw-bold">{{pendiente_impacto.mes11}}</span>
-                                                                                                    <span class="d-block p-1 bg-dark text-white"><input  class="rounded border-2"type="text" v-model="mes11"></input></span>
-                                                                                            </div>  
-                                                                                            <div v-else v-for="concentrado_impacto_midiendo in concentrado_impacto_sugerencias_midiendo">
-                                                                                                        <div v-if="concentrado_impacto_midiendo.id_concentrado == pendiente_impacto.id && pendiente_impacto.orden == concentrado_impacto_midiendo.orden  && concentrado_impacto_midiendo.periodo >=11">
-                                                                                                            <span  class="d-block p-1 bg-secondary text-white fw-bold">{{pendiente_impacto.mes11}}</span>
-                                                                                                            <span class="d-block p-1 bg-secondary text-white ">
-                                                                                                                <input  :value="concentrado_impacto_midiendo.mes11" class="border-2  text-center" type="text" disabled></input>
-                                                                                                            </span> 
-                                                                                                        </div>    
-                                                                                            </div>       
-                                                                                        </td>
-                                                                                        <td style="background-color: #fffadf">
-                                                                                            <div v-if="id_actualiza==index+1" v-show="periodo_de_medicion >= 12">
-                                                                                                    <span class="d-block p-1 bg-dark text-white fw-bold">{{pendiente_impacto.mes12}}</span>
-                                                                                                    <span class="d-block p-1 bg-dark text-white"><input  class="rounded border-2" type="text" v-model="mes12"></input></span>
-                                                                                            </div>     
-                                                                                            <div v-else v-for="concentrado_impacto_midiendo in concentrado_impacto_sugerencias_midiendo">
-                                                                                                        <div v-if="concentrado_impacto_midiendo.id_concentrado == pendiente_impacto.id && pendiente_impacto.orden == concentrado_impacto_midiendo.orden  && concentrado_impacto_midiendo.periodo >=12">
-                                                                                                            <span  class="d-block p-1 bg-secondary text-white fw-bold">{{pendiente_impacto.mes12}}</span>
-                                                                                                            <span class="d-block p-1 bg-secondary text-white ">
-                                                                                                                <input  :value="concentrado_impacto_midiendo.mes12" class="border-2  text-center" type="text" disabled></input>
-                                                                                                            </span> 
-                                                                                                        </div>    
-                                                                                            </div>     
-                                                                                        </td>
-                                                                                        <td>
-                                                                                           {{pendiente_impacto.status_impacto}}
-                                                                                           <button v-show="btn_actualizar==false && pendiente_impacto.orden == 2" @click="finalizarMedicionImpacto(pendiente_impacto.id)" type="button" class="addnewImpacto" title="Nuevo Impacto">Finalizar</button>
-                                                                                        </td>
-                                                                                    </tr>
-  
-                                                                                </tbody>
-                                                                            </table>
-                                                                        </div><!--scroll-->
-                                                           </div>
-                                        </div><!-- contenido impacto de sugerencia-->
-                                        
-                                        
+                <div v-if="ventana=='impactoSugerencia'">
+                    <div class="cintilla-wrapper">
+                        <div class="cintilla">
+                            <div class="cintilla-titulo-grupo">
+                                <span class="cintilla-icono">
+                                    <i class="bi bi-bar-chart-line"></i>
+                                </span>
+                                <h2 class="cintilla-texto">CONCENTRADO IMPACTO DE SUGERENCIAS</h2>
+                            </div>
+                            <span class="cintilla-usuario-pill">
+                                <i class="bi bi-person-circle"></i>
+                                Analista: <?php echo $_SESSION['nombre']; ?>
+                            </span>
+                        </div>
                     </div>
 
+                    <div class="impacto-wrapper">
+                        <section class="analista-tabla-card">
+                            <div class="analista-tabla-header">
+                                <div class="analista-tabla-titulo-box">
+                                    <span class="analista-tabla-icono">
+                                        <i class="bi bi-graph-up-arrow"></i>
+                                    </span>
+
+                                    <div>
+                                        <h3 class="analista-tabla-titulo">Sugerencias Pendientes de Impacto</h3>
+                                        <span class="analista-tabla-subtitulo"><?php echo $_SESSION['nombre']; ?></span>
+                                    </div>
+                                </div>
+                                <span class="analista-contador-pill">
+                                    {{ concentrado_sugerencias_pendiente_impacto.length }} registro(s)
+                                </span>
+                            </div>
+
+                            <div class="impacto-table-wrapper">
+                                <table class="tabla-analista">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col" class="col-sticky-impacto">Editar / Guardar</th>
+                                            <th scope="col">Folio</th>
+                                            <th scope="col">Nombre de Sugerencia</th>
+                                            <th scope="col">Analista de Factibilidad</th>
+                                            <th scope="col">Planta</th>
+                                            <th scope="col">Área</th>
+                                            <th scope="col">Subárea</th>
+                                            <th scope="col">Fecha Real de Cierre</th>
+                                            <th scope="col">Indicador</th>
+                                            <th scope="col">Unidades</th>
+                                            <th scope="col">Línea Base</th>
+                                            <th scope="col">Periodo de Medición</th>
+                                            <th scope="col">Mes 1</th>
+                                            <th scope="col">Mes 2</th>
+                                            <th scope="col">Mes 3</th>
+                                            <th scope="col">Mes 4</th>
+                                            <th scope="col">Mes 5</th>
+                                            <th scope="col">Mes 6</th>
+                                            <th scope="col">Mes 7</th>
+                                            <th scope="col">Mes 8</th>
+                                            <th scope="col">Mes 9</th>
+                                            <th scope="col">Mes 10</th>
+                                            <th scope="col">Mes 11</th>
+                                            <th scope="col">Mes 12</th>
+                                            <th scope="col">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-if="concentrado_sugerencias_pendiente_impacto.length === 0">
+                                            <td colspan="25" class="celda-vacia-analista">
+                                                No tienes sugerencias pendientes de medición de impacto
+                                            </td>
+                                        </tr>
+
+                                        <tr
+                                            v-for="(pendiente_impacto, index) in concentrado_sugerencias_pendiente_impacto"
+                                            :key="(pendiente_impacto.id || index) + '-' + pendiente_impacto.orden"
+                                            :class="{ 'fila-impacto-orden2': pendiente_impacto.orden == 2 }">
+                                            <td class="col-sticky-impacto celda-entrada">
+                                                <div class="status-impl-grupo">
+                                                    <button
+                                                        v-show="btn_actualizar == true"
+                                                        v-if="id_actualiza == index + 1"
+                                                        type="button"
+                                                        class="btn-analista btn-analista-danger"
+                                                        title="Cancelar"
+                                                        @click="editarIndicador('', '')">
+                                                        <i class="bi bi-x-circle"></i>
+                                                    </button>
+
+                                                    <button
+                                                        v-show="btn_actualizar == false"
+                                                        type="button"
+                                                        class="btn-analista btn-analista-warning"
+                                                        title="Editar"
+                                                        @click="editarIndicador(pendiente_impacto.id, index + 1, pendiente_impacto.orden)">
+                                                        <i class="bi bi-pen"></i>
+                                                    </button>
+
+                                                    <button
+                                                        v-if="id_actualiza == index + 1"
+                                                        type="button"
+                                                        class="btn-analista btn-analista-primary"
+                                                        title="Guardar"
+                                                        @click="guardarEditarIndicador(pendiente_impacto.id, pendiente_impacto.folio, pendiente_impacto.orden)">
+                                                        <i class="bi bi-check-circle"></i>
+                                                    </button>
+
+                                                    <button
+                                                        v-show="btn_actualizar == false && pendiente_impacto.orden == 2"
+                                                        type="button"
+                                                        class="btn-analista btn-analista-success"
+                                                        title="Nuevo Impacto"
+                                                        @click="duplicarImpacto(pendiente_impacto.folio)">
+                                                        <i class="bi bi-plus-lg"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+
+                                            <td class="celda-folio">{{ pendiente_impacto.folio }}</td>
+                                            <td class="ceda-nombre-sug">{{ pendiente_impacto.nombre_sugerencia }}</td>
+                                            <td class="celda-centrada">{{ pendiente_impacto.analista_de_factibilidad }}</td>
+                                            <td class="celda-centrada">{{ pendiente_impacto.planta }}</td>
+                                            <td class="celda-centrada">{{ pendiente_impacto.area }}</td>
+                                            <td class="celda-centrada">{{ pendiente_impacto.subarea }}</td>
+                                            <td class="celda-fecha">{{ pendiente_impacto.fecha_real_cierre }}</td>
+
+                                            <td>
+                                                <input v-if="id_actualiza == index + 1" class="input-impacto-tabla" v-model="indicador" type="text">
+                                                <template v-else v-for="concentrado_impacto_midiendo in concentrado_impacto_sugerencias_midiendo">
+                                                    <input
+                                                        v-if="concentrado_impacto_midiendo.id_concentrado == pendiente_impacto.id && pendiente_impacto.orden == concentrado_impacto_midiendo.orden"
+                                                        :value="concentrado_impacto_midiendo.indicador"
+                                                        class="input-impacto-tabla"
+                                                        type="text"
+                                                        disabled>
+                                                </template>
+                                            </td>
+
+                                            <td>
+                                                <input v-if="id_actualiza == index + 1" class="input-impacto-tabla" v-model="unidades" type="text">
+                                                <template v-else v-for="concentrado_impacto_midiendo in concentrado_impacto_sugerencias_midiendo">
+                                                    <input
+                                                        v-if="concentrado_impacto_midiendo.id_concentrado == pendiente_impacto.id && pendiente_impacto.orden == concentrado_impacto_midiendo.orden"
+                                                        :value="concentrado_impacto_midiendo.unidades"
+                                                        class="input-impacto-tabla"
+                                                        type="text"
+                                                        disabled>
+                                                </template>
+                                            </td>
+
+                                            <td>
+                                                <input v-if="id_actualiza == index + 1" class="input-impacto-tabla" v-model="linea_base" type="text">
+                                                <template v-else v-for="concentrado_impacto_midiendo in concentrado_impacto_sugerencias_midiendo">
+                                                    <input
+                                                        v-if="concentrado_impacto_midiendo.id_concentrado == pendiente_impacto.id && pendiente_impacto.orden == concentrado_impacto_midiendo.orden"
+                                                        :value="concentrado_impacto_midiendo.linea_base"
+                                                        class="input-impacto-tabla"
+                                                        type="text"
+                                                        disabled>
+                                                </template>
+                                            </td>
+
+                                            <td>
+                                                <select
+                                                    v-if="id_actualiza == index + 1"
+                                                    v-model="periodo_de_medicion"
+                                                    @change="vaciarMeses(pendiente_impacto.id)"
+                                                    class="input-impacto-tabla">
+                                                    <option value="0" disabled>Seleccione Periodo..</option>
+                                                    <option v-for="mes in 12" :key="mes" :value="mes">{{ mes }} Mes/es</option>
+                                                </select>
+                                                <template v-else v-for="concentrado_impacto_midiendo in concentrado_impacto_sugerencias_midiendo">
+                                                    <input
+                                                        v-if="concentrado_impacto_midiendo.id_concentrado == pendiente_impacto.id && pendiente_impacto.orden == concentrado_impacto_midiendo.orden"
+                                                        :value="concentrado_impacto_midiendo.periodo + ' Mes/es'"
+                                                        class="input-impacto-tabla"
+                                                        type="text"
+                                                        disabled>
+                                                </template>
+                                            </td>
+                                            
+                                            <td class="celda-mes-impacto">
+                                                <div v-if="id_actualiza == index + 1" v-show="periodo_de_medicion >= 1" class="mes-card-box mes-editando">
+                                                    <span class="mes-card-titulo">{{ pendiente_impacto.mes1 }}</span>
+                                                    <input class="mes-card-input" type="text" v-model="mes1">
+                                                </div>
+                                                <template v-else v-for="concentrado_impacto_midiendo in concentrado_impacto_sugerencias_midiendo">
+                                                    <div v-if="concentrado_impacto_midiendo.id_concentrado == pendiente_impacto.id && pendiente_impacto.orden == concentrado_impacto_midiendo.orden && concentrado_impacto_midiendo.periodo >= 1" class="mes-card-box">
+                                                        <span class="mes-card-titulo">{{ pendiente_impacto.mes1 }}</span>
+                                                        <input class="mes-card-input" :value="concentrado_impacto_midiendo.mes1" type="text" disabled>
+                                                    </div>
+                                                </template>
+                                            </td>
+
+                                            <td class="celda-mes-impacto">
+                                                <div v-if="id_actualiza == index + 1" v-show="periodo_de_medicion >= 2" class="mes-card-box mes-editando">
+                                                    <span class="mes-card-titulo">{{ pendiente_impacto.mes2 }}</span>
+                                                    <input class="mes-card-input" type="text" v-model="mes2">
+                                                </div>
+                                                <template v-else v-for="concentrado_impacto_midiendo in concentrado_impacto_sugerencias_midiendo">
+                                                    <div v-if="concentrado_impacto_midiendo.id_concentrado == pendiente_impacto.id && pendiente_impacto.orden == concentrado_impacto_midiendo.orden && concentrado_impacto_midiendo.periodo >= 2" class="mes-card-box">
+                                                        <span class="mes-card-titulo">{{ pendiente_impacto.mes2 }}</span>
+                                                        <input class="mes-card-input" :value="concentrado_impacto_midiendo.mes2" type="text" disabled>
+                                                    </div>
+                                                </template>
+                                            </td>
+
+                                            <td class="celda-mes-impacto">
+                                                <div v-if="id_actualiza == index + 1" v-show="periodo_de_medicion >= 3" class="mes-card-box mes-editando">
+                                                    <span class="mes-card-titulo">{{ pendiente_impacto.mes3 }}</span>
+                                                    <input class="mes-card-input" type="text" v-model="mes3">
+                                                </div>
+                                                <template v-else v-for="concentrado_impacto_midiendo in concentrado_impacto_sugerencias_midiendo">
+                                                    <div v-if="concentrado_impacto_midiendo.id_concentrado == pendiente_impacto.id && pendiente_impacto.orden == concentrado_impacto_midiendo.orden && concentrado_impacto_midiendo.periodo >= 3" class="mes-card-box">
+                                                        <span class="mes-card-titulo">{{ pendiente_impacto.mes3 }}</span>
+                                                        <input class="mes-card-input" :value="concentrado_impacto_midiendo.mes3" type="text" disabled>
+                                                    </div>
+                                                </template>
+                                            </td>
+
+                                            <td class="celda-mes-impacto">
+                                                <div v-if="id_actualiza == index + 1" v-show="periodo_de_medicion >= 4" class="mes-card-box mes-editando">
+                                                    <span class="mes-card-titulo">{{ pendiente_impacto.mes4 }}</span>
+                                                    <input class="mes-card-input" type="text" v-model="mes4">
+                                                </div>
+                                                <template v-else v-for="concentrado_impacto_midiendo in concentrado_impacto_sugerencias_midiendo">
+                                                    <div v-if="concentrado_impacto_midiendo.id_concentrado == pendiente_impacto.id && pendiente_impacto.orden == concentrado_impacto_midiendo.orden && concentrado_impacto_midiendo.periodo >= 4" class="mes-card-box">
+                                                        <span class="mes-card-titulo">{{ pendiente_impacto.mes4 }}</span>
+                                                        <input class="mes-card-input" :value="concentrado_impacto_midiendo.mes4" type="text" disabled>
+                                                    </div>
+                                                </template>
+                                            </td>
+
+                                            <td class="celda-mes-impacto">
+                                                <div v-if="id_actualiza == index + 1" v-show="periodo_de_medicion >= 5" class="mes-card-box mes-editando">
+                                                    <span class="mes-card-titulo">{{ pendiente_impacto.mes5 }}</span>
+                                                    <input class="mes-card-input" type="text" v-model="mes5">
+                                                </div>
+                                                <template v-else v-for="concentrado_impacto_midiendo in concentrado_impacto_sugerencias_midiendo">
+                                                    <div v-if="concentrado_impacto_midiendo.id_concentrado == pendiente_impacto.id && pendiente_impacto.orden == concentrado_impacto_midiendo.orden && concentrado_impacto_midiendo.periodo >= 5" class="mes-card-box">
+                                                        <span class="mes-card-titulo">{{ pendiente_impacto.mes5 }}</span>
+                                                        <input class="mes-card-input" :value="concentrado_impacto_midiendo.mes5" type="text" disabled>
+                                                    </div>
+                                                </template>
+                                            </td>
+
+                                            <td class="celda-mes-impacto">
+                                                <div v-if="id_actualiza == index + 1" v-show="periodo_de_medicion >= 6" class="mes-card-box mes-editando">
+                                                    <span class="mes-card-titulo">{{ pendiente_impacto.mes6 }}</span>
+                                                    <input class="mes-card-input" type="text" v-model="mes6">
+                                                </div>
+                                                <template v-else v-for="concentrado_impacto_midiendo in concentrado_impacto_sugerencias_midiendo">
+                                                    <div v-if="concentrado_impacto_midiendo.id_concentrado == pendiente_impacto.id && pendiente_impacto.orden == concentrado_impacto_midiendo.orden && concentrado_impacto_midiendo.periodo >= 6" class="mes-card-box">
+                                                        <span class="mes-card-titulo">{{ pendiente_impacto.mes6 }}</span>
+                                                        <input class="mes-card-input" :value="concentrado_impacto_midiendo.mes6" type="text" disabled>
+                                                    </div>
+                                                </template>
+                                            </td>
+
+                                            <td class="celda-mes-impacto">
+                                                <div v-if="id_actualiza == index + 1" v-show="periodo_de_medicion >= 7" class="mes-card-box mes-editando">
+                                                    <span class="mes-card-titulo">{{ pendiente_impacto.mes7 }}</span>
+                                                    <input class="mes-card-input" type="text" v-model="mes7">
+                                                </div>
+                                                <template v-else v-for="concentrado_impacto_midiendo in concentrado_impacto_sugerencias_midiendo">
+                                                    <div v-if="concentrado_impacto_midiendo.id_concentrado == pendiente_impacto.id && pendiente_impacto.orden == concentrado_impacto_midiendo.orden && concentrado_impacto_midiendo.periodo >= 7" class="mes-card-box">
+                                                        <span class="mes-card-titulo">{{ pendiente_impacto.mes7 }}</span>
+                                                        <input class="mes-card-input" :value="concentrado_impacto_midiendo.mes7" type="text" disabled>
+                                                    </div>
+                                                </template>
+                                            </td>
+
+                                            <td class="celda-mes-impacto">
+                                                <div v-if="id_actualiza == index + 1" v-show="periodo_de_medicion >= 8" class="mes-card-box mes-editando">
+                                                    <span class="mes-card-titulo">{{ pendiente_impacto.mes8 }}</span>
+                                                    <input class="mes-card-input" type="text" v-model="mes8">
+                                                </div>
+                                                <template v-else v-for="concentrado_impacto_midiendo in concentrado_impacto_sugerencias_midiendo">
+                                                    <div v-if="concentrado_impacto_midiendo.id_concentrado == pendiente_impacto.id && pendiente_impacto.orden == concentrado_impacto_midiendo.orden && concentrado_impacto_midiendo.periodo >= 8" class="mes-card-box">
+                                                        <span class="mes-card-titulo">{{ pendiente_impacto.mes8 }}</span>
+                                                        <input class="mes-card-input" :value="concentrado_impacto_midiendo.mes8" type="text" disabled>
+                                                    </div>
+                                                </template>
+                                            </td>
+
+                                            <td class="celda-mes-impacto">
+                                                <div v-if="id_actualiza == index + 1" v-show="periodo_de_medicion >= 9" class="mes-card-box mes-editando">
+                                                    <span class="mes-card-titulo">{{ pendiente_impacto.mes9 }}</span>
+                                                    <input class="mes-card-input" type="text" v-model="mes9">
+                                                </div>
+                                                <template v-else v-for="concentrado_impacto_midiendo in concentrado_impacto_sugerencias_midiendo">
+                                                    <div v-if="concentrado_impacto_midiendo.id_concentrado == pendiente_impacto.id && pendiente_impacto.orden == concentrado_impacto_midiendo.orden && concentrado_impacto_midiendo.periodo >= 9" class="mes-card-box">
+                                                        <span class="mes-card-titulo">{{ pendiente_impacto.mes9 }}</span>
+                                                        <input class="mes-card-input" :value="concentrado_impacto_midiendo.mes9" type="text" disabled>
+                                                    </div>
+                                                </template>
+                                            </td>
+
+                                            <td class="celda-mes-impacto">
+                                                <div v-if="id_actualiza == index + 1" v-show="periodo_de_medicion >= 10" class="mes-card-box mes-editando">
+                                                    <span class="mes-card-titulo">{{ pendiente_impacto.mes10 }}</span>
+                                                    <input class="mes-card-input" type="text" v-model="mes10">
+                                                </div>
+                                                <template v-else v-for="concentrado_impacto_midiendo in concentrado_impacto_sugerencias_midiendo">
+                                                    <div v-if="concentrado_impacto_midiendo.id_concentrado == pendiente_impacto.id && pendiente_impacto.orden == concentrado_impacto_midiendo.orden && concentrado_impacto_midiendo.periodo >= 10" class="mes-card-box">
+                                                        <span class="mes-card-titulo">{{ pendiente_impacto.mes10 }}</span>
+                                                        <input class="mes-card-input" :value="concentrado_impacto_midiendo.mes10" type="text" disabled>
+                                                    </div>
+                                                </template>
+                                            </td>
+
+                                            <td class="celda-mes-impacto">
+                                                <div v-if="id_actualiza == index + 1" v-show="periodo_de_medicion >= 11" class="mes-card-box mes-editando">
+                                                    <span class="mes-card-titulo">{{ pendiente_impacto.mes11 }}</span>
+                                                    <input class="mes-card-input" type="text" v-model="mes11">
+                                                </div>
+                                                <template v-else v-for="concentrado_impacto_midiendo in concentrado_impacto_sugerencias_midiendo">
+                                                    <div v-if="concentrado_impacto_midiendo.id_concentrado == pendiente_impacto.id && pendiente_impacto.orden == concentrado_impacto_midiendo.orden && concentrado_impacto_midiendo.periodo >= 11" class="mes-card-box">
+                                                        <span class="mes-card-titulo">{{ pendiente_impacto.mes11 }}</span>
+                                                        <input class="mes-card-input" :value="concentrado_impacto_midiendo.mes11" type="text" disabled>
+                                                    </div>
+                                                </template>
+                                            </td>
+
+                                            <td class="celda-mes-impacto">
+                                                <div v-if="id_actualiza == index + 1" v-show="periodo_de_medicion >= 12" class="mes-card-box mes-editando">
+                                                    <span class="mes-card-titulo">{{ pendiente_impacto.mes12 }}</span>
+                                                    <input class="mes-card-input" type="text" v-model="mes12">
+                                                </div>
+                                                <template v-else v-for="concentrado_impacto_midiendo in concentrado_impacto_sugerencias_midiendo">
+                                                    <div v-if="concentrado_impacto_midiendo.id_concentrado == pendiente_impacto.id && pendiente_impacto.orden == concentrado_impacto_midiendo.orden && concentrado_impacto_midiendo.periodo >= 12" class="mes-card-box">
+                                                        <span class="mes-card-titulo">{{ pendiente_impacto.mes12 }}</span>
+                                                        <input class="mes-card-input" :value="concentrado_impacto_midiendo.mes12" type="text" disabled>
+                                                    </div>
+                                                </template>
+                                            </td>
+
+                                            <td class="celda-centrada">
+                                                <div class="status-impacto-celda">
+                                                    <span class="badge-analista badge-analista-info" v-if="pendiente_impacto.status_impacto">
+                                                        {{ pendiente_impacto.status_impacto }}
+                                                    </span>
+                                                    <button
+                                                        v-show="btn_actualizar == false && pendiente_impacto.orden == 2"
+                                                        type="button"
+                                                        class="btn-analista btn-analista-success"
+                                                        title="Finalizar medición de impacto"
+                                                        @click="finalizarMedicionImpacto(pendiente_impacto.id)">
+                                                        <i class="bi bi-check2-all"></i> Finalizar
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+                    </div>
+                </div>
             </div>
 
-            <!-- AQUÍ PEGAS EL MODAL DE ALTA -->
                         <div class="modal fade" id="modalAltaUsuario" tabindex="-1" aria-labelledby="modalAltaUsuarioLabel" aria-hidden="true" style="z-index: 1060;">
                             <div class="modal-dialog modal-dialog-centered">
                                 <div class="modal-content" style="border-radius: 12px; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
