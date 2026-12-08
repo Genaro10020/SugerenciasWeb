@@ -1397,3 +1397,58 @@ textarea.form-analista-control {
     min-width: 100px;
   }
 }
+
+/* FOOTER */
+#app.container-fluid {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.footer-analista {
+  margin-top: auto;
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  border-top: 4px solid var(--rojo-primario);
+  color: #cbd5e1;
+  padding: 16px 24px;
+  font-size: 0.78rem;
+}
+
+.footer-analista-contenido {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.footer-analista-marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #f8fafc;
+}
+
+.footer-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--rojo-primario);
+  box-shadow: 0 0 8px rgba(181, 0, 0, 0.8);
+}
+
+.footer-sep {
+  color: #475569;
+}
+
+.footer-analista-copy {
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  .footer-analista-contenido {
+    flex-direction: column;
+    text-align: center;
+  }
+}
