@@ -803,7 +803,7 @@
   flex-shrink: 0;
 }
 
-.modal-analista-header-infor {
+.modal-analista-header-info {
   display: flex;
   align-items: center;
   gap: 12px;
