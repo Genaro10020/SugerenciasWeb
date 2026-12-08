@@ -94,6 +94,21 @@ $incrementar=1;
             <div class="row" style="min-height:76vh">
             <!--////////////////////////////////////////////////////////PRINCIPAL MEJORA-->
                 <div v-if="ventana=='principalAnalista'">
+                    <div class="cintilla-wrapper">
+                        <div class="cintilla">
+                            <div class="cintilla-titulo-grupo">
+                                <span class="cintilla-icono">
+                                    <i class="bi bi-person-badge"></i>
+                                </span>
+                                <h2 class="cintilla-texto">PRINCIPAL ANALISTA</h2>
+                            </div>
+                            <span class="cintilla-usuario-pill">
+                                <i class="bi bi-person-circle"></i>
+                                Analista: <?php echo $_SESSION['nombre']; ?>
+                            </span>
+                        </div>
+                    </div>
+
                     <div class="analista-tablas-grid">
                         <section class="analista-tabla-card">
                             <div class="analista-tabla-header">
