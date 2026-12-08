@@ -511,3 +511,67 @@
   margin-bottom: 6px;
   opacity: 0.45;
 }
+
+/* BADGES */
+.badge-analista {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.badge-analista-info {
+  background-color: #e0f2fe;
+  color: #0369a1;
+  border: 1px solid #bae6fd;
+}
+
+.badge-analista-warning {
+  background-color: #fef3c7;
+  color: #b45309;
+  border: 1px solid #fde68a;
+}
+
+.badge-analista-success {
+  background-color: #dcfce7;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+}
+
+.badge-analista-danger {
+  background-color: #fee2fe;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+.badge-analista-neutral {
+  background-color: #f1f5f9;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+}
+
+.vobo-gerencia-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  white-space: normal;
+}
+
+.vobo-chat-icon {
+  color: #0369a1;
+  display: inline-flex;
+  align-items: center;
+  cursor: help;
+}
+
+.ppt-estado-box {
+  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
