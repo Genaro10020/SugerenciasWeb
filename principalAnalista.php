@@ -1151,6 +1151,8 @@ $incrementar=1;
         data(){
             return {
                 /*Variables Principal Mejora*/
+                modalActivo: '',
+                modalAnterior: '',
                 username: '',
                 prueba: '',
                 ventana: 'principalAnalista',  
