@@ -1338,13 +1338,28 @@ textarea.form-analista-control {
   box-shadow: 0 0 0 2px rgba(181, 0, 0, 0.12);
 }
 
-.mes-card-input {
+.mes-card-titulo {
   background-color: #334155;
   color: #ffffff;
-  font-size: 700;
+  font-size: 0.68rem;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.4px;
   padding: 4px 6px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.mes-card-box.mes-editando .mes-card-titulo {
+  background-color: var(--rojo-primario);
+}
+
+.mes-card-input {
+  width: 100%;
+  border: none;
+  padding: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
   text-align: center;
   color: var(--texto-oscuro);
   background-color: #ffffff;
