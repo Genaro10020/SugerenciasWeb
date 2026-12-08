@@ -701,3 +701,31 @@
   color: #b91c1c;
   border: 1px solid #fecaca;
 }
+
+@media (max-width: 1200px) {
+  .analista-tablas-grid {
+    grid-template-columns: 1fr;
+    padding: 12px 14px 20px 14px;
+  }
+
+  .analista-table-wrapper {
+    max-height: 55vh;
+  }
+}
+
+@media (max-width: 768px) {
+  .analista-tablas-grid {
+    padding: 10px 10px 18px 10px;
+    gap: 14px;
+  }
+
+  .analista-tabla-header {
+    padding: 12px 14px;
+  }
+
+  .tabla-analista thead th,
+  .tabla-analista tbody td,
+  .tabla-analista tbody th {
+    padding: 10px 10px;
+  }
+}
