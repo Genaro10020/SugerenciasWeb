@@ -1142,6 +1142,11 @@ $incrementar=1;
                 /*Variables Principal Mejora*/
                 modalActivo: '',
                 modalAnterior: '',
+                folio_carpeta_doc: '',
+                cual_documento: '',
+                extensiones_valida: '',
+                id_concentrado: '',
+                cantidadDOCFILE: 0,
                 username: '',
                 prueba: '',
                 ventana: 'principalAnalista',  
