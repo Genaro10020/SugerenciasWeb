@@ -807,81 +807,7 @@ $incrementar=1;
                     </template>
 
                 </modal-base>
-<!--FIN ESPACIO FACTIBLE-->
-                                                    <div v-show="no_factible==true"><!--ESPACIO NO FACTIBLE-->
-                                                    <span class="badge bg-light text-dark mb-1">ADJUNTAR EVIDENCIA DE NO FACTIBILIDAD (OPCIONAL)</span>
-                                                        <form @submit.prevent="uploadFile('admin')">
-                                                                        <div class="row">
-                                                                            <div class="col-12">
-                                                                                <div class="custom-file my-2 ms-2"> 
-                                                                                    <input type="file" id="input_file_subir"  ref="docopcionalnofactibilidad" multiple/><br>
-                                                                                    <label style=" font-size:.7em;">(.png, .jpeg, .jpg, .pdf, .doc, .docx, .ppt, .pptx)</label>
-                                                                                </div>
-                                                                            </div>
-                                                                            <div class="col-12 ms-2">
-                                                                                <button  type="submit" name="upload" class="btn btn-success" style=" font-size:.7em">Subir Archivos</button>
-                                                                            </div>
-                                                                        </div> 
-                                                        </form>
-
-                                                        <form  @submit.prevent="guardarNofactibilidad()">
-                                                                
-                                                                <div class=" mt-3 ">
-                                                                    <span class="badge bg-light text-dark mb-1">CAUSA DE NO FACTIBILIDAD</span>
-                                                                    <div class="col-12 text-center bg-warning">
-                                                                        <textarea class="text-area-causa-no-factibilidad my-2" type="text" v-model="causa_no_factibilidad" style=" font-size:0.9em" required></textarea>
-                                                                    </div>
-                                                                </div>
-                                                                <div class="text-center">
-                                                                    <span class="badge bg-light text-dark">TIPO DE CIERRE</span><br>
-                                                                            
-                                                                    <select class="" v-model="var_tipo_de_cierre" required>
-                                                                        <option value="" disabled>Seleccione una opción..</option>
-                                                                        <option  v-for=" lista in tipo_de_cierre" :key="lista.id" >{{lista}}</option>
-                                                                    </select>
-                                                                </div>
-                                                                <!--<div class="alert alert-warning ">Una vez presionado "GUARDAR", esta sugerencia ya no aparecerá en la tabla de PENDIENTES DE FACTIBILIDAD.</div>-->
-                                                                <div class="col-12 text-center"> <button type="submit" class="btn btn-success mt-4" style="font-size:0.9em" >Guardar</button></div>
-                                                        </form>
-                                                                <hr>
-                                                                <div class=" mt-3 ">
-                                                                <!--Adjuntar documento opcional-->
-                                                                    
-                                                                    <!-- Mostrando los archivos cargados -->
-                                                                    <div v-show="documento_opcional.length>0 " >
-                                                                        <hr>
-                                                                        <div class="col-12 text-center mb-5" v-for= "(ruta_documento,index) in documento_opcional">
-                                                                            <div class="col-12 text-center">
-                                                                            Descargar {{nombre_de_descarga=ruta_documento.slice((ruta_documento.lastIndexOf('/') - 1) + 2)}}<br><!--obtengo el nombre del documento con extension-->
-                                                                                <a :href="ruta_documento" :download="nombre_de_descarga">
-                                                                                    <img src="img/descargar_archivo.png" style="width:100px; height:100px;"></img>
-                                                                                </a>
-                                                                            </div>
-                                                                            <div class="col-12">
-                                                                                <button type="button" class="btn btn-danger" @click="eliminarDocumento(ruta_documento)" >Eliminar</button>
-                                                                            </div>
-                                                                            <!--<iframe  :src="documento_opcional[index]" style="width:100%;height:500px;"></iframe>-->
-                                                                                
-                                                                            <!-- <iframe src="https://vvnorth.com/Sugerencias/documentos/pdf.pdf" style="width:100%;height:500px;"></iframe>-->
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                               
-                                                    
-                                                    </div>   <!--FIN ESPACIO NO FACTIBLE-->
-                                                    
-                                                    <div class="12 modal-footer " > 
-                                                            <div class="justify-content-center text-end">
-                                                                <button type="button" class="btn btn-secondary mb-2 me-2" data-bs-dismiss="modal" aria-label="Close">Salir</button>
-                                                            </div>  
-                                                       <!--btn salir -->           
-                                                    </div>
-                                            
-                
-                                 </div>
-                                </div>
-                        </div>
-                             <!--fin modal-->
+                <!--FIN ESPACIO FACTIBLE-->
                         <!--modal PPT-->
                         <modal-base
                             :mostrar="modalActivo === 'ppt'"
@@ -936,7 +862,7 @@ $incrementar=1;
                             </div>
                         </modal-base>
                     </div>
-                       <!--/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////VENTANA IMPACTO DE SUGERENCIAS-->
+                    <!--/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////VENTANA IMPACTO DE SUGERENCIAS-->
                     <div v-if="ventana=='impactoSugerencia'">
                                             <!--cinta apartado-->
                                             <div class="row justify-content-center align-items-start ">
