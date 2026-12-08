@@ -1390,32 +1390,23 @@ $incrementar=1;
                 })
             },
 
-            modal_subir_ver_documentos(tipo,id_concentrado,folio,cual_documento,cantidad){
-                this.id_concentrado = id_concentrado
-                this.cual_documento = cual_documento
-                this.cantidadDOCFILE = cantidad
+            modal_subir_ver_documentos(tipo, id_concentrado, folio, cual_documento, cantidad) {
+                this.id_concentrado = id_concentrado;
+                this.cual_documento = cual_documento;
+                this.cantidadDOCFILE = cantidad;
+                this.folio_carpeta_doc = folio;
+                this.titulo_modal = "Subir / Ver Documentos";
+                this.contenido_modal_agregar_eliminar = tipo;
 
-                if(this.cual_documento == 'ppt'){
-                    this.myModal = new bootstrap.Modal(document.getElementById('modalPPT'))
-                    this.myModal.show()
-                    this.extensiones_valida = '(.docx, .ppt, .pptx,.xls,.xlsx)'
-                }else{
-                    this.extensiones_valida = ''
+                if (this.cual_documento == 'ppt') {
+                    this.extensiones_valida = '(.docx, .ppt, .pptx, .xls, .xlsx)';
+                    this.abrirModal('ppt');
+                } else {
+                    this.extensiones_valida = '';
                 }
 
-                this.folio_carpeta_doc = folio
-                this.titulo_modal="Subir/Ver Documentos." //creando titulo modal
-                this.contenido_modal_agregar_eliminar=tipo // contenido a mostrar
-                this.buscarDocPPT(),
-               /* this.consultado_concentrado_pendiente_factibilidad(),*/
-                this.consultado_concentrado_pendiente_implementacion()
-               /* this.consultado_concentrado_pendiente_impacto(),
-                this.consultado_concentrado_impacto_sugerencias(),
-                this.consultando_usuarios(),
-                this.consultando_impacto(),
-                this.consultando_lista_de_desperdicio(),
-                this.consulta_lista_objetivos_calidad_ma(),
-                this.consulta_responsable_plan()*/
+                this.buscarDocPPT();
+                this.consultado_concentrado_pendiente_implementacion();
             },
             
             datos_modal_factibilidad(tipo,index,folio,numero_nomina,status,respuesta,check_mc,tipo_impacto){
@@ -1911,24 +1902,20 @@ $incrementar=1;
                     })
                     .then(response => {
                         console.log(response.data);
-                     if(this.cual_documento=="ppt"){
+                    if (this.cual_documento == "ppt") {
                         this.fileppt = response.data;
-                        if(this.fileppt.length>0){
-                            this.myModal.hide()
-                            document.getElementById("input_file_subir").value="",
-                            alert(this.fileppt.length + " archivo/s se han subido."),
-                            this.buscarDocPPT(),
-                          /*  this.consultado_concentrado_pendiente_factibilidad(),*/
-                            this.consultado_concentrado_pendiente_implementacion()
-                            /*this.consultado_concentrado_pendiente_impacto(),
-                            this.consultado_concentrado_impacto_sugerencias(),
-                            this.consultando_usuarios(),*/
-                        }else{
-                            alert("Verifique la extension del archivo o Intente nuevamente.")
+                        if (this.fileppt.length > 0) {
+                            this.cerrarModal();
+                            if (this.$refs.archivosydocumentos) {
+                                this.$refs.archivosydocumentos.value = "";
+                            }
+                            alert(this.fileppt.length + " archivo/s se han subido.");
+                            this.buscarDocPPT();
+                            this.consultado_concentrado_pendiente_implementacion();
+                        } else {
+                            alert("Verifique la extension del archivo o Intente nuevamente.");
                         }
-
-                     }           
-                     
+                    }
                     })
                     .catch(error => {
                         console.log(error);
