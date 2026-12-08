@@ -235,7 +235,7 @@ $incrementar=1;
                                 </span>
                             </div>
 
-                            <div class="analista-tabla-wrapper">
+                            <div class="analista-table-wrapper">
                                 <table class="tabla-analista">
                                     <thead>
                                         <tr>
@@ -356,7 +356,6 @@ $incrementar=1;
                             </div>
                         </section>
                     </div>
-                </div>
                              <!--fin contenido principal analista gonher-->
                  <!-- Factibilidad -->
                     <div class="modal fade" id="modal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true" style="font-size:.8em">
