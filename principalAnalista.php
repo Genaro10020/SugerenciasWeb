@@ -611,9 +611,8 @@ $incrementar=1;
                                                     <button
                                                         type="button"
                                                         class="btn-analista btn-analista-success"
-                                                        data-bs-toggle="modal"
-                                                        data-bs-target="#modalAltaUsuario"
-                                                        title="Dar de alta nuevo responsable">
+                                                        title="Dar de alta nuevo responsable"
+                                                        @click="abrirModal('altaUsuario', 'factibilidad')">
                                                         <i class="bi bi-person-plus-fill"></i>
                                                     </button>
                                                 </div>
