@@ -1222,74 +1222,89 @@ $incrementar=1;
                 </div>
             </div>
 
-                        <div class="modal fade" id="modalAltaUsuario" tabindex="-1" aria-labelledby="modalAltaUsuarioLabel" aria-hidden="true" style="z-index: 1060;">
-                            <div class="modal-dialog modal-dialog-centered">
-                                <div class="modal-content" style="border-radius: 12px; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
-                                    <div class="modal-header" style="background-color: #f8f9fa; border-bottom: 2px solid #b50000; border-radius: 12px 12px 0 0;">
-                                        <h5 class="modal-title fw-bold" id="modalAltaUsuarioLabel" style="color: #b50000;">ALTA DE RESPONSABLES</h5>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                    </div>
-                                    <div class="modal-body p-4 text-start">
-                                        <form @submit.prevent="guardar_admin_y_analista">
-                                            <div class="mb-2">
-                                                <label class="fw-bold text-dark" style="font-size: 0.9em;">Usuario (No. de Nómina):</label>
-                                                <input type="text" class="form-control" v-model="nuevo_usuario" required>
-                                            </div>                                            
-                                            <div class="mb-2">
-                                                <label class="fw-bold text-dark" style="font-size: 0.9em;">Nombre Completo:</label>
-                                                <input type="text" class="form-control" v-model="nuevo_nombre" required>
-                                            </div>
-                                            <div class="mb-2">
-                                                <label class="fw-bold text-dark" style="font-size: 0.9em;">Correo:</label>
-                                                <input type="email" class="form-control" v-model="nuevo_correo" required>
-                                            </div>
-                                            <div class="row">
-                                                <div class="col-6 mb-2">
-                                                    <label class="fw-bold text-dark" style="font-size: 0.9em;">Planta:</label>
-                                                    <select class="form-control" v-model="analista_planta" required>
-                                                        <option value="" disabled>Seleccione planta...</option>
-                                                        <option v-for="planta_analista in lista_planta" :value="planta_analista.planta">{{planta_analista.planta}}</option>
-                                                    </select> 
-                                                </div>
-                                                <div class="col-6 mb-2">
-                                                    <label class="fw-bold text-dark" style="font-size: 0.9em;">Área:</label>
-                                                    <select class="form-control" v-model="analista_area" required>
-                                                        <option value="" disabled>Seleccione área...</option>
-                                                        <option v-for="area_analista in lista_area" :value="area_analista.area">{{area_analista.area}}</option>
-                                                    </select> 
-                                                </div>
-                                            </div>
-                                            <div class="row">
-                                                <div class="col-6 mb-2">
-                                                    <label class="fw-bold text-dark" style="font-size: 0.9em;">Subárea:</label>
-                                                    <select class="form-control" v-model="analista_subarea" required>
-                                                        <option value="" disabled>Seleccione subárea...</option>
-                                                        <option v-for="subarea_analista in lista_subarea" :value="subarea_analista.subarea">{{subarea_analista.subarea}}</option>
-                                                    </select> 
-                                                </div>
-                                                <div class="col-6 mb-2">
-                                                    <label class="fw-bold text-dark" style="font-size: 0.9em;">Departamento:</label>
-                                                    <select class="form-control" v-model="nuevo_departamento" required>
-                                                        <option value="" disabled>Seleccione departamento...</option>
-                                                        <option v-for="area_part in lista_area_participante" :value="area_part.area_participante">{{area_part.area_participante}}</option>
-                                                    </select> 
-                                                </div>
-                                            </div>
-                                            <div class="mb-3">
-                                                <label class="fw-bold text-dark" style="font-size: 0.9em;">Tipo:</label>
-                                                <select class="form-control" v-model="var_tipo_usuario" disabled>
-                                                    <option value="Responsable">Responsable</option>
-                                                </select> 
-                                            </div>
-                                            <div class="text-end mt-3">
-                                                <button type="button" class="btn btn-secondary me-2" data-bs-dismiss="modal">Cancelar</button>
-                                                <button type="submit" class="btn" style="background-color: #b50000; color: white;">Guardar Usuario</button>
-                                            </div>
-                                        </form>
-                                    </div>
-                                </div>
-                            </div>
+            <modal-base
+                :mostrar="modalActivo === 'altaUsuario'"
+                titulo="ALTA DE RESPONSABLES"
+                subtitulo="Registrar nuevo responsable para el Plan de Trabajo"
+                icono="bi-person-plus-fill"
+                tamano="md"
+                @cerrar="cerrarModal">
+
+                <form id="formAltaResponsable" @submit.prevent="guardar_admin_y_analista" class="modal-seccion-card">
+                    <div class="form-analista-grid">
+                        <div class="form-analista-campo form-analista-campo-full">
+                            <label class="form-analista-label">Usuario (No. de Nómina)</label>
+                            <input type="text" class="form-analista-control" v-model="nuevo_usuario" required>
                         </div>
+
+                        <div class="form-analista-campo form-analista-campo-full">
+                            <label class="form-analista-label">Nombre Completo</label>
+                            <input type="text" class="form-analista-control" v-model="nuevo_nombre" required>
+                        </div>
+
+                        <div class="form-analista-campo form-analista-campo-full">
+                            <label class="form-analista-label">Correo</label>
+                            <input type="email" class="form-analista-control" v-model="nuevo_correo" required>
+                        </div>
+
+                        <div class="form-analista-campo">
+                            <label class="form-analista-label">Planta</label>
+                            <select class="form-analista-control" v-model="analista_planta" required>
+                                <option value="" disabled>Seleccione planta...</option>
+                                <option v-for="planta_analista in lista_planta" :key="planta_analista.planta" :value="planta_analista.planta">
+                                    {{ planta_analista.planta }}
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="form-analista-campo">
+                            <label class="form-analista-label">Área</label>
+                            <select class="form-analista-control" v-model="analista_area" required>
+                                <option value="" disabled>Seleccione área...</option>
+                                <option v-for="area_analista in lista_area" :key="area_analista.area" :value="area_analista.area">
+                                    {{ area_analista.area }}
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="form-analista-campo">
+                            <label class="form-analista-label">Subárea</label>
+                            <select class="form-analista-control" v-model="analista_subarea" required>
+                                <option value="" disabled>Seleccione subárea...</option>
+                                <option v-for="subarea_analista in lista_subarea" :key="subarea_analista.subarea" :value="subarea_analista.subarea">
+                                    {{ subarea_analista.subarea }}
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="form-analista-campo">
+                            <label class="form-analista-label">Departamento</label>
+                            <select class="form-analista-control" v-model="nuevo_departamento" required>
+                                <option value="" disabled>Seleccione departamento...</option>
+                                <option v-for="area_part in lista_area_participante" :key="area_part.area_participante" :value="area_part.area_participante">
+                                    {{ area_part.area_participante }}
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="form-analista-campo form-analista-campo-full">
+                            <label class="form-analista-label">Tipo</label>
+                            <select class="form-analista-control" v-model="var_tipo_usuario" disabled>
+                                <option value="Responsable">Responsable</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+
+                <template #footer>
+                    <button type="button" class="btn-analista btn-analista-neutral btn-analista-lg" @click="cerrarModal">
+                        <i class="bi bi-arrow-left"></i> {{ modalAnterior ? 'Volver al Plan' : 'Cancelar' }}
+                    </button>
+                    <button type="submit" form="formAltaResponsable" class="btn-analista btn-analista-rojo btn-analista-lg">
+                        <i class="bi bi-person-check-fill"></i> Guardar Usuario
+                    </button>
+                </template>
+            </modal-base>
                     <div class="row" style="height:10vh; background: url(img/pie.jpg); background-repeat: repeat-x; background-size: 8% 100%;">
                 </div>
             </div>
