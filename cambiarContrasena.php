@@ -1,6 +1,6 @@
 <?php
 session_start();
-if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Colaborador"){ 
+if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Colaborador" || $_SESSION["tipo"] == "Supervisor"){ 
     ?>
  <!DOCTYPE html>
 <html lang="en">
