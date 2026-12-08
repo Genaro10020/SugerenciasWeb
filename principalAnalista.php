@@ -1308,12 +1308,20 @@ $incrementar=1;
                     <div class="row" style="height:10vh; background: url(img/pie.jpg); background-repeat: repeat-x; background-size: 8% 100%;">
                 </div>
             </div>
-                <!--FOOTER-->
-            <div class="row" style="height:10vh; background: url(img/pie.jpg); background-repeat: repeat-x; background-size: 8% 100%;">
-
-            </div>
-
-
+            <!-- FOOTER -->
+            <footer class="footer-analista">
+                <div class="footer-analista-contenido">
+                    <div class="footer-analista-marca">
+                        <span class="footer-dot"></span>
+                        <strong>Sistema de Sugerencias de Mejora</strong>
+                        <span class="footer-sep">|</span>
+                        <span>OPEX · Mejora Continua</span>
+                    </div>
+                    <div class="footer-analista-copy">
+                        © <?php echo date('Y'); ?> Grupo Gonher · Portal de Analistas
+                    </div>
+                </div>
+            </footer>
     </div>
 <script src="js/ModalBase.js"></script>
 <script>
