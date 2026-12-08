@@ -2617,7 +2617,9 @@ $incrementar=1;
                     },
         }   
     }
-    var mountedApp = Vue.createApp(vue3).mount('#app');
+    const app = Vue.createApp(vue3);
+    app.component('modal-base', modalBase);
+    const mountedApp = app.mount('#app');
 </script>
 </body>
 </html>  
