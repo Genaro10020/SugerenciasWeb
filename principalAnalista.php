@@ -185,9 +185,21 @@ $incrementar=1;
                                                     <i class="bi bi-eye"></i>
                                                     <span>{{ concentrado.status }}</span>
                                                 </button>
+
+                                                <button
+                                                    v-else
+                                                    type="button"
+                                                    class="btn-analista btn-analista-danger"
+                                                    title="Factible o No Factible"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#modal"
+                                                    @click="datos_modal_factibilidad('factibilidad',concentrado.id,concentrado.folio,concentrado.numero_nomina, concentrado.status,concentrado.respuesta_analista,concentrado.check_mc,concentrado.validacion_de_impacto)">
+                                                    <i class="bi bi-eye"></i>
+                                                    <span>{{ concentrado.status }}</span>
+                                                </button>
                                             </td>
 
-                                            <td class="celda-entrada">
+                                            <td class="celda-centrada">
                                                 <span
                                                     v-if="concentrado.check_mc"
                                                     class="badge-analista"
@@ -195,11 +207,11 @@ $incrementar=1;
                                                         'badge-analista-success': concentrado.check_mc === 'Aceptado',
                                                         'badge-analista-danger': concentrado.check_mc === 'Rechazado',
                                                         'badge-analista-warning': concentrado.check_mc === 'Pendiente' || concentrado.check_mc === 'Corregido',
-                                                        'badge-analista-neutral': !['Aceptado', 'Rechazado', 'Pendiente', 'Corregido'].includes(cocentrado.check_mc)
+                                                        'badge-analista-neutral': !['Aceptado', 'Rechazado', 'Pendiente', 'Corregido'].includes(concentrado.check_mc)
                                                     }">
                                                     {{ concentrado.check_mc }}
                                                 </span>
-                                                <span v-eslse class="badge-analista badge-analista-neutral">-</span>
+                                                <span v-else class="badge-analista badge-analista-neutral">-</span>
                                             </td>
                                         </tr>
                                     </tbody>
