@@ -33,32 +33,6 @@ $incrementar=1;
     <title>Sugerencias</title>
 </head>
 <body id="body">
-<style>
-                .titulo{
-                        font-family: 'Luckiest Guy', cursive;
-                        color: white; 
-                        /*text-shadow: 0px 0px 2px black;*/
-                       /* -webkit-text-stroke: 1px black;*/
-                    }
-
-               .div_susperior{
-                background: rgb(255,255,255);
-                background: linear-gradient(140deg, rgba(255,255,255,1) 24%, rgba(181,0,0,1) 24%, rgba(181,0,0,1) 76%, rgba(255,255,255,1) 76%); 
-               }
-
-               footer{
-                background: rgb(181,0,0);
-                background: linear-gradient(180deg, rgba(181,0,0,1) 12%, rgba(237,193,193,1) 100%); 
-               }
-
-                textarea[type]:focus,input[type]:focus, button[type]:focus {
-                border: 2px solid;    
-                border-color: rgb(137, 0, 0);
-                /*box-shadow: 0 0px 0px rgba(0, 133, 180, 1)inset, 0 0 4px rgba( 187, 16, 16, 1);*/
-                outline: 0 none;
-                }
-                
-    </style>
     <div id="app" class="container-fluid" >
             <!--BARRA SUPERIOR-->
             <header class="header-analista">
