@@ -3168,10 +3168,21 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
 
                         <!-- Derecha: Importar CSV + Paginación -->
                         <div class="d-flex flex-wrap align-items-center gap-2">
-                            <form @submit.prevent="subirExcelNuevosColaboradores" class="csv-upload-group">
+                            <form @submit.prevent="procesarImportacionColaboradores" class="csv-upload-group">
+                                <select 
+                                    v-model="tipoImportacionColaboradores"
+                                    class="form-select form-select-sm"
+                                    style="width: auto; font-size: 0.8rem; font-weight: 600; border-radius: 8px;"
+                                    title="Selecciona el tipo de carga">
+                                    <option value="alta">Alta</option>
+                                    <option value="baja">Baja</option>
+                                </select>
+
                                 <input type="file" ref="documentoExcel" class="input-file" accept=".csv" required>
+
                                 <button type="submit" class="btn-concentrado-nuevo">
-                                    <i class="bi bi-file-earmark-spreadsheet-fill"></i> Importar Registros
+                                    <i class="bi bi-file-earmark-spreadsheet-fill"></i>
+                                    {{ tipoImportacionColaboradores === 'baja' ? 'Importar Bajas' : 'Importar Registros' }}
                                 </button>
                             </form>
 
