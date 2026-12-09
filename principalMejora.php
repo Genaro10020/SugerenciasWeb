@@ -5447,6 +5447,13 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
             this.paginaColaborador = this.totalPaginasColaborador - 1;
             this.consultar_colaboradores();
         },
+        procesarImportacionColaboradores() {
+            if (this.tipoImportacionColaboradores === 'baja') {
+                this.subirExcelBajaColaboradores();
+            } else {
+                this.subirExcelNuevosColaboradores();
+            }
+        },
           subirExcelNuevosColaboradores(){
             let formData = new FormData();
                
