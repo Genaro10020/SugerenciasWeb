@@ -1,113 +1,141 @@
+
 <?php
- include "conexionGhoner.php";  
-// Para almacenar la ruta de los archivos cargados
+
+header("Content-Type: application/json; charset=UTF-8");
+
+include "conexionGhoner.php";
 
 $resultado = [];
-///////////////////////////header("Content-Type: application/json");
-$accion = $_POST['accion_'];
 
-if(isset($_POST['id_concentrado'])){
-    $id_concentrado=$_POST['id_concentrado']; 
-}
-if(isset($_POST['nombreAnalistaFactibilidad'])){
-    $nombreAnalistaFactibilidad=$_POST['nombreAnalistaFactibilidad']; 
-}
-if(isset($_POST['motivo_rechazo'])){
-    $motivoRechazo = $_POST['motivo_rechazo'];
-}
-
-$folio=$_POST['folio_']; 
+$accion = $_POST['accion_'] ?? '';
+$id_concentrado = $_POST['id_concentrado'] ?? '';
+$nombreAnalistaFactibilidad = $_POST['nombreAnalistaFactibilidad'] ?? '';
+$motivoRechazo = $_POST['motivo_rechazo'] ?? '';
+$folio = $_POST['folio_'] ?? '';
 
 $updateOk = false;
 $registerOk = false;
 $mail = false;
-$email = ''; 
-                    
-        if ($accion == "aceptar") {
-            $actualizar = "UPDATE concentrado_sugerencias
-                        SET cumplimiento = '100',
-                            status = 'Implementada',
-                            status_impacto = 'Midiendo',
-                            status_PPT = 'Aceptada',
-                            motivo_rechazo_ppt = ''
-                        WHERE id = '$id_concentrado'";
+$email = '';
 
-            $query = mysqli_query($conexion, $actualizar);
-            $updateOk = ($query === true);
+if ($accion == "aceptar") {
+    $actualizar = "UPDATE concentrado_sugerencias 
+                   SET cumplimiento = '100',
+                       status = 'Implementada',
+                       status_impacto = 'Midiendo',
+                       status_PPT = 'Aceptada',
+                       motivo_rechazo_ppt = ''
+                   WHERE id = '$id_concentrado'";
+    $query = mysqli_query($conexion, $actualizar);
+    $updateOk = ($query === true);
+    $estatus = "Aceptada";
+    $asunto = "Tu sugerencia ha sido aceptada";
+    $detalle = "
+        <p>¡Tu PPT ha sido aceptada!</p>
+        <p>Te informamos que tu sugerencia ha sido aceptada satisfactoriamente.</p>
+    ";
 
-            $estatus = "Aceptada";
-            $asunto = "Tu sugerencia ha sido aceptada";
+} elseif ($accion == "rechazar") {
+    $actualizar = "UPDATE concentrado_sugerencias 
+                   SET cumplimiento = '99',
+                       status_PPT = 'Rechazado',
+                       motivo_rechazo_ppt = '$motivoRechazo'
+                   WHERE id = '$id_concentrado'";
 
-            $detalle = "
-                <p>¡Tu PPT ha sido aceptada!</p>
-                <p>Te informamos que tu sugerencia ha sido aceptada satisfactoriamente.</p>
-            ";
-    } else if ($accion == "rechazar") {
+    $query = mysqli_query($conexion, $actualizar);
+    $updateOk = ($query === true);
+    $estatus = "Rechazada";
+    $asunto = "Tu sugerencia ha sido rechazada";
+    $detalle = "
+        <p>Tu sugerencia ha sido rechazada.</p>
+        <p><strong>Motivo del rechazo:</strong></p>
+        <p>" . htmlspecialchars($motivoRechazo, ENT_QUOTES, 'UTF-8') . "</p>
+    ";
+}
 
-        $actualizar = "UPDATE concentrado_sugerencias
-                    SET cumplimiento = '99',
-                        status_PPT = 'Rechazado',
-                        motivo_rechazo_ppt = '$motivoRechazo'
-                    WHERE id = '$id_concentrado'";
+// Consultar correo del analista
+$nombreAnalistaFactibilidad = mysqli_real_escape_string(
+    $conexion,
+    $nombreAnalistaFactibilidad
+);
 
-        $query = mysqli_query($conexion, $actualizar);
-        $updateOk = ($query === true);
+$consulta = "SELECT email 
+             FROM usuarios_sugerencias 
+             WHERE TRIM(nombre) = '$nombreAnalistaFactibilidad' 
+             AND tipo = 'Analista'";
+$resultado = mysqli_query($conexion, $consulta);
 
-        $estatus = "Rechazada";
-        $asunto = "Tu sugerencia ha sido rechazada";
-        $detalle = $motivoRechazo;
-    }
+if ($updateOk && $resultado && mysqli_num_rows($resultado) > 0) {
+    $registerOk = true;
+    $row = mysqli_fetch_assoc($resultado);
+    $email = $row['email'];
+    // Evitar problemas con caracteres especiales
+    $folioHtml = htmlspecialchars($folio, ENT_QUOTES, 'UTF-8');
+    $estatusHtml = htmlspecialchars($estatus, ENT_QUOTES, 'UTF-8');
+    // Construir mensaje HTML
+    $mensaje = '
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <meta charset="UTF-8">
+        <title>Notificación de PPT sugerencias</title>
+    </head>
+    <body>
+        <h3>Notificación de PPT sugerencias</h3>
+        <p>Detalles:</p>
+        ' . $detalle . '
+        <hr>
+        <table>
+            <tr>
+                <td><strong>Ruta del sistema:</strong></td>
+                <td>https://vvnorth.com/Sugerencia/</td>
+            </tr>
+            <tr>
+                <td><strong>Folio:</strong></td>
+                <td>' . $folioHtml . '</td>
+            </tr>
+            <tr>
+                <td><strong>Estatus:</strong></td>
+                <td>' . $estatusHtml . '</td>
+            </tr>
+        </table>
+        <p>Saludos.</p>
+    </body>
+    </html>';
 
+    // Cabeceras del correo
+    $cabeceras  = "MIME-Version: 1.0\r\n";
+    $cabeceras .= "Content-Type: text/html; charset=UTF-8\r\n";
+    $cabeceras .= "From: Sistema de Sugerencias <iscgenarovp@gmail.com>\r\n";
 
-        $consulta = "SELECT email FROM usuarios_sugerencias
-                    WHERE TRIM(nombre) = '$nombreAnalistaFactibilidad'
-                    AND tipo = 'Analista'";
-        $resultado = mysqli_query($conexion, $consulta);
+    // Destinatario
+    $para = $email;
 
-       if ($updateOk && $resultado && mysqli_num_rows($resultado) > 0) {
-            $registerOk = true;
-            $row = mysqli_fetch_assoc($resultado);
-            $email = $row['email'];
-            $para = $email;
-            $folioHtml = htmlspecialchars($folio, ENT_QUOTES, 'UTF-8');
-            $estatusHtml = htmlspecialchars($estatus, ENT_QUOTES, 'UTF-8');
-
-            $mensaje = '
-            <!DOCTYPE html>
-            <html>
-            <head>
-                <meta charset="UTF-8">
-                <title>Notificación de PPT sugerencias</title>
-            </head>
-            <body>
-
-                <h5>Notificación de PPT sugerencias</h5>
-                <p>Detalles:</p>
-                ' . $detalle . '
-                <hr>
-                <p><strong>Folio:</strong> ' . $folioHtml . '</p>
-                <p><strong>Estatus:</strong> ' . $estatusHtml . '</p>
-                <p>Saludos.</p>
-
-            </body>
-            </html>';
-            $cabeceras = "MIME-Version: 1.0\r\n";
-            $cabeceras .= "Content-type: text/html; charset=UTF-8\r\n";
-            $cabeceras .= "From: Sugerencias <iscgenarovp@gmail.com>\r\n";
-            $cabeceras .= "Reply-To: iscgenarovp@gmail.com\r\n";
-
-            $mail = mail($para, $asunto, $mensaje, $cabeceras);
+    // Enviar correo mediante mail()
+    if (filter_var($para, FILTER_VALIDATE_EMAIL)) {
+        $mail = mail($para, $asunto, $mensaje, $cabeceras);
+        if ($mail) {
+            error_log("Correo enviado correctamente a: " . $para);
+        } else {
+            error_log("Error al enviar correo a: " . $para);
         }
+    } else {
+        error_log("Correo del analista no válido: " . $para);
+    }
+}
 
-        echo json_encode([
-            "Update" => $updateOk,
-            "Register" => $registerOk,
-            "Email" => $email,
-            "Envio" => $mail,
-            "Estatus" => $estatus,
-            "Mensaje" => $updateOk
-                ? ($mail ? "Actualización y correo procesados correctamente"
-                        : "Actualización realizada, pero no se confirmó el envío del correo")
-                : "Error al actualizar el registro"
-        ]);
+// Respuesta JSON
+echo json_encode([
+    "Update" => $updateOk,
+    "Register" => $registerOk,
+    "Email" => $email,
+    "Envio" => $mail,
+    "Estatus" => $estatus ?? '',
+    "Mensaje" => $updateOk
+        ? ($mail
+            ? "Actualización y correo procesados correctamente"
+            : "Actualización realizada, pero no se confirmó el envío del correo")
+        : "Error al actualizar el registro"
+]);
+
 ?>
