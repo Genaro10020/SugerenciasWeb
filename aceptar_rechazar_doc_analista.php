@@ -38,6 +38,7 @@ if ($accion == "aceptar") {
 } elseif ($accion == "rechazar") {
     $actualizar = "UPDATE concentrado_sugerencias 
                    SET cumplimiento = '99',
+                        status = 'En Implementación',
                        status_PPT = 'Rechazado',
                        motivo_rechazo_ppt = '$motivoRechazo'
                    WHERE id = '$id_concentrado'";
