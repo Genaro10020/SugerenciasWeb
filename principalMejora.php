@@ -5454,6 +5454,70 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                 this.subirExcelNuevosColaboradores();
             }
         },
+        subirExcelBajaColaboradores() {
+            const input = this.$refs.documentoExcel;
+
+            if (!input || !input.files || input.files.length === 0) {
+                Swal.fire('Archivo requerido', 'Selecciona un archivo CSV antes de continuar.', 'warning');
+
+                return;
+            }
+
+            Swal.fire({
+                title: '¿Confirmar baja masiva?',
+                text: 'Los colaboradores incluidos en el archivo con estatus "Baja" pasarán a estado de Baja laboral',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#b50000',
+                cancelButtonColor: '#3b74a5',
+                confirmButtonText: 'Sí, procesar bajas',
+                cancelButtonText: 'Cancelar'
+            }).then((result) => {
+                if (!result.isConfirmed) return;
+
+                const formData = new FormData();
+                formData.append('files[]', input.files[0]);
+
+                this.loanding = true;
+                axios.post('subir_excel_baja_colaboradores.php', formData, {
+                    headers: { 'Content-Type': 'multipart/form-data' }
+                }).then(response => {
+                    const data = response.data;
+
+                    if (data.success) {
+                        const totalAct = (data.actualizados || []).length;
+                        const totalYaBaja = (data.ya_baja || []).length;
+                        const totalNoEnc = (data.no_encontrados || []).length;
+                        const totalOmit = (data.omitidos || []).length;
+
+                        let resumen = `
+                            <div class="text-start" style="font-size: 0.9rem;">
+                                <p class="mb-1"><b>Dados de baja:</b> ${totalAct}</p>
+                                <p class="mb-1"><b>Ya estaban en Baja:</b> ${totalYaBaja}</p>
+                                <p class="mb-1"><b>No encontrados:</b> ${totalNoEnc}</p>
+                                ${totalOmit > 0 ? `<p class="mb-1"><b>Omitidos:</b> ${totalOmit}</p>` : ''}
+                            </div>
+                        `;
+
+                        Swal.fire({
+                            title: 'Proceso completado',
+                            html: resumen,
+                            icon: 'success'
+                        });
+
+                        input.value = '';
+                        this.consultar_colaboradores();
+                    } else {
+                        Swal.fire('Error', data.message || 'No se pudo procesar el archivo.', 'error');
+                    }
+                }).catch(error => {
+                    console.error(error);
+                    Swal.fire('Error', 'Ocurrió un error al comunicarse con el servidor.', 'error');
+                }).finally(() => {
+                    this.loanding = false;
+                })
+            })
+        },
           subirExcelNuevosColaboradores(){
             let formData = new FormData();
                
