@@ -1948,37 +1948,51 @@ $incrementar=1;
                         console.log(error)
                     })
             },
-            guardarNofactibilidad(){
-                if(this.documento_opcional.length>0){
-                    if(!confirm("Nota: esta sugerencia ya no aparecera en el tablero de Pendientes de Factibilidad.")) return
-                }else{
-                    if(!confirm("¿No subirá archivo opcional?\n \nNota: esta sugerencia ya no aparecera en el tablero de Pendientes de Factibilidad, si realmente no es factible.")) return
+            guardarNofactibilidad() {
+                if (this.$refs.docopcionalnofactibilidad && this.$refs.docopcionalnofactibilidad.files.length > 0) {
+                    alert("Tienes archivo(s) seleccionados sin subir. Presiona primero el botón 'Subir Archivos' antes de guardar.");
+                    return;
                 }
-                    let folio = "";
-                    let nombre_sugerencia = "";
-                    //console.log(this.concentrado_sugerencias_pendiente_factibilidad[])
-                    let datos_sugerencias = this.concentrado_sugerencias_pendiente_factibilidad.filter(items => items.id ==this.id_concentrado_general);
-                    folio = datos_sugerencias[0].folio
-                    nombre_sugerencia = datos_sugerencias[0].nombre_sugerencia
-            
-               axios.post("guardar_actualizar_causa_no_factibilidad.php",{
+
+                if (this.documento_opcional.length > 0) {
+                    if (!confirm("Nota: esta sugerencia ya no aparecera en el tablero de Pendientes de Factibilidad.")) return;
+                } else {
+                    if (!confirm("¿No subirá archivo opcional?\n \nNota: esta sugerencia ya no aparecera en el tablero de Pendientes de Factibilidad, si realmente no es factible.")) return;
+                }
+
+                let datos_sugerencias = this.concentrado_sugerencias_pendiente_factibilidad.filter(
+                    items => items.id == this.id_concentrado_general
+                );
+
+                if (datos_sugerencias.length === 0) {
+                    alert("No se encontró la sugerencia en la tabla de Pendientes de Factibilidad.");
+                    return;
+                }
+
+                let folio = datos_sugerencias[0].folio;
+                let nombre_sugerencia = datos_sugerencias[0].nombre_sugerencia;
+
+                axios.post("guardar_actualizar_causa_no_factibilidad.php", {
                     var_tipo_de_cierre: this.var_tipo_de_cierre,
-                    causa_no_factibilidad: this.causa_no_factibilidad, 
+                    causa_no_factibilidad: this.causa_no_factibilidad,
                     id_concentrado: this.id_concentrado_general,
-                    no_factible:this.no_factible,
-                    folio:folio,
-                    nombre_sugerencia:nombre_sugerencia
-                }).then(response =>{
-                    if(response.data[0]=="correcto"){
-                       window.location.reload()
-                    }else if(response.data=="mal"){
-                        alert("No se guarda NO FACTIBLE, pongase en contacto con Mejora Continua.")
-                    }else{
-                        aler("Error algo salio mal.")
+                    no_factible: this.no_factible,
+                    folio: folio,
+                    nombre_sugerencia: nombre_sugerencia
+                }).then(response => {
+                    console.log("Respuesta PHP:", response.data);
+
+                    if (Array.isArray(response.data) && response.data[0] == "correcto") {
+                        window.location.reload();
+                    } else if (response.data == "mal") {
+                        alert("No se guarda NO FACTIBLE, póngase en contacto con Mejora Continua.");
+                    } else {
+                        alert("Error, algo salió mal: " + JSON.stringify(response.data));
                     }
                 }).catch(error => {
-
-                })
+                    console.error("Error al guardar No Factibilidad:", error);
+                    alert("Error de conexión o en el servidor al guardar.");
+                });
             },
             buscarDocumentos(){
                 
