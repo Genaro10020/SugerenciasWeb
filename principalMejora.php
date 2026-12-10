@@ -5447,11 +5447,99 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
             this.paginaColaborador = this.totalPaginasColaborador - 1;
             this.consultar_colaboradores();
         },
-        procesarImportacionColaboradores() {
-            if (this.tipoImportacionColaboradores === 'baja') {
-                this.subirExcelBajaColaboradores();
-            } else {
-                this.subirExcelNuevosColaboradores();
+        async procesarImportacionColaboradores() {
+            const input = this.$refs.documentoExcel;
+            if (!input || !input.files || input.files.length === 0) {
+                Swal.fire("Archivo requerido", "Seleccionad un archivo CSV antes de continuar." ,"warning");
+
+                return;
+            }
+
+            const archivo = input.files[0];
+
+            if (!archivo.name.toLowerCase().endsWith(".csv")) {
+                Swal.fire("Formato inválido", "Solo se permiten archivos con extensión .csv", "error");
+                input.value = "";
+
+                return;
+            }
+
+            try {
+                const contenido = await this.leerTextoArchivo(archivo);
+                const analisis = this.analizarEstructuraCSV(contenido);
+
+                if (analisis.vacio) {
+                    Swal.fire("Archivo vacío", "El archivo CSV no contiene registros para procesar.", "warning");
+
+                    return;
+                }
+
+                if (this.tipoImportacionColaboradores === "alta" && analisis.tipoDetectado === "baja") {
+                    Swal.fire({
+                        title: "Opción incorrecta seleccionada",
+                        html: "Tienes seleccionada la opcion <b>Alta</b>, pero el archivo contiene datos de <b>Baja</b> (Nómina y estatus 'Baja')",
+                        icon: "warning",
+                        showCancelButton: true,
+                        confirmButtonColor: "#b50000",
+                        cancelButtonText: "#6c757d",
+                        confirmButtonText: "Cambiar a Baja",
+                        cancelButtonColor: "Cancelar",
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            this.tipoImportacionColaboradores = 'baja'
+                        }
+                    });
+
+                    return;
+                }
+
+                if (this.tipoImportacionColaboradores === 'baja' && analisis.tipoDetectado === 'alta') {
+                    Swal.fire({
+                        title: "Opcioón incorrecta seleccionada",
+                        html: "Tienes seleccionada la opción <b>Baja</b>, pero el archivo parece ser de <b>Alta</b> (contiene 3 o más columnas: Nombre, Nómina, Contraseña...)",
+                        icon: "warning",
+                        showCancelButton: true,
+                        confirmButtonColor: "#b50000",
+                        cancelButtonColor: "#6c757d",
+                        confirmButtonText: "Cambiar a Alta",
+                        cancelButtonText: "Cancelar"
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            this.tipoImportacionColaboradores = "alta";
+                        }
+                    });
+
+                    return;
+                }
+
+                if (this.tipoImportacionColaboradores === "alta" && analisis.tipoDetectado !== "alta") {
+                    Swal.fire(
+                        "Estructura incorrecta para Alta",
+                        "El archivo de Alta debe contener al menos 3 columnas: Nombre, Número de Nómina y Contraseña",
+                        "error"
+                    );
+
+                    return;
+                }
+
+                if (this.tipoImportacionColaboradores === "baja" && analisis.tipoDetectado !== "baja") {
+                    Swal.fire(
+                        "Estructura incorrecta para Baja",
+                        "El archivo de Baja debe contener 2 columnas: Número de Nómina y el estatus 'Baja'",
+                        "error"
+                    );
+
+                    return;
+                }
+
+                if (this.tipoImportacionColaboradores === "baja") {
+                    this.subirExcelBajaColaboradores();
+                } else {
+                    this.subirExcelNuevosColaboradores();
+                }
+            }catch(error) {
+                console.error(error);
+                Swal.fire("Error", "No se pudo leer el archivo seleccionado.", "error");
             }
         },
         subirExcelBajaColaboradores() {
