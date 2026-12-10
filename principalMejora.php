@@ -5550,6 +5550,55 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                 reader.readAsText(archivo, 'UTF-8');
             });
         },
+        analizarEstructuraCSV(contenido) {
+            const textoLimpio = contenido.replace(/^\uFEFF/, '');
+            const lineas = textoLimpio
+                    .split(/\r?\n/)
+                    .map(l => l.trim())
+                    .filter(l => l !== '');
+            
+            if (lineas.length === 0) {
+                return { vacio: true, tipoDetectado: 'desconocido' }
+            }
+
+            const primera = lineas[0];
+            const delimitador = (primera.split(';').length > primera.split(',').length) ? ';' : ',';
+
+            const muestra = lineas.slice(0, 5).map(linea => 
+                linea.split(delimitador).map(celda => celda.replace(/^"|"$/g, '').trim())
+            );
+
+            let filaDatos = muestra[0];
+            if (muestra.length > 1) {
+                const c0 = (muestra[0][0] || '').toLowerCase();
+                const c1 = (muestra[0][1] || '').toLowerCase();
+                const pareceEncabezado =
+                    c0.includes('nomina') || c0.includes('nómina') || c0.includes('nombre') || c0.includes('colaborador') ||
+                    c1.includes('estatus') | c1.includes('status') || c1.includes('nomina') || c1.includes('nómina');
+                
+                if (pareceEncabezado) {
+                    filaDatos = muestra[1];
+                }
+            }
+
+            const numColumnas = filaDatos.length;
+            const col0 = filaDatos[0] || '';
+            const col1 = (filaDatos[1] || '').toLowerCase();
+
+            if (numColumnas === 2 && col1 === 'baja') {
+                return { vacio: false, tipoDetectado: 'baja' };
+            }
+
+            if (numColumnas >= 3 && col1 !== 'baja') {
+                return { vacio: false, tipoDetectado: 'alta' };
+            }
+
+            if (numColumnas === 2 &&/^\d+$/.test(col0)) {
+                return { vacio: false, tipoDetectado: 'baja_invalida' };
+            }
+
+            return { vacio: false, tipoDetectado: 'desconocido' }
+        },
         subirExcelBajaColaboradores() {
             const input = this.$refs.documentoExcel;
 
