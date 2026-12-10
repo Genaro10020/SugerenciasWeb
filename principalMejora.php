@@ -5542,6 +5542,14 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                 Swal.fire("Error", "No se pudo leer el archivo seleccionado.", "error");
             }
         },
+        leerTextoArchivo(archivo){
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => resolve(e.target.result || "");
+                reader.onerror = () => reject(new Error("Error al leer el archivo"));
+                reader.readAsText(archivo, 'UTF-8');
+            });
+        },
         subirExcelBajaColaboradores() {
             const input = this.$refs.documentoExcel;
 
