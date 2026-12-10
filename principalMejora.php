@@ -3168,10 +3168,21 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
 
                         <!-- Derecha: Importar CSV + Paginación -->
                         <div class="d-flex flex-wrap align-items-center gap-2">
-                            <form @submit.prevent="subirExcelNuevosColaboradores" class="csv-upload-group">
+                            <form @submit.prevent="procesarImportacionColaboradores" class="csv-upload-group">
+                                <select 
+                                    v-model="tipoImportacionColaboradores"
+                                    class="form-select form-select-sm"
+                                    style="width: auto; font-size: 0.8rem; font-weight: 600; border-radius: 8px;"
+                                    title="Selecciona el tipo de carga">
+                                    <option value="alta">Alta</option>
+                                    <option value="baja">Baja</option>
+                                </select>
+
                                 <input type="file" ref="documentoExcel" class="input-file" accept=".csv" required>
+
                                 <button type="submit" class="btn-concentrado-nuevo">
-                                    <i class="bi bi-file-earmark-spreadsheet-fill"></i> Importar Registros
+                                    <i class="bi bi-file-earmark-spreadsheet-fill"></i>
+                                    {{ tipoImportacionColaboradores === 'baja' ? 'Importar Bajas' : 'Importar Registros' }}
                                 </button>
                             </form>
 
@@ -3331,6 +3342,7 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
         data(){
             return {
                 /*Variables Principal Mejora*/
+                tipoImportacionColaboradores: 'alta',
                 busquedaColaborador: '',
                 busquedaPremiosSolicitados: '',
                 timerBusquedaColaborador: null,
@@ -5434,6 +5446,222 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
         ultimaPaginaColab() {
             this.paginaColaborador = this.totalPaginasColaborador - 1;
             this.consultar_colaboradores();
+        },
+        async procesarImportacionColaboradores() {
+            const input = this.$refs.documentoExcel;
+            if (!input || !input.files || input.files.length === 0) {
+                Swal.fire("Archivo requerido", "Seleccionad un archivo CSV antes de continuar." ,"warning");
+
+                return;
+            }
+
+            const archivo = input.files[0];
+
+            if (!archivo.name.toLowerCase().endsWith(".csv")) {
+                Swal.fire("Formato inválido", "Solo se permiten archivos con extensión .csv", "error");
+                input.value = "";
+
+                return;
+            }
+
+            try {
+                const contenido = await this.leerTextoArchivo(archivo);
+                const analisis = this.analizarEstructuraCSV(contenido);
+
+                if (analisis.vacio) {
+                    Swal.fire("Archivo vacío", "El archivo CSV no contiene registros para procesar.", "warning");
+
+                    return;
+                }
+
+                if (this.tipoImportacionColaboradores === "alta" && analisis.tipoDetectado === "baja") {
+                    Swal.fire({
+                        title: "Opción incorrecta seleccionada",
+                        html: "Tienes seleccionada la opcion <b>Alta</b>, pero el archivo contiene datos de <b>Baja</b> (Nómina y estatus 'Baja')",
+                        icon: "warning",
+                        showCancelButton: true,
+                        confirmButtonColor: "#b50000",
+                        cancelButtonText: "#6c757d",
+                        confirmButtonText: "Cambiar a Baja",
+                        cancelButtonColor: "Cancelar",
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            this.tipoImportacionColaboradores = 'baja'
+                        }
+                    });
+
+                    return;
+                }
+
+                if (this.tipoImportacionColaboradores === 'baja' && analisis.tipoDetectado === 'alta') {
+                    Swal.fire({
+                        title: "Opcioón incorrecta seleccionada",
+                        html: "Tienes seleccionada la opción <b>Baja</b>, pero el archivo parece ser de <b>Alta</b> (contiene 3 o más columnas: Nombre, Nómina, Contraseña...)",
+                        icon: "warning",
+                        showCancelButton: true,
+                        confirmButtonColor: "#b50000",
+                        cancelButtonColor: "#6c757d",
+                        confirmButtonText: "Cambiar a Alta",
+                        cancelButtonText: "Cancelar"
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            this.tipoImportacionColaboradores = "alta";
+                        }
+                    });
+
+                    return;
+                }
+
+                if (this.tipoImportacionColaboradores === "alta" && analisis.tipoDetectado !== "alta") {
+                    Swal.fire(
+                        "Estructura incorrecta para Alta",
+                        "El archivo de Alta debe contener al menos 3 columnas: Nombre, Número de Nómina y Contraseña",
+                        "error"
+                    );
+
+                    return;
+                }
+
+                if (this.tipoImportacionColaboradores === "baja" && analisis.tipoDetectado !== "baja") {
+                    Swal.fire(
+                        "Estructura incorrecta para Baja",
+                        "El archivo de Baja debe contener 2 columnas: Número de Nómina y el estatus 'Baja'",
+                        "error"
+                    );
+
+                    return;
+                }
+
+                if (this.tipoImportacionColaboradores === "baja") {
+                    this.subirExcelBajaColaboradores();
+                } else {
+                    this.subirExcelNuevosColaboradores();
+                }
+            }catch(error) {
+                console.error(error);
+                Swal.fire("Error", "No se pudo leer el archivo seleccionado.", "error");
+            }
+        },
+        leerTextoArchivo(archivo){
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => resolve(e.target.result || "");
+                reader.onerror = () => reject(new Error("Error al leer el archivo"));
+                reader.readAsText(archivo, 'UTF-8');
+            });
+        },
+        analizarEstructuraCSV(contenido) {
+            const textoLimpio = contenido.replace(/^\uFEFF/, '');
+            const lineas = textoLimpio
+                    .split(/\r?\n/)
+                    .map(l => l.trim())
+                    .filter(l => l !== '');
+            
+            if (lineas.length === 0) {
+                return { vacio: true, tipoDetectado: 'desconocido' }
+            }
+
+            const primera = lineas[0];
+            const delimitador = (primera.split(';').length > primera.split(',').length) ? ';' : ',';
+
+            const muestra = lineas.slice(0, 5).map(linea => 
+                linea.split(delimitador).map(celda => celda.replace(/^"|"$/g, '').trim())
+            );
+
+            let filaDatos = muestra[0];
+            if (muestra.length > 1) {
+                const c0 = (muestra[0][0] || '').toLowerCase();
+                const c1 = (muestra[0][1] || '').toLowerCase();
+                const pareceEncabezado =
+                    c0.includes('nomina') || c0.includes('nómina') || c0.includes('nombre') || c0.includes('colaborador') ||
+                    c1.includes('estatus') | c1.includes('status') || c1.includes('nomina') || c1.includes('nómina');
+                
+                if (pareceEncabezado) {
+                    filaDatos = muestra[1];
+                }
+            }
+
+            const numColumnas = filaDatos.length;
+            const col0 = filaDatos[0] || '';
+            const col1 = (filaDatos[1] || '').toLowerCase();
+
+            if (numColumnas === 2 && col1 === 'baja') {
+                return { vacio: false, tipoDetectado: 'baja' };
+            }
+
+            if (numColumnas >= 3 && col1 !== 'baja') {
+                return { vacio: false, tipoDetectado: 'alta' };
+            }
+
+            if (numColumnas === 2 &&/^\d+$/.test(col0)) {
+                return { vacio: false, tipoDetectado: 'baja_invalida' };
+            }
+
+            return { vacio: false, tipoDetectado: 'desconocido' }
+        },
+        subirExcelBajaColaboradores() {
+            const input = this.$refs.documentoExcel;
+
+            if (!input || !input.files || input.files.length === 0) {
+                Swal.fire('Archivo requerido', 'Selecciona un archivo CSV antes de continuar.', 'warning');
+
+                return;
+            }
+
+            Swal.fire({
+                title: '¿Confirmar baja masiva?',
+                text: 'Los colaboradores incluidos en el archivo con estatus "Baja" pasarán a estado de Baja laboral',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#b50000',
+                cancelButtonColor: '#3b74a5',
+                confirmButtonText: 'Sí, procesar bajas',
+                cancelButtonText: 'Cancelar'
+            }).then((result) => {
+                if (!result.isConfirmed) return;
+
+                const formData = new FormData();
+                formData.append('files[]', input.files[0]);
+
+                this.loanding = true;
+                axios.post('subir_excel_baja_colaboradores.php', formData, {
+                    headers: { 'Content-Type': 'multipart/form-data' }
+                }).then(response => {
+                    const data = response.data;
+
+                    if (data.success) {
+                        const totalAct = (data.actualizados || []).length;
+                        const totalYaBaja = (data.ya_baja || []).length;
+                        const totalNoEnc = (data.no_encontrados || []).length;
+                        const totalOmit = (data.omitidos || []).length;
+
+                        let resumen = `
+                            <div class="text-start" style="font-size: 0.9rem;">
+                                <p class="mb-1"><b>Dados de baja:</b> ${totalAct}</p>
+                                <p class="mb-1"><b>Ya estaban en Baja:</b> ${totalYaBaja}</p>
+                                <p class="mb-1"><b>No encontrados:</b> ${totalNoEnc}</p>
+                                ${totalOmit > 0 ? `<p class="mb-1"><b>Omitidos:</b> ${totalOmit}</p>` : ''}
+                            </div>
+                        `;
+
+                        Swal.fire({
+                            title: 'Proceso completado',
+                            html: resumen,
+                            icon: 'success'
+                        });
+
+                        input.value = '';
+                        this.consultar_colaboradores();
+                    } else {
+                        Swal.fire('Error', data.message || 'No se pudo procesar el archivo.', 'error');
+                    }
+                }).catch(error => {
+                    console.error(error);
+                    Swal.fire('Error', 'Ocurrió un error al comunicarse con el servidor.', 'error');
+                }).finally(() => {
+                    this.loanding = false;
+                })
+            })
         },
           subirExcelNuevosColaboradores(){
             let formData = new FormData();

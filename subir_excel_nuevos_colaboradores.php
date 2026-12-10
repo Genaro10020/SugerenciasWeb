@@ -68,8 +68,13 @@ $resultado="";
                                                                                             }
                                                                                     }
                                                                              }
-                                                                        }else{
-                                                                            $menssage="Deben ser 3 parametros (Nombre,Nómina,Contraseña) el cuarto es opcional (Planta) ";
+                                                                        } else {
+                                                                            if (isset($columna[1]) && strtolower(trim($columna[1])) === 'baja') {
+                                                                                $message = "El archivo parece ser de Bajas (Nómina y estatus 'Baja'). Cambia la opción del selector a 'Baja'.";
+                                                                                break;
+                                                                            } else {
+                                                                                $message = "Deben ser 3 parámetros (Nombre, Nómina, Contraseña); el cuarto es opcional (Planta).";
+                                                                            }
                                                                         }
                                                                     }
                                                                     

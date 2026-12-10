@@ -1948,37 +1948,51 @@ $incrementar=1;
                         console.log(error)
                     })
             },
-            guardarNofactibilidad(){
-                if(this.documento_opcional.length>0){
-                    if(!confirm("Nota: esta sugerencia ya no aparecera en el tablero de Pendientes de Factibilidad.")) return
-                }else{
-                    if(!confirm("¿No subirá archivo opcional?\n \nNota: esta sugerencia ya no aparecera en el tablero de Pendientes de Factibilidad, si realmente no es factible.")) return
+            guardarNofactibilidad() {
+                if (this.$refs.docopcionalnofactibilidad && this.$refs.docopcionalnofactibilidad.files.length > 0) {
+                    alert("Tienes archivo(s) seleccionados sin subir. Presiona primero el botón 'Subir Archivos' antes de guardar.");
+                    return;
                 }
-                    let folio = "";
-                    let nombre_sugerencia = "";
-                    //console.log(this.concentrado_sugerencias_pendiente_factibilidad[])
-                    let datos_sugerencias = this.concentrado_sugerencias_pendiente_factibilidad.filter(items => items.id ==this.id_concentrado_general);
-                    folio = datos_sugerencias[0].folio
-                    nombre_sugerencia = datos_sugerencias[0].nombre_sugerencia
-            
-               axios.post("guardar_actualizar_causa_no_factibilidad.php",{
+
+                if (this.documento_opcional.length > 0) {
+                    if (!confirm("Nota: esta sugerencia ya no aparecera en el tablero de Pendientes de Factibilidad.")) return;
+                } else {
+                    if (!confirm("¿No subirá archivo opcional?\n \nNota: esta sugerencia ya no aparecera en el tablero de Pendientes de Factibilidad, si realmente no es factible.")) return;
+                }
+
+                let datos_sugerencias = this.concentrado_sugerencias_pendiente_factibilidad.filter(
+                    items => items.id == this.id_concentrado_general
+                );
+
+                if (datos_sugerencias.length === 0) {
+                    alert("No se encontró la sugerencia en la tabla de Pendientes de Factibilidad.");
+                    return;
+                }
+
+                let folio = datos_sugerencias[0].folio;
+                let nombre_sugerencia = datos_sugerencias[0].nombre_sugerencia;
+
+                axios.post("guardar_actualizar_causa_no_factibilidad.php", {
                     var_tipo_de_cierre: this.var_tipo_de_cierre,
-                    causa_no_factibilidad: this.causa_no_factibilidad, 
+                    causa_no_factibilidad: this.causa_no_factibilidad,
                     id_concentrado: this.id_concentrado_general,
-                    no_factible:this.no_factible,
-                    folio:folio,
-                    nombre_sugerencia:nombre_sugerencia
-                }).then(response =>{
-                    if(response.data[0]=="correcto"){
-                       window.location.reload()
-                    }else if(response.data=="mal"){
-                        alert("No se guarda NO FACTIBLE, pongase en contacto con Mejora Continua.")
-                    }else{
-                        aler("Error algo salio mal.")
+                    no_factible: this.no_factible,
+                    folio: folio,
+                    nombre_sugerencia: nombre_sugerencia
+                }).then(response => {
+                    console.log("Respuesta PHP:", response.data);
+
+                    if (Array.isArray(response.data) && response.data[0] == "correcto") {
+                        window.location.reload();
+                    } else if (response.data == "mal") {
+                        alert("No se guarda NO FACTIBLE, póngase en contacto con Mejora Continua.");
+                    } else {
+                        alert("Error, algo salió mal: " + JSON.stringify(response.data));
                     }
                 }).catch(error => {
-
-                })
+                    console.error("Error al guardar No Factibilidad:", error);
+                    alert("Error de conexión o en el servidor al guardar.");
+                });
             },
             buscarDocumentos(){
                 
@@ -2001,39 +2015,45 @@ $incrementar=1;
                 },
 
             uploadFile(tipo_usuario){
-                let formData = new FormData();
+                var input = this.$refs.docopcionalnofactibilidad;
+                var files = input ? input.files : [];
+                var totalfiles = files.length;
 
-                this.usuarioT = tipo_usuario;
-                var files = this.$refs.docopcionalnofactibilidad.files;//guarda los archivos
-                var totalfiles = this.$refs.docopcionalnofactibilidad.files.length;// tamanio de archivos a subir
-                for (var index = 0; index < totalfiles; index++) {
-                 formData.append("files[]", files[index]);//arreglo de documentos
+                if (totalfiles === 0) {
+                    alert("Seleccione al menos un archivo antes de subir");
+
+                    return;
                 }
+
+                let formData = new FormData();
+                this.usuarioT = tipo_usuario;
+
+                for (var index = 0; index < totalfiles; index++) {
+                    formData.append("files[]", files[index]);
+                }
+
                 formData.append("folio", this.folio);
                 formData.append("cual_documento", "nofactibleopcional");
                 formData.append("tipo_usuario", this.usuarioT);
-                axios.post("subir_documentos.php", formData,
-                    {
-                    headers: {"Content-Type": "multipart/form-data"}
-                    })
-                    .then(response => {
 
-                       
-                        if(this.fileppt.length>0){
-                            if (this.$refs.docopcionalnofactibilidad) {
-                                this.$refs.docopcionalnofactibilidad.value = "";
-                            }
-                            alert(this.fileppt.length + " archivo/s se han subido.")
-                            this.buscarDocumentos()
-                        }else{
-                            alert("Verifique la extension del archivo o Intente nuevamente.")
-                        }
+                axios.post("subir_documentos.php", formData, {
+                    headers: { "Content-Type": "multipart/form-data" }
+                })
+                .then(response => {
+                    const archivosSubidos = Array.isArray(response.data) ? response.data : [];
 
-                     
-                    })
-                    .catch(error => {
-                        console.log(error);
-                    });
+                    if (archivosSubidos.length > 0) {
+                        input.value = "";
+                        alert(archivosSubidos.length + " archivo/s se han subidos.");
+                        this.buscarDocumentos();
+                    } else {
+                        alert("Verifique la extensión del archivo o intente nuevamente");
+                    }
+                })
+                .catch(error => {
+                    console.error(error);
+                    alert("Error al subir el archivo")
+                })
             },
 
             SubirPPT(tipo_usuario){
