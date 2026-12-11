@@ -1,67 +1,91 @@
 <?php
 session_start();
-header("Content-Type: application/json");
+header("Content-Type: application/json; charset=utf-8");
 $variables = json_decode(file_get_contents('php://input'), true);
 
-$numero_actividad=$variables['numero_actividad'];
-$folio=$variables['folio'];
-$actividad=$variables['actividad'];
-$responsable_plan=$variables['responsable_plan'];
-$num_nomina=$variables['num_nomina'];
+$numero_actividad = (int)($variables['numero_actividad'] ?? 0);
+$folio            = $variables['folio'] ?? '';
+$actividad        = $variables['actividad'] ?? '';
+$comentarios      = $variables['comentarios'] ?? '';
+$responsable_plan = $variables['responsable_plan'] ?? '';
+$num_nomina       = (int)($variables['num_nomina'] ?? 0);
 
-$fecha_inicial=$variables['fecha_inicial_actividad'];
-$fecha_inicial = date("Y-m-d", strtotime($fecha_inicial));
+$fecha_inicial = date("Y-m-d", strtotime($variables['fecha_inicial_actividad'] ?? ''));
+$fecha_final   = date("Y-m-d", strtotime($variables['fecha_final_actividad'] ?? ''));
 
+$tipo           = $variables['tipo_nueva_actualizar'] ?? '';
+$id             = (int)($variables['id'] ?? 0);
+$id_concentrado = (int)($variables['id_concentrado'] ?? 0);
+$check          = $variables['check_mc'] ?? '';
 
-$fecha_final=$variables['fecha_final_actividad'];
-$fecha_final = date("Y-m-d", strtotime($fecha_final));
-
-
-$tipo=$variables['tipo_nueva_actualizar'];
-$id=$variables['id'];
-$id_concentrado=$variables['id_concentrado'];
-
-$check=$variables['check_mc'] ;
-
-if($check=="Pendiente"){
-        $check = "Pendiente";
-}else if($check=="Rechazado"){
-        $check = "Corregido";
-}else if($check=="Aceptado"){
-        $check = "Corregido";
-}else{
-        $check = "";
+if ($check == "Pendiente") {
+    $check = "Pendiente";
+} else if ($check == "Rechazado" || $check == "Aceptado") {
+    $check = "Corregido";
+} else {
+    $check = "";
 }
 
 include "conexionGhoner.php";
 
-        if($tipo=="nuevo"){
-                $consulta = "INSERT INTO plan_trabajo_sugerencias (id_concentrado,num_actividad,folio,actividad,responsable,fecha_inicial,fecha_final,porcentaje,enviado_o_no, nomina)  VALUES ('$id_concentrado','$numero_actividad','$folio','$actividad','$responsable_plan','$fecha_inicial','$fecha_final','0','', $num_nomina)";
-                $query = mysqli_query( $conexion, $consulta);
-                if($query==true){
-                        $resultado="si";
-                }else if($query==false) {
-                        $resultado="no create";
-                }else{
-                        $resultado="error create";
-                }
-        }else if ($tipo=="actualizar"){
-                $actualizar = "UPDATE plan_trabajo_sugerencias SET actividad='$actividad', responsable='$responsable_plan',fecha_inicial='$fecha_inicial',fecha_final='$fecha_final', enviado_o_no = '', nomina='$num_nomina' WHERE id = '$id'";
-                $query = mysqli_query( $conexion, $actualizar);
+if ($tipo == "nuevo") {
+    $stmt = $conexion->prepare(
+        "INSERT INTO plan_trabajo_sugerencias 
+        (id_concentrado, num_actividad, folio, actividad, comentarios, responsable, fecha_inicial, fecha_final, porcentaje, enviado_o_no, nomina) 
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, '0', '', ?)"
+    );
+    $stmt->bind_param(
+        "iissssssi",
+        $id_concentrado,
+        $numero_actividad,
+        $folio,
+        $actividad,
+        $comentarios,
+        $responsable_plan,
+        $fecha_inicial,
+        $fecha_final,
+        $num_nomina
+    );
+    $query = $stmt->execute();
+    $stmt->close();
 
-                $actualizar2 = "UPDATE concentrado_sugerencias SET check_mc='$check' WHERE id = '$id_concentrado'";//ACTUALIZADO CHECK  CONCENTRADO SUGERENCIAS
-                $query2 = mysqli_query( $conexion, $actualizar2);
+    if ($query === true) {
+        $resultado = "si";
+    } else {
+        $resultado = "no create";
+    }
+} else if ($tipo == "actualizar") {
+    $stmt = $conexion->prepare(
+        "UPDATE plan_trabajo_sugerencias 
+          SET actividad = ?, comentarios = ?, responsable = ?, fecha_inicial = ?, fecha_final = ?, enviado_o_no = '', nomina = ? 
+          WHERE id = ?"
+    );
+    $stmt->bind_param(
+        "sssssii",
+        $actividad,
+        $comentarios,
+        $responsable_plan,
+        $fecha_inicial,
+        $fecha_final,
+        $num_nomina,
+        $id
+    );
+    $query = $stmt->execute();
+    $stmt->close();
 
-                if($query==true && $query2==true){
-                        $resultado="si";
-                }else if($query==false) {
-                        $resultado="no update";
-                }else{
-                        $resultado="error update";
-                }
-                
-        }else{
-                $resultado ="No existe esa opción, nada más nuevo y actualizar.";
-        }
+    $stmt2 = $conexion->prepare("UPDATE concentrado_sugerencias SET check_mc = ? WHERE id = ?");
+    $stmt2->bind_param("si", $check, $id_concentrado);
+    $query2 = $stmt2->execute();
+    $stmt2->close();
+
+    if ($query === true && $query2 === true) {
+        $resultado = "si";
+    } else {
+        $resultado = "no update";
+    }
+} else {
+    $resultado = "No existe esa opción, nada más nuevo y actualizar.";
+}
+
 echo json_encode($resultado);
 ?>
