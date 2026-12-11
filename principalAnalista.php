@@ -1299,6 +1299,7 @@ $incrementar=1;
             </footer>
     </div>
 <script src="js/modalBase.js"></script>
+<script src="js/toastNotificacion.js"></script>
 <script>
     const vue3 = 
     {
