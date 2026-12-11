@@ -2127,7 +2127,11 @@ $incrementar=1;
                         console.log(error);
                     });
                 },
-
+            alSalirDropzoneNoFactible(event) {
+                if (!event.currentTarget.contains(event.relatedTarget)) {
+                    this.arrastrandoNoFactible = false;
+                }
+            },
             uploadFile(tipo_usuario){
                 var input = this.$refs.docopcionalnofactibilidad;
                 var files = input ? input.files : [];
