@@ -2132,6 +2132,21 @@ $incrementar=1;
                     this.arrastrandoNoFactible = false;
                 }
             },
+            soltarArchivosNoFactible(event) {
+                this.arrastrandoNoFactible = false;
+
+                if (this.subiendoArchivoNoFactible) return;
+
+                const files = event.dataTransfer ? event.dataTransfer.files : null;
+
+                if (!files || files.length === 0) {
+                    this.mostrarToast("No se detectó ningún archivo válido al soltar.", "warning");
+
+                    return;
+                }
+
+                this.uploadFile("admin", files);
+            },
             uploadFile(tipo_usuario){
                 var input = this.$refs.docopcionalnofactibilidad;
                 var files = input ? input.files : [];
