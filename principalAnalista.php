@@ -754,7 +754,7 @@ $incrementar=1;
                                     </button>
                                 </div>
 
-                                <div class="form-analista-campo form-analista-campo-full" style="align-items: center;">
+                                <div class="form-analista-campo form-analista-campo-full" style="align-items: center; margin-top: 1rem;">
                                     <button type="submit" class="btn-analista btn-analista-rojo btn-analista-lg">
                                         <i class="bi bi-save"></i> Guardar No Factibilidad
                                     </button>
