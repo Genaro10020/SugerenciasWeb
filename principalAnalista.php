@@ -2147,7 +2147,7 @@ $incrementar=1;
 
                 this.uploadFile("admin", files);
             },
-            uploadFile(tipo_usuario){
+            uploadFile(tipo_usuario, archivosExternos = null) {
                 if (this.subiendoArchivoNoFactible) return;
 
                 var input = this.$refs.docopcionalnofactibilidad;
