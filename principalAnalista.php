@@ -1900,26 +1900,62 @@ $incrementar=1;
                     })
             },
             checkPlanActividades(){
-               
-                 if(this.impacto_primario!='' && this.tipo_desperdicio!='' && this.var_objetivo_de_calidadMA.length>0 && this.tipo_impacto!=''){
-                        if(this.tipo_impacto=="Cuantitativo"){
-                            if(this.indicador_cuanti!="" && this.linea_base_cuanti!="" && this.resultado_esperado_cuanti){
-                                this.actualizar_check_plan_trabajo()   
-                            }else{
-                                this.mostrarToast("Todos los campos de Tipo de impacto son requeridos.", "warning");
-                            }      
-                        }
-                        if(this.tipo_impacto=="Cualitativo"){
-                            if(this.impacto_cualitativo!=""){
-                                this.actualizar_check_plan_trabajo() 
-                            }else{
-                                this.mostrarToast("El campo impacto cualitativo es requerido.", "warning");
-                            }
-                        }
+                const estaVacio = (valor) => valor === null || valor === undefined || String(valor).trim() === '';
+                const camposFaltantes = [];
 
-                    }else{
-                        this.mostrarToast("Todos los campos del Formulario Impacto con (*) son requeridos, verifique.", "warning");
+                if (estaVacio(this.impacto_primario)) {
+                    camposFaltantes.push('Impacto Primario');
+                }
+
+                if (estaVacio(this.tipo_desperdicio)) {
+                    camposFaltantes.push('Tipo de Desperdicio');
+                }
+
+                if (estaVacio(this.tipo_impacto)) {
+                    camposFaltantes.push('Tipo de Impacto');
+                }
+
+                const objetivosSeleccionados = Array.isArray(this.var_objetivo_de_calidadMA)
+                    ? this.var_objetivo_de_calidadMA.filter(obj => !estaVacio(obj))
+                    : [];
+
+                if (objetivosSeleccionados.length === 0) {
+                    camposFaltantes.push('Obejtivos de Calidad y M.A.');
+                }
+
+                if (this.tipo_impacto === 'Cuantitativo') {
+                    if (estaVacio(this.indicador_cuanti)) {
+                        camposFaltantes.push('Indicador');
                     }
+
+                    if (estaVacio(this.linea_base_cuanti)) {
+                        camposFaltantes.push('Línea Base');
+                    }
+
+                    if (estaVacio(this.resultado_esperado_cuanti)) {
+                        camposFaltantes.push('Resultado Esperado');
+                    }
+                } else if (this.tipo_impacto === 'Cualitativo') {
+                    if (estaVacio(this.impacto_cualitativo)) {
+                        camposFaltantes.push('Impacto Cualitativo');
+                    }
+                }
+
+                if (estaVacio(this.fecha_compromiso)) {
+                    camposFaltantes.push('Fecha Compromiso');
+                }
+
+                if (camposFaltantes.length > 0) {
+                    const mensaje = camposFaltantes.length === 1
+                        ? `Falta llenar el campo: ${camposFaltantes[0]}.`
+                        : `Faltan los siguientes campos por llenar: ${camposFaltantes.join(', ')}.`;
+
+                    this.mostrarToast(mensaje, 'warning', 'Campos requeridos', 5000);
+
+                    return;
+                }
+
+                this.actualizar_check_plan_trabajo();
             },
             actualizar_check_plan_trabajo(){
                     if(this.fecha_compromiso!=""){
