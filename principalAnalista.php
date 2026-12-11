@@ -746,13 +746,13 @@ $incrementar=1;
                                     <textarea class="form-analista-control" v-model="causa_no_factibilidad" required></textarea>
                                 </div>
 
-                                <div class="form-analista-campo form-analista-campo-full">
+                                <!-- <div class="form-analista-campo form-analista-campo-full">
                                     <label class="form-analista-label">Tipo de Cierre (*)</label>
                                     <select class="form-analista-control" v-model="var_tipo_de_cierre" required>
                                         <option value="" disabled>Seleccione una opción..</option>
                                         <option v-for="lista in tipo_de_cierre" :key="lista">{{ lista }}</option>
                                     </select>
-                                </div>
+                                </div> -->
 
                                 <div class="form-analista-campo form-analista-campo-full" style="align-items: center;">
                                     <button type="submit" class="btn-analista btn-analista-rojo btn-analista-lg">
