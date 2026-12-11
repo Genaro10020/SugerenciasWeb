@@ -737,6 +737,12 @@ $incrementar=1;
                                         <i class="bi bi-cloud-arrow-up"></i> Subir Archivos
                                     </button>
                                 </div>
+
+                                <div class="form-analista-campo form-analista-campo-full" style="align-items: center;">
+                                    <button type="submit" class="btn-analista btn-analista-rojo btn-analista-lg">
+                                        <i class="bi bi-save"></i> Guardar No Factibilidad
+                                    </button>
+                                </div>
                             </form>
 
                             <!-- Causa y tipo de cierre -->
@@ -753,12 +759,6 @@ $incrementar=1;
                                         <option v-for="lista in tipo_de_cierre" :key="lista">{{ lista }}</option>
                                     </select>
                                 </div> -->
-
-                                <div class="form-analista-campo form-analista-campo-full" style="align-items: center;">
-                                    <button type="submit" class="btn-analista btn-analista-rojo btn-analista-lg">
-                                        <i class="bi bi-save"></i> Guardar No Factibilidad
-                                    </button>
-                                </div>
                             </form>
 
                             <!-- Evidencia opcional cargada -->
