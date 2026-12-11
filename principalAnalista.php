@@ -1282,6 +1282,7 @@ $incrementar=1;
                     <div class="row" style="height:10vh; background: url(img/pie.jpg); background-repeat: repeat-x; background-size: 8% 100%;">
                 </div>
             </div>
+            <toast-notificacion :toasts="toasts" @cerrar="cerrarToast"></toast-notificacion>
             <!-- FOOTER -->
             <footer class="footer-analista">
                 <div class="footer-analista-contenido">
