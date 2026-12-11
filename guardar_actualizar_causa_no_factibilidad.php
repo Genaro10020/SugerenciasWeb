@@ -4,7 +4,9 @@ ini_set('display_errors', 0);
 header("Content-Type: application/json; charset=utf-8");
 
 $variables = json_decode(file_get_contents('php://input'), true);
-$var_tipo_de_cierre    = $variables['var_tipo_de_cierre'] ?? '';
+$var_tipo_de_cierre    = !empty(trim($variables['var_tipo_de_cierre'] ?? ''))
+    ? trim($variables['var_tipo_de_cierre'])
+    : 'Cerrada/No Factible';
 $causa_no_factibilidad = $variables['causa_no_factibilidad'] ?? '';
 $id_concentrado        = (int)($variables['id_concentrado'] ?? 0);
 $no_factible           = $variables['no_factible'] ?? false;
