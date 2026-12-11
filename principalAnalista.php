@@ -727,6 +727,22 @@ $incrementar=1;
                                 <i class="bi bi-exclamation-triangle-fill"></i> Dictamen: No Factible
                             </h5>
 
+                            <!-- Causa y tipo de cierre -->
+                            <form @submit.prevent="guardarNofactibilidad()" class="form-analista-grid">
+                                <div class="form-analista-campo form-analista-campo-full">
+                                    <label class="form-analista-label">Causa de No Factibilidad (*)</label>
+                                    <textarea class="form-analista-control" v-model="causa_no_factibilidad" required></textarea>
+                                </div>
+
+                                <!-- <div class="form-analista-campo form-analista-campo-full">
+                                    <label class="form-analista-label">Tipo de Cierre (*)</label>
+                                    <select class="form-analista-control" v-model="var_tipo_de_cierre" required>
+                                        <option value="" disabled>Seleccione una opción..</option>
+                                        <option v-for="lista in tipo_de_cierre" :key="lista">{{ lista }}</option>
+                                    </select>
+                                </div> -->
+                            </form>
+
                             <!-- Subir evidencia opcional -->
                             <form @submit.prevent="uploadFile('admin')" style="margin-bottom: 18px;">
                                 <label class="form-analista-label" style="margin-bottom: 8px; display: block;">Adjuntar Evidencia de No Factibilidad (Opcional)</label>
@@ -743,22 +759,6 @@ $incrementar=1;
                                         <i class="bi bi-save"></i> Guardar No Factibilidad
                                     </button>
                                 </div>
-                            </form>
-
-                            <!-- Causa y tipo de cierre -->
-                            <form @submit.prevent="guardarNofactibilidad()" class="form-analista-grid">
-                                <div class="form-analista-campo form-analista-campo-full">
-                                    <label class="form-analista-label">Causa de No Factibilidad (*)</label>
-                                    <textarea class="form-analista-control" v-model="causa_no_factibilidad" required></textarea>
-                                </div>
-
-                                <!-- <div class="form-analista-campo form-analista-campo-full">
-                                    <label class="form-analista-label">Tipo de Cierre (*)</label>
-                                    <select class="form-analista-control" v-model="var_tipo_de_cierre" required>
-                                        <option value="" disabled>Seleccione una opción..</option>
-                                        <option v-for="lista in tipo_de_cierre" :key="lista">{{ lista }}</option>
-                                    </select>
-                                </div> -->
                             </form>
 
                             <!-- Evidencia opcional cargada -->
