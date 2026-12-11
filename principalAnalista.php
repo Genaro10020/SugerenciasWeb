@@ -1931,7 +1931,7 @@ $incrementar=1;
                                 }).then(response =>{
                                     console.log(response.data)
                                     if(response.data[1] == true && response.data[2] == true && response.data[3] == true && response.data[4] == true){
-                                        alert("Su plan de trabajo será revisado por Mejora Continua")
+                                        this.mostrarToast("Su plan de trabajo será revisado por Mejora Continua.", "success");
                                         this.deshabilitar = true
                                         this.bandera_btn_finalizar = "no mostrar"
                                         this.check_mc =  response.data[0]
