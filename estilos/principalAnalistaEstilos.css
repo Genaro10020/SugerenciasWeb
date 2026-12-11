@@ -1164,6 +1164,34 @@ textarea.form-analista-control {
   background-color: #fffafa;
 }
 
+.dropzone-analista.dropzone-dragover {
+  border-color: var(--rojo-primario);
+  background-color: #fff1f2;
+  box-shadow: 0 0 0 4px rgba(181, 0, 0, 0.12);
+  transform: scale(1.01);
+}
+
+.dropzone-analista.dropzone-loading {
+  border-color: #94a3b8;
+  background-color: #f8fafc;
+  pointer-events: none;
+}
+
+.dropzone-loading-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 0;
+}
+
+.dropzone-loading-texto {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--texto-oscuro);
+}
+
 .dropzone-ext-hint {
   font-size: 0.74rem;
   color: var(--texto-suave);
