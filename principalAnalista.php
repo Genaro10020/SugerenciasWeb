@@ -2810,6 +2810,7 @@ $incrementar=1;
     }
     const app = Vue.createApp(vue3);
     app.component('modal-base', ModalBase);
+    app.component('toast-notificacion', ToastNotificacion);
     const mountedApp = app.mount('#app');
 </script>
 </body>
