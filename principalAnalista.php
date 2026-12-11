@@ -754,18 +754,54 @@ $incrementar=1;
 
                             <!-- Subir evidencia opcional -->
                             <form @submit.prevent="uploadFile('admin')" style="margin-bottom: 18px;">
-                                <label class="form-analista-label" style="margin-bottom: 8px; display: block;">Adjuntar Evidencia de No Factibilidad (Opcional)</label>
-                                <div class="dropzone-analista">
-                                    <input type="file" ref="docopcionalnofactibilidad" multiple>
-                                    <span class="dropzone-ext-hint">Formatos permitidos: .png, .jpeg, .jpg, .pdf, .doc, .docx, .ppt, .pptx</span>
-                                    <button type="submit" name="upload" class="btn-analista btn-analista-success">
-                                        <i class="bi bi-cloud-arrow-up"></i> Subir Archivos
-                                    </button>
-                                </div>
+                                <label class="form-analista-label" style="margin-bottom: 8px; display: block;">
+                                    Adjuntar Evidencia de No Factibilidad (Opcional)
+                                </label>
 
-                                <div class="form-analista-campo form-analista-campo-full" style="align-items: center; margin-top: 1rem;">
-                                    <button type="submit" form="formNoFactibilidad" class="btn-analista btn-analista-rojo btn-analista-lg">
-                                        <i class="bi bi-save"></i> Guardar No Factibilidad
+                                <div
+                                    class="dropzone-analista"
+                                    :class="{
+                                        'dropzone-dragover': arrastrandoNoFactible,
+                                        'dropzone-loading': subiendoArchivoNoFactible
+                                    }"
+                                    @dragenter.prevent="arrastrandoNoFactible = true"
+                                    @dragover.prevent="arrastrandoNoFactible = true"
+                                    @dragleave.prevent="alSalirDropzoneNoFactible($event)"
+                                    @drop.prevent="soltarArchivosNoFactible($event)">
+
+                                    <div v-if="subiendoArchivoNoFactible" class="dropzone-loading-box">
+                                        <div class="spinner-border text-danger" role="status" style="width: 2rem; height: 2rem;">
+                                            <span class="visually-hidden">Subiendo...</span>
+                                        </div>
+                                        <span class="dropzone-loading-texto">Subiendo archivo(s), por favor espere...</span>
+                                    </div>
+
+                                    <template v-else>
+                                        <i
+                                            class="bi"
+                                            :class="arrastrandoNoFactible ? 'bi-file-earmark-arrow-down-fill' : 'bi-cloud-arrow-up'"
+                                            style="font-size: 2rem; color: var(--rojo-primario);">
+                                        </i>
+                                        <span style="font-size: 0.84rem; font-weight: 600; color: var(--texto-oscuro);">
+                                            {{ arrastrandoNoFactible ? 'Suelta aquí tus archivos para subirlos' : 'Arrastra y suelta tus archivos aquí o selecciónalos manualmente' }}
+                                        </span>
+                                        <input type="file" ref="docopcionalnofactibilidad" multiple :disabled="subiendoArchivoNoFactible">
+                                        <span class="dropzone-ext-hint">Formatos permitidos: .png, .jpeg, .jpg, .pdf, .doc, .docx, .ppt, .pptx</span>
+                                    </template>
+
+                                    <button
+                                        type="submit"
+                                        name="upload"
+                                        class="btn-analista btn-analista-success"
+                                        :disabled="subiendoArchivoNoFactible">
+                                        <template v-if="subiendoArchivoNoFactible">
+                                            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                                            <span>Subiendo...</span>
+                                        </template>
+                                        <template v-else>
+                                            <i class="bi bi-cloud-arrow-up"></i>
+                                            <span>Subir Archivos</span>
+                                        </template>
                                     </button>
                                 </div>
                             </form>
