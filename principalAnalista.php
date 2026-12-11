@@ -806,6 +806,17 @@ $incrementar=1;
                                 </div>
                             </form>
 
+                            <!-- Botón Guardar No Factibilidad -->
+                            <div class="form-analista-campo form-analista-campo-full" style="align-items: center; margin-top: 1rem;">
+                                <button
+                                    type="submit"
+                                    form="formNoFactibilidad"
+                                    class="btn-analista btn-analista-rojo btn-analista-lg"
+                                    :disabled="subiendoArchivoNoFactible">
+                                    <i class="bi bi-save"></i> Guardar No Factibilidad
+                                </button>
+                            </div>
+
                             <!-- Evidencia opcional cargada -->
                             <div v-show="documento_opcional.length > 0" style="margin-top: 18px;">
                                 <label class="form-analista-label">Evidencia Cargada</label>
