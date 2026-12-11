@@ -1748,6 +1748,7 @@ $incrementar=1;
                             id_concentrado: this.id_concentrado_general,
                             numero_actividad: this.numero_nueva_actividad,
                             actividad: this.descripcion_actividad,
+                            comentarios: this.comentarios_actividad,
                             folio: this.folio,
                             responsable_plan: this.responsable_plan,
                             num_nomina: numNominaObtenido,
@@ -1759,6 +1760,7 @@ $incrementar=1;
                                 this.id_actualizar = '';
                                 this.nueva_actividad = false;
                                 this.actualizar = false;
+                                this.comentarios_actividad = '';
                                 this.consultarActividades();
                                 this.mostrarToast("Actividad guardada correctamente.", "success");
                             } else {
@@ -1780,6 +1782,7 @@ $incrementar=1;
                     this.actualizar = false
                     this.id_actualizar = '' // ocultado edits en editar
                     this.descripcion_actividad = ''
+                    this.comentarios_actividad = ''
                     this.responsable_plan.nombre = ''
                     this.responsable_plan.user = ''
                     this.fecha_inicial_actividad = ''
@@ -1788,12 +1791,14 @@ $incrementar=1;
                 }else if(id==""){ //accion del boton cancelar.
                     this.actualizar = false
                     this.id_actualizar = '' // ocultar edits en editar
+                    this.comentarios_actividad = '';
                 }else{
                     this.nueva_actividad=false    
                     this.actualizar = true
                     var posicion=id
                     this.id_actualizar = id
                     this.descripcion_actividad = this.concentrado_actividades[posicion-1].actividad
+                    this.comentarios_actividad = this.concentrado_actividades[posicion - 1].comentarios || '';
                     this.responsable_plan = this.concentrado_actividades[posicion-1].responsable;
                     this.fecha_inicial_actividad = this.concentrado_actividades[posicion-1].fecha_inicial
                     this.fecha_final_actividad = this.concentrado_actividades[posicion-1].fecha_final
