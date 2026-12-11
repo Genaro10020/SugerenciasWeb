@@ -557,6 +557,7 @@ $incrementar=1;
                                             <th scope="col">Responsable</th>
                                             <th scope="col">Fecha de Inicio</th>
                                             <th scope="col">Fecha de Cierre</th>
+                                            <th scope="col">Comentarios</th>
                                             <th scope="col">% Porcentaje</th>
                                         </tr>
                                     </thead>
@@ -593,6 +594,9 @@ $incrementar=1;
                                             </td>
                                             <td><input class="form-analista-control" type="date" v-model="fecha_inicial_actividad"></td>
                                             <td><input class="form-analista-control" type="date" v-model="fecha_final_actividad"></td>
+                                            <td>
+                                                <textarea class="form-analista-control" v-model="comentarios_actividad" placeholder="Comentarios (opcional)..."></textarea>
+                                            </td>
                                             <td class="celda-centrada">0%</td>
                                         </tr>
 
@@ -659,6 +663,11 @@ $incrementar=1;
                                             <td class="celda-fecha">
                                                 <input v-if="id_actualizar == index + 1" class="form-analista-control" v-model="fecha_final_actividad" type="date">
                                                 <span v-else>{{ actividades.fecha_final }}</span>
+                                            </td>
+
+                                            <td class="celda-nombre-sug">
+                                                <textarea v-if="id_actualizar == index + 1" v-model="comentarios_actividad" class="form-analista-control" placeholder="Comentarios (opcional)..."></textarea>
+                                                <span v-else>{{ actividades.comentarios || '-' }}</span>
                                             </td>
 
                                             <td class="celda-centrada">
