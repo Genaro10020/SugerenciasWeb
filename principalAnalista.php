@@ -728,7 +728,7 @@ $incrementar=1;
                             </h5>
 
                             <!-- Causa y tipo de cierre -->
-                            <form @submit.prevent="guardarNofactibilidad()" class="form-analista-grid">
+                            <form id="formNoFactibilidad" @submit.prevent="guardarNofactibilidad()" class="form-analista-grid">
                                 <div class="form-analista-campo form-analista-campo-full">
                                     <label class="form-analista-label">Causa de No Factibilidad (*)</label>
                                     <textarea class="form-analista-control" v-model="causa_no_factibilidad" required></textarea>
