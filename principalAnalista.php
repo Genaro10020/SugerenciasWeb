@@ -2148,13 +2148,14 @@ $incrementar=1;
                 this.uploadFile("admin", files);
             },
             uploadFile(tipo_usuario){
+                if (this.subiendoArchivoNoFactible) return;
+
                 var input = this.$refs.docopcionalnofactibilidad;
-                var files = input ? input.files : [];
-                var totalfiles = files.length;
+                var files = archivosExternos || (input ? input.files : []);
+                var totalfiles = files ? files.length : 0;
 
                 if (totalfiles === 0) {
-                    this.mostrarToast("Seleccione al menos un archivo antes de subir.", "warning");
-
+                    this.mostrarToast("Seleccione o arrastre al menos un archivo antes de subir.", "warning");
                     return;
                 }
 
@@ -2169,6 +2170,8 @@ $incrementar=1;
                 formData.append("cual_documento", "nofactibleopcional");
                 formData.append("tipo_usuario", this.usuarioT);
 
+                this.subiendoArchivoNoFactible = true;
+
                 axios.post("subir_documentos.php", formData, {
                     headers: { "Content-Type": "multipart/form-data" }
                 })
@@ -2176,7 +2179,7 @@ $incrementar=1;
                     const archivosSubidos = Array.isArray(response.data) ? response.data : [];
 
                     if (archivosSubidos.length > 0) {
-                        input.value = "";
+                        if (input) input.value = "";
                         this.mostrarToast(archivosSubidos.length + " archivo(s) subido(s) correctamente.", "success");
                         this.buscarDocumentos();
                     } else {
@@ -2187,6 +2190,9 @@ $incrementar=1;
                     console.error(error);
                     this.mostrarToast("Error al subir el archivo.", "error");
                 })
+                .finally(() => {
+                    this.subiendoArchivoNoFactible = false;
+                });
             },
 
             SubirPPT(tipo_usuario){
