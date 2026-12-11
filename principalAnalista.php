@@ -1355,6 +1355,7 @@ $incrementar=1;
                 resultado_esperado_cuanti:'',
                 impacto_cualitativo:'',
                 descripcion_actividad:'',
+                comentarios_actividad: '',
                 fecha_inicial_actividad:'',
                 fecha_final_actividad:'',
                 lista_responsable_plan:[],
