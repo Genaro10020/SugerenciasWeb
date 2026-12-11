@@ -1445,7 +1445,7 @@ $incrementar=1;
         methods:{
             mostrarToast(mensaje, tipo = 'info', titulo = '', duracion = 3800) {
                 const id = Date.now() + Math.random();
-                this.toasts.push({ id, mensaje, titulo, duracion });
+                this.toasts.push({ id, mensaje, tipo, titulo, duracion });
 
                 setTimeout(() => {
                     this.cerrarToast(id);
