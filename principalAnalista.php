@@ -1958,45 +1958,38 @@ $incrementar=1;
                 this.actualizar_check_plan_trabajo();
             },
             actualizar_check_plan_trabajo(){
-                    if(this.fecha_compromiso!=""){
-                                axios.post("actualizar_check_plan_trabajo.php",{
-                                impacto_primario: this.impacto_primario,
-                                impacto_secundario: this.impacto_secundario,
-                                tipo_desperdicio: this.tipo_desperdicio,
-                                objetivos_de_calidadMA:this.var_objetivo_de_calidadMA,
-
-                                tipo_impacto:this.tipo_impacto,
-
-                                indicador_cuanti: this.indicador_cuanti,
-                                linea_base_cuanti:this.linea_base_cuanti,
-                                resultado_esperado_cuanti:this.resultado_esperado_cuanti,
-                                
-                                impacto_cualitativo: this.impacto_cualitativo,
-
-                                numero_nomina: this.numero_nomina,
-                                folio: this.folio,
-                                id_concentrado:this.id_concentrado_general,
-                                enviado_o_no: 'ENVIADO',
-                                check_mc: this.check_mc
-                                }).then(response =>{
-                                    console.log(response.data)
-                                    if(response.data[1] == true && response.data[2] == true && response.data[3] == true && response.data[4] == true){
-                                        this.mostrarToast("Su plan de trabajo será revisado por Mejora Continua.", "success");
-                                        this.deshabilitar = true
-                                        this.bandera_btn_finalizar = "no mostrar"
-                                        this.check_mc =  response.data[0]
-                                        this.consultarFormularioImpacto()
-                                        this.consultado_concentrado_pendiente_factibilidad()
-                                        this.consultado_concentrado_pendiente_implementacion()
-                                    }else{
-                                        this.mostrarToast("Algo salió mal al finalizar el plan.", "error");
-                                    }
-                                }).catch(error => {
-                                    console.log(error)
-                                })
-                            }else{
-                                this.mostrarToast("Agregue la fecha compromiso y después finalice el Plan.", "warning");
-                            }
+                axios.post("actualizar_check_plan_trabajo.php", {
+                        impacto_primario: this.impacto_primario,
+                        impacto_secundario: this.impacto_secundario,
+                        tipo_desperdicio: this.tipo_desperdicio,
+                        objetivos_de_calidadMA: this.var_objetivo_de_calidadMA,
+                        tipo_impacto: this.tipo_impacto,
+                        indicador_cuanti: this.indicador_cuanti,
+                        linea_base_cuanti: this.linea_base_cuanti,
+                        resultado_esperado_cuanti: this.resultado_esperado_cuanti,
+                        impacto_cualitativo: this.impacto_cualitativo,
+                        numero_nomina: this.numero_nomina,
+                        folio: this.folio,
+                        id_concentrado: this.id_concentrado_general,
+                        enviado_o_no: 'ENVIADO',
+                        check_mc: this.check_mc
+                    }).then(response => {
+                        console.log(response.data);
+                        if (response.data[1] == true && response.data[2] == true && response.data[3] == true && response.data[4] == true) {
+                            this.mostrarToast("Su plan de trabajo será revisado por Mejora Continua.", "success");
+                            this.deshabilitar = true;
+                            this.bandera_btn_finalizar = "no mostrar";
+                            this.check_mc = response.data[0];
+                            this.consultarFormularioImpacto();
+                            this.consultado_concentrado_pendiente_factibilidad();
+                            this.consultado_concentrado_pendiente_implementacion();
+                        } else {
+                            this.mostrarToast("Algo salió mal al finalizar el plan.", "error");
+                        }
+                    }).catch(error => {
+                        console.log(error);
+                        this.mostrarToast("Error de conexión al finalizar el plan.", "error");
+                    });
             },
             guardarFechaCompromiso(){
                 axios.post("guardar_fecha_compromiso.php",{
