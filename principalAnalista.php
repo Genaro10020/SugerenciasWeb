@@ -1306,6 +1306,7 @@ $incrementar=1;
         data(){
             return {
                 /*Variables Principal Mejora*/
+                toasts: [],
                 modalActivo: '',
                 modalAnterior: '',
                 folio_carpeta_doc: '',
