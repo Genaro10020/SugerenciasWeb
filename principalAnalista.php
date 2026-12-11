@@ -1279,8 +1279,7 @@ $incrementar=1;
                     </button>
                 </template>
             </modal-base>
-                    <div class="row" style="height:10vh; background: url(img/pie.jpg); background-repeat: repeat-x; background-size: 8% 100%;">
-                </div>
+            <div class="row" style="height:10vh; background: url(img/pie.jpg); background-repeat: repeat-x; background-size: 8% 100%;">
             </div>
             <toast-notificacion :toasts="toasts" @cerrar="cerrarToast"></toast-notificacion>
             <!-- FOOTER -->
