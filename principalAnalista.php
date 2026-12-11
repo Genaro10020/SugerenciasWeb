@@ -1425,6 +1425,12 @@ $incrementar=1;
                 var_tipo_de_cierre:'',
                 causa_no_factibilidad:'',
                 documento_opcional:[],
+                var_tipo_de_cierre: '',
+                causa_no_factibilidad: '',
+                documento_opcional: [],
+                nombre_de_descarga: '',
+                arrastrandoNoFactible: false,
+                subiendoArchivoNoFactible: false,
                 nombre_de_descarga:'',
                 /*Variables en Implementación*/
                 suma_porcentaje_actividades:0,
