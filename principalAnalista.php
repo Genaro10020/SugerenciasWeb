@@ -1511,10 +1511,10 @@ $incrementar=1;
                         this.var_tipo_usuario = 'Responsable';
 
                         this.cerrarModal();
-                        alert("Usuario dado de alta con Éxito.");
+                        this.mostrarToast("Usuario dado de alta con éxito.", "success");
                         this.consulta_responsable_plan();
                     } else {
-                        alert("Algo salió mal al guardar el usuario.");
+                        this.mostrarToast("Algo salio mal al guardar el usuario.", "error");
                     }
                 }).catch(error => {
                     console.log("Error en el alta: ", error);
@@ -1674,7 +1674,7 @@ $incrementar=1;
                                                                                 cuando se vuelva a presionar se mantenga a la vista el plan de actividades o sinplement no se muestre.*/
                             
                         }else{
-                            alert("Algo salio mal.")
+                            this.mostrarToast("Algo salió mal al actualizar el dictamen.", "error");
                         }
                     }).catch(error => {
                         console.log(error)
@@ -1751,15 +1751,17 @@ $incrementar=1;
                                 this.nueva_actividad = false;
                                 this.actualizar = false;
                                 this.consultarActividades();
+                                this.mostrarToast("Actividad guardada correctamente.", "success");
                             } else {
-                                alert('No se guardaron los datos.');
+                                this.mostrarToast("No se guardaron los datos.", "error");
                                 console.log("Error de PHP:", response.data); 
                             }
                         }).catch(error => {
                             console.log(error);
+                            this.mostrarToast("Error de conexión al guardar la actividad.", "error");
                         });
                     } else {
-                        alert("Todos los campos son requeridos.");
+                        this.mostrarToast("Todos los campos de la actividad son requeridos.", "warning");
                     }
                 },
             editarActividad(id){
@@ -1831,7 +1833,7 @@ $incrementar=1;
                     if(response.data==true){
                         document.getElementById(selector).value = posicion_actual; 
                     }else{
-                        alert("Algo salio mal al actualizar el nuevo orden de las actividades.")
+                        this.mostrarToast("Algo salió mal al actualizar el nuevo orden de las actividades.", "error");
                         this.consultarActividades()
                     }   
               }).catch(error => {
@@ -1849,10 +1851,11 @@ $incrementar=1;
                                     this.nueva_actividad = false //guardando y ocultando fila nuevo
                                     this.actualizar=false //guardando y ocultando fila nuevo
                                     this.consultarActividades()
+                                    this.mostrarToast("Actividad eliminada.", "success");
                                     }else if(response.data=="error delete"){
-                                        alert('Erro al eliminar.')
+                                        this.mostrarToast("Error al eliminar la actividad.", "error");
                                     }else {
-                                        alert('Erro en eliminar actividad')
+                                        this.mostrarToast("No se pudo eliminar la actividad.", "error");
                                     }
                             
                         }).catch(error =>{
@@ -1889,19 +1892,19 @@ $incrementar=1;
                             if(this.indicador_cuanti!="" && this.linea_base_cuanti!="" && this.resultado_esperado_cuanti){
                                 this.actualizar_check_plan_trabajo()   
                             }else{
-                                alert("Todos los campos de Tipo de impacto son requeridos.")
+                                this.mostrarToast("Todos los campos de Tipo de impacto son requeridos.", "warning");
                             }      
                         }
                         if(this.tipo_impacto=="Cualitativo"){
                             if(this.impacto_cualitativo!=""){
                                 this.actualizar_check_plan_trabajo() 
                             }else{
-                                alert ("El campo, impacto cualitativo es requerido.")
+                                this.mostrarToast("El campo impacto cualitativo es requerido.", "warning");
                             }
                         }
 
                     }else{
-                        alert("Todos los campos del Formulario Impacto con (*) son requeridos, VERIFIQUE.")
+                        this.mostrarToast("Todos los campos del Formulario Impacto con (*) son requeridos, verifique.", "warning");
                     }
             },
             actualizar_check_plan_trabajo(){
@@ -1936,13 +1939,13 @@ $incrementar=1;
                                         this.consultado_concentrado_pendiente_factibilidad()
                                         this.consultado_concentrado_pendiente_implementacion()
                                     }else{
-                                        alert("Algo salio mal.")
+                                        this.mostrarToast("Algo salió mal al finalizar el plan.", "error");
                                     }
                                 }).catch(error => {
                                     console.log(error)
                                 })
                             }else{
-                                alert("Agregue la fecha compromiso y despues finalice el Plan.")
+                                this.mostrarToast("Agregue la fecha compromiso y después finalice el Plan.", "warning");
                             }
             },
             guardarFechaCompromiso(){
@@ -1951,12 +1954,12 @@ $incrementar=1;
                     id_concentrado:this.id_concentrado_general
                      }).then(response =>{
                         if(response.data == true){
-                            alert("Fecha compromiso guardada.")
+                            this.mostrarToast("Fecha compromiso guardada.", "success");
                             if(this.status == 'En Implementación'){
                                 this.consultado_concentrado_pendiente_implementacion()
                             }
                         }else{
-                            alert("Algo salio mal.")
+                            this.mostrarToast("Algo salió mal al guardar la fecha compromiso.", "error");
                         }
                     }).catch(error => {
                         console.log(error)
@@ -1964,7 +1967,7 @@ $incrementar=1;
             },
             guardarNofactibilidad() {
                 if (this.$refs.docopcionalnofactibilidad && this.$refs.docopcionalnofactibilidad.files.length > 0) {
-                    alert("Tienes archivo(s) seleccionados sin subir. Presiona primero el botón 'Subir Archivos' antes de guardar.");
+                    this.mostrarToast("Tienes archivo(s) seleccionados sin subir. Presiona primero 'Subir Archivos' antes de guardar.", "warning", "Archivos pendientes", 4800);
                     return;
                 }
 
@@ -1979,7 +1982,7 @@ $incrementar=1;
                 );
 
                 if (datos_sugerencias.length === 0) {
-                    alert("No se encontró la sugerencia en la tabla de Pendientes de Factibilidad.");
+                    this.mostrarToast("No se encontró la sugerencia en la tabla de Pendientes de Factibilidad.", "error");
                     return;
                 }
 
@@ -1997,15 +2000,16 @@ $incrementar=1;
                     console.log("Respuesta PHP:", response.data);
 
                     if (Array.isArray(response.data) && response.data[0] == "correcto") {
-                        window.location.reload();
+                        this.mostrarToast("Sugerencia cerrada como No Factible.", "success");
+                        setTimeout(() => window.location.reload(), 1200);
                     } else if (response.data == "mal") {
-                        alert("No se guarda NO FACTIBLE, póngase en contacto con Mejora Continua.");
+                        this.mostrarToast("No se guarda NO FACTIBLE, póngase en contacto con Mejora Continua.", "error");
                     } else {
-                        alert("Error, algo salió mal: " + JSON.stringify(response.data));
+                        this.mostrarToast("Error, algo salió mal: " + JSON.stringify(response.data), "error");
                     }
                 }).catch(error => {
                     console.error("Error al guardar No Factibilidad:", error);
-                    alert("Error de conexión o en el servidor al guardar.");
+                    this.mostrarToast("Error de conexión o en el servidor al guardar.", "error");
                 });
             },
             buscarDocumentos(){
@@ -2034,7 +2038,7 @@ $incrementar=1;
                 var totalfiles = files.length;
 
                 if (totalfiles === 0) {
-                    alert("Seleccione al menos un archivo antes de subir");
+                    this.mostrarToast("Seleccione al menos un archivo antes de subir.", "warning");
 
                     return;
                 }
@@ -2058,15 +2062,15 @@ $incrementar=1;
 
                     if (archivosSubidos.length > 0) {
                         input.value = "";
-                        alert(archivosSubidos.length + " archivo/s se han subidos.");
+                        this.mostrarToast(archivosSubidos.length + " archivo(s) subido(s) correctamente.", "success");
                         this.buscarDocumentos();
                     } else {
-                        alert("Verifique la extensión del archivo o intente nuevamente");
+                        this.mostrarToast("Verifique la extensión del archivo o intente nuevamente.", "warning");
                     }
                 })
                 .catch(error => {
                     console.error(error);
-                    alert("Error al subir el archivo")
+                    this.mostrarToast("Error al subir el archivo.", "error");
                 })
             },
 
@@ -2099,16 +2103,17 @@ $incrementar=1;
                             if (this.$refs.archivosydocumentos) {
                                 this.$refs.archivosydocumentos.value = "";
                             }
-                            alert(this.fileppt.length + " archivo/s se han subido.");
+                            this.mostrarToast(this.fileppt.length + " archivo(s) subido(s) correctamente.", "success");
                             this.buscarDocPPT();
                             this.consultado_concentrado_pendiente_implementacion();
                         } else {
-                            alert("Verifique la extension del archivo o Intente nuevamente.");
+                            this.mostrarToast("Verifique la extensión del archivo o intente nuevamente.", "warning");
                         }
                     }
                     })
                     .catch(error => {
                         console.log(error);
+                        this.mostrarToast("Error al subir el documento.", "error");
                     });
             },
 
@@ -2149,11 +2154,11 @@ $incrementar=1;
                 //    console.log(response.data)
                     if(response.data=="Archivo Eliminado"){
                         this.buscarDocumentos()
-                        alert("Eliminado con Éxito")
+                        this.mostrarToast("Documento eliminado con éxito.", "success");
                     }else if(response.data=="No Eliminado"){
-                        alert("Algo no salio bien no se logro Eliminar.")
+                        this.mostrarToast("Algo no salió bien, no se logró eliminar.", "error");
                     }else{
-                        alert("Error al eliminar el Documento.")
+                        this.mostrarToast("Error al eliminar el documento.", "error");
                     }
                 }).catch(error =>{
                     console.log(error)
@@ -2177,11 +2182,11 @@ $incrementar=1;
                         this.buscarDocPPT();
                         this.cerrarModal();
                         this.consultado_concentrado_pendiente_implementacion();
-                        alert("Archivo/Documento Eliminado con Éxito")
+                        this.mostrarToast("Archivo/Documento eliminado con éxito.", "success");
                     }else if(response.data=="No Eliminado"){
-                        alert("Algo no salio bien no se logro Eliminar.")
+                        this.mostrarToast("Algo no salió bien, no se logró eliminar.", "error");
                     }else{
-                        alert("Error al eliminar el Documento.")
+                        this.mostrarToast("Error al eliminar el documento.", "error");
                     }
                     
                 }).catch(error =>{
@@ -2202,10 +2207,10 @@ $incrementar=1;
                                 //console.log(response.data)
                                 //this.consultarActividades()
                                 //this.consultado_concentrado_pendiente_implementacion()
-                                alert("Porcentaje guardado con Exito.")
-                                window.location.reload()
+                                this.mostrarToast("Porcentaje guardado con éxito.", "success");
+                                setTimeout(() => window.location.reload(), 1200);
                             }else{
-                                alert("No se actulizados datos en una o dos tablas")
+                                this.mostrarToast("No se actualizaron los datos en una o dos tablas.", "error");
                             }
                         }).catch(error =>{
                             console.log(error)
@@ -2335,14 +2340,15 @@ $incrementar=1;
                         if(response.data== true){
                             this.btn_actualizar = false//oculta btn guardar
                             this.id_actualiza = ''//ocular inpust 
-                            alert("Datos guardados con éxito.")
-                            this.consultado_concentrado_impacto_sugerencias()
+                            this.mostrarToast("Datos de impacto guardados con éxito.", "success");
+                            this.consultado_concentrado_impacto_sugerencias();
                         }else{
-                            alert("Los datos no se gardaron")
+                            this.mostrarToast("Los datos no se guardaron.", "error");
                         }
                         
                     }).catch(error =>{
-
+                        console.log(error);
+                        this.mostrarToast("Error de conexión al guardar los datos.", "error");
                     })
                     
                 },
