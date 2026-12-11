@@ -1950,7 +1950,7 @@ $incrementar=1;
                         ? `Falta llenar el campo: ${camposFaltantes[0]}.`
                         : `Faltan los siguientes campos por llenar: ${camposFaltantes.join(', ')}.`;
 
-                    this.mostrarToast(mensaje, 'warning', 'Campos requeridos', 5000);
+                    this.mostrarToast(mensaje, 'warning', 'Campos requeridos', 8000);
 
                     return;
                 }
