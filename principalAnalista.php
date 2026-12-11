@@ -1443,6 +1443,17 @@ $incrementar=1;
         },
 
         methods:{
+            mostrarToast(mensaje, tipo = 'info', titulo = '', duracion = 3800) {
+                const id = Date.now() + Math.random();
+                this.toasts.push({ id, mensaje, titulo, duracion });
+
+                setTimeout(() => {
+                    this.cerrarToast(id);
+                }, duracion);
+            },
+            cerrarToast(id) {
+                this.toasts = this.toasts.filter(t => t.id !== id);
+            },
             abrirModal(nombre, volverA = '') {
                 this.modalAnterior = volverA;
                 this.modalActivo = nombre;
