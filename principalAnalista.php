@@ -1973,7 +1973,7 @@ $incrementar=1;
                 let nombre_sugerencia = datos_sugerencias[0].nombre_sugerencia;
 
                 axios.post("guardar_actualizar_causa_no_factibilidad.php", {
-                    var_tipo_de_cierre: this.var_tipo_de_cierre,
+                    var_tipo_de_cierre: 'Cerrada/No Factible',
                     causa_no_factibilidad: this.causa_no_factibilidad,
                     id_concentrado: this.id_concentrado_general,
                     no_factible: this.no_factible,
