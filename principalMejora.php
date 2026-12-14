@@ -230,106 +230,199 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                     </span>
                 </div>
 
-                            <div class="div-scroll mt-4">
-                                <table class="tablaMonitoreo-sugerencias table table-bordered">
-                                <thead class="encabezado-tabla text-center text-light ">
-                                    <tr>
-                                    <th scope="col " class="sticky">#</th>
-                                    <th scope="col">Plan de Trabajo</th>
-                                    <th scope="col">Folio</th>
-                                    <th scope="col">Nombre de Sugerencia</th>
-                                    <th scope="col">Fecha Compromiso</th>
-                                    <th scope="col">% Avance</th>
-                                    <th scope="col">Implementación</th>
-                                    <th scope="col">Val. Impactos</th>
-                                    <th scope="col">Impacto de sugerencias</th>
-                                    </tr>
-                                </thead>
-                                <tbody v-if="loanding === false">
-                                    <tr v-for="(concentrado, index) in concentrado_sugerencias"
-                                    :style="{ backgroundColor: 
-                                        concentrado.status === 'En Factibilidad' && concentrado.check_mc === '' ? '#e2f3ff' :
-                                        concentrado.cumplimiento === '0' && (concentrado.check_mc === 'Pendiente' || concentrado.check_mc === 'Rechazado' || concentrado.check_mc === 'Corregido') ? '#ffe9e2' :
-                                        concentrado.cumplimiento === '99' && (concentrado.status === 'Cerrada/No Factible' || concentrado.status === 'Cerrada/Fast Response')  ? '#ffe9e2' :
-                                        concentrado.status === 'En Implementación' ? '#eefaec' :
-                                        concentrado.validacion_calificada === '0' && concentrado.status === 'Implementada' && (concentrado.validacion_de_impacto === 'Cuantitativo' || concentrado.validacion_de_impacto === 'Cualitativo') ? '#fff5e2' :
-                                        concentrado.validacion_de_impacto === '' && concentrado.status === 'Implementada' ? '#f9eeff':
-                                    '' }">
-                                    <th scope="row" class="text-center">{{(arregloPosicionPagina*cantidad_p_pagina)+(index+1)}}</th>
-                                    <td>
-                                        <button  v-show="concentrado.check_mc=='Pendiente' && concentrado.status!='Cerrada/Fast Response'  && concentrado.status!='Cerrada/No Factible'" class="btn btn-secondary" style="font-size:.9em"  @click="inicializandoModal(),consultarActividades(concentrado.id,concentrado.status),datosSugerencia(concentrado.id)"><i class="bi bi-table" ></i> {{concentrado.check_mc}}</button>
-                                        <button  v-show="concentrado.check_mc=='Rechazado' && concentrado.status!='Cerrada/Fast Response'  && concentrado.status!='Cerrada/No Factible'" class="btn btn-danger" style="font-size:.9em" @click="inicializandoModal(),consultarActividades(concentrado.id,concentrado.status),datosSugerencia(concentrado.id)"><i class="bi bi-table" ></i> {{concentrado.check_mc}}</button>
-                                        <button  v-show="concentrado.check_mc=='Corregido' && concentrado.status!='Cerrada/Fast Response'  && concentrado.status!='Cerrada/No Factible'" class="btn btn-warning" style="font-size:.9em" @click="inicializandoModal(),consultarActividades(concentrado.id,concentrado.status),datosSugerencia(concentrado.id)"><i class="bi bi-table"  ></i> {{concentrado.check_mc}}</button>
-                                        <button  v-show="concentrado.check_mc=='Aceptado' && concentrado.status!='Cerrada/Fast Response' && concentrado.status!='Cerrada/No Factible'" class="btn btn-success" style="font-size:.9em" @click="inicializandoModal(),consultarActividades(concentrado.id,concentrado.status),datosSugerencia(concentrado.id)"><i class="bi bi-table" ></i> {{concentrado.check_mc}}</button>
-                                    </td>
-                                        <td>{{concentrado.folio}}</td> <!--FOLIO-->
-                                        <td>
-                                            {{concentrado.nombre_sugerencia}}
-                                            <br>
-                                            <span v-show="concentrado.VoBo_gerente != 'SI' && concentrado.fecha_factibilidad > '2024-10-01 00:00:00' && concentrado.respuesta_analista == 'No Factible' && (concentrado.status =='Cerrada/Fast Response' || concentrado.status == 'Cerrada/No Factible')" class="badge bg-primary text-white" style="font-size:10px;">
-                                                Esta sugerencia está siendo revisada por Gerente {{concentrado.planta}}
-                                            </span>
-                                            <span v-if="concentrado.motivo_gerente != '' && concentrado.respuesta_analista == 'Factible'" :title="concentrado.motivo_gerente" class="badge bg-secondary" style="font-size:10px;">
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-chat-left-text-fill" viewBox="0 0 16 16">
-                                                <path d="M0 2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4.414a1 1 0 0 0-.707.293L.854 15.146A.5.5 0 0 1 0 14.793zm3.5 1a.5.5 0 0 0 0 1h9a.5.5 0 0 0 0-1zm0 2.5a.5.5 0 0 0 0 1h9a.5.5 0 0 0 0-1zm0 2.5a.5.5 0 0 0 0 1h5a.5.5 0 0 0 0-1z"/>
-                                                </svg>
-                                                Factible - Comentario de Gerente
-                                            </span>
-                                            <span v-if="concentrado.motivo_gerente != '' && concentrado.respuesta_analista == 'No Factible'" :title="concentrado.motivo_gerente" class="badge bg-secondary" style="font-size:10px;">
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-chat-left-text-fill" viewBox="0 0 16 16">
-                                                <path d="M0 2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4.414a1 1 0 0 0-.707.293L.854 15.146A.5.5 0 0 1 0 14.793zm3.5 1a.5.5 0 0 0 0 1h9a.5.5 0 0 0 0-1zm0 2.5a.5.5 0 0 0 0 1h9a.5.5 0 0 0 0-1zm0 2.5a.5.5 0 0 0 0 1h5a.5.5 0 0 0 0-1z"/>
-                                                </svg>
-                                                No Factible - Comentario de Gerente
-                                            </span>
-                                        </td>
-                                        <td>{{concentrado.fecha_compromiso}}</td>
-                                        <td v-if="concentrado.cumplimiento==100" class="text-white bg-success"><b>{{concentrado.cumplimiento}}%</b></td>
-                                        <td v-else-if="concentrado.cumplimiento==99" class="text-white bg-warning" ><b>{{concentrado.cumplimiento}}%</b></td>
-                                        <td v-else><b>{{concentrado.cumplimiento}}%</b></td>
-                                        <td> <!--ES ESTEEEE -->
-                                            <!--<a v-if="concentrado.status=='Cerrada/Fast Response' || concentrado.status=='Cerrada/No Factible'" data-bs-toggle="modal" data-bs-target="#modalCambiaraEnFactibilidad" style="cursor: pointer; text-decoration: underline blue;" @click="datos_modal(concentrado.id)" ><p class="fw-bold text-primary">{{concentrado.status}}</p></a>
-                                            <a v-else> {{concentrado.status}}</a>-->
-                                            <div class="d-inline">
-                                                <a data-bs-toggle="modal" data-bs-target="#modalCambiaraEnFactibilidad" style="cursor: pointer; text-decoration: underline blue;" @click="datos_modal(concentrado.id)" class="fw-bold text-primary me-2">{{concentrado.status}}</a>
-                                            </div>
-                                            <div class="d-inline">
-                                                <button v-show="concentrado.status=='Cerrada/Fast Response' || concentrado.status=='Cerrada/No Factible'" class="btn btn-success" style="font-size:.9em" @click="datos_modal_detalles(concentrado.id,concentrado.folio,concentrado.numero_nomina,concentrado.causa_no_factibilidad,concentrado.cumplimiento,concentrado.analista_de_factibilidad,concentrado.colaborador,concentrado.idea_propuesta,concentrado.situacion_actual)"><i class="bi bi-table" ></i> Detalles</button>
-                                            </div>  
-                                        </td>
-                                        <td> 
-                                            <div class="d-flex justify-content-around">
-                                                <div>
-                                                    <div v-if="concentrado.validacion_de_impacto =='Cuantitativo'"><!--BTN VERDE-->
-                                                        <button v-show="concentrado.status=='Implementada' && concentrado.validacion_calificada!=0" type="button" class="btn btn-success" @click="datos_modal(concentrado.id, concentrado.folio,'Cuantitativo',concentrado.numero_nomina)" style=" font-size:.9em">Impacto Cuantitativo</button>
-                                                        <button v-show="concentrado.status=='Implementada' && concentrado.validacion_calificada==0" type="button" class="btn btn-warning" @click="datos_modal(concentrado.id, concentrado.folio,'Cuantitativo',concentrado.numero_nomina)" style=" font-size:.9em">Impacto Cuantitativo</button>
-                                                        <!--<button v-show="concentrado.status=='Implementada'" type="button" class="btn btn-danger ms-2" @click="vaciarValidaciondeImpacto(concentrado.id,'Cuantitativo')" title="Limpiar impacto" style=" font-size:.9em">x</button>-->
-                                                    </div>
-                                                    <!--<div v-else>                                                          
-                                                        <button v-show="concentrado.status=='Implementada'" type="button" class="btn btn-secondary" @click="datos_modal(concentrado.id, concentrado.folio,'Cuantitativo',concentrado.numero_nomina)" style=" font-size:.9em" >Impacto Cuantitativo</button>
-                                                    </div>
-                                                </div>
-                                                <div>--> 
-                                                    <div v-if="concentrado.validacion_de_impacto =='Cualitativo'"><!--BTN VERDE-->
-                                                        <button v-show="concentrado.status=='Implementada' && concentrado.validacion_calificada!=0" type="button" class="btn btn-success" @click="datos_modal(concentrado.id, concentrado.folio,'Cualitativo',concentrado.numero_nomina)" style=" font-size:.9em" >Impacto Cualitativo</button>
-                                                        <button v-show="concentrado.status=='Implementada' && concentrado.validacion_calificada==0" type="button" class="btn btn-warning" @click="datos_modal(concentrado.id, concentrado.folio,'Cualitativo',concentrado.numero_nomina)" style=" font-size:.9em" >Impacto Cualitativo</button>
-                                                        <!-- <button v-show="concentrado.status=='Implementada'" type="button" class="btn btn-danger ms-2" @click="vaciarValidaciondeImpacto(concentrado.id,'Cualitativo')" title="Limpiar impacto" style=" font-size:.9em">x</button>-->
-                                                    </div>
-                                                    <!-- <div v-else>
-                                                        <button v-show="concentrado.status=='Implementada'" type="button" class="btn btn-secondary" @click="datos_modal(concentrado.id, concentrado.folio,'Cualitativo',concentrado.numero_nomina)" style=" font-size:.9em" >Impacto Cualitativo</button>
-                                                    </div> BTN GRIS -->
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td class="text-center">
-                                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalImpactoSugerencia" @click="modalImpacto"><i class="bi bi-table"></i></button>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                                </table>
-                                <div v-if="loanding===true" class="d-flex justify-content-center w-100">
-                                        <img src="img/loading.gif">
-                                </div>
-                            </div>
+                <div class="concentrado-table-wrapper">
+                    <table class="tabla-concentrado">
+                        <thead>
+                            <tr>
+                                <th scope="col" class="col-sticky-acciones" style="min-width: 75px;">#</th>
+                                <th scope="col">Plan de Trabajo</th>
+                                <th scope="col">Folio</th>
+                                <th scope="col">Nombre de Sugerencia</th>
+                                <th scope="col">Fecha Compromiso</th>
+                                <th scope="col">% Avance</th>
+                                <th scope="col">Implementación</th>
+                                <th scope="col">Val. Impactos</th>
+                                <th scope="col">Impacto de Sugerencias</th>
+                            </tr>
+                        </thead>
+
+                        <tbody v-if="loanding === false">
+                            <tr v-if="concentrado_sugerencias.length === 0">
+                                <td colspan="9" class="text-center py-5 text-muted">
+                                    <i class="bi bi-search fs-4 d-block mb-2 opacity-50"></i>
+                                    No se encontraron sugerencias<span v-if="palabra.trim() !== ''"> que coincidan con <b>"{{ palabra }}"</b></span>.
+                                </td>
+                            </tr>
+
+                            <tr
+                                v-for="(concentrado, index) in concentrado_sugerencias"
+                                :key="concentrado.id || index"
+                                :class="{
+                                    'pm-row-factibilidad': concentrado.status === 'En Factibilidad' && concentrado.check_mc === '',
+                                    'pm-row-alerta': (concentrado.cumplimiento === '0' && (concentrado.check_mc === 'Pendiente' || concentrado.check_mc === 'Rechazado' || concentrado.check_mc === 'Corregido')) || (concentrado.cumplimiento === '99' && (concentrado.status === 'Cerrada/No Factible' || concentrado.status === 'Cerrada/Fast Response')),
+                                    'pm-row-implementacion': concentrado.status === 'En Implementación',
+                                    'pm-row-validar': concentrado.validacion_calificada === '0' && concentrado.status === 'Implementada' && (concentrado.validacion_de_impacto === 'Cuantitativo' || concentrado.validacion_de_impacto === 'Cualitativo'),
+                                    'pm-row-sin-impacto': concentrado.validacion_de_impacto === '' && concentrado.status === 'Implementada'
+                                }">
+
+                                <th scope="row" class="col-sticky-acciones text-center fw-bold text-white" style="min-width: 75px;">
+                                    {{ (arregloPosicionPagina * cantidad_p_pagina) + (index + 1) }}
+                                </th>
+
+                                <td class="text-center">
+                                    <button
+                                        v-show="concentrado.check_mc=='Pendiente' && concentrado.status!='Cerrada/Fast Response' && concentrado.status!='Cerrada/No Factible'"
+                                        type="button"
+                                        class="btn-pm-plan btn-pm-pendiente"
+                                        @click="inicializandoModal(), consultarActividades(concentrado.id, concentrado.status), datosSugerencia(concentrado.id)">
+                                        <i class="bi bi-table"></i> {{ concentrado.check_mc }}
+                                    </button>
+
+                                    <button
+                                        v-show="concentrado.check_mc=='Rechazado' && concentrado.status!='Cerrada/Fast Response' && concentrado.status!='Cerrada/No Factible'"
+                                        type="button"
+                                        class="btn-pm-plan btn-pm-rechazado"
+                                        @click="inicializandoModal(), consultarActividades(concentrado.id, concentrado.status), datosSugerencia(concentrado.id)">
+                                        <i class="bi bi-table"></i> {{ concentrado.check_mc }}
+                                    </button>
+
+                                    <button
+                                        v-show="concentrado.check_mc=='Corregido' && concentrado.status!='Cerrada/Fast Response' && concentrado.status!='Cerrada/No Factible'"
+                                        type="button"
+                                        class="btn-pm-plan btn-pm-corregido"
+                                        @click="inicializandoModal(), consultarActividades(concentrado.id, concentrado.status), datosSugerencia(concentrado.id)">
+                                        <i class="bi bi-table"></i> {{ concentrado.check_mc }}
+                                    </button>
+
+                                    <button
+                                        v-show="concentrado.check_mc=='Aceptado' && concentrado.status!='Cerrada/Fast Response' && concentrado.status!='Cerrada/No Factible'"
+                                        type="button"
+                                        class="btn-pm-plan btn-pm-acceptado"
+                                        @click="inicializandoModal(), consultarActividades(concentrado.id, concentrado.status), datosSugerencia(concentrado.id)">
+                                        <i class="bi bi-table"></i> {{ concentrado.check_mc }}
+                                    </button>
+                                </td>
+
+                                <td class="text-center fw-semibold text-nowrap">
+                                    {{ concentrado.folio }}
+                                </td>
+
+                                <td class="celda-titulo-sugerencia">
+                                    <div>{{ concentrado.nombre_sugerencia }}</div>
+
+                                    <div
+                                        v-show="concentrado.VoBo_gerente != 'SI' && concentrado.fecha_factibilidad > '2024-10-01 00:00:00' && concentrado.respuesta_analista == 'No Factible' && (concentrado.status =='Cerrada/Fast Response' || concentrado.status == 'Cerrada/No Factible')"
+                                        class="mt-1">
+                                        <span class="badge-concentrado badge-status-factibilidad">
+                                            <i class="bi bi-hourglass-split me-1"></i> Revisión por Gerente {{ concentrado.planta }}
+                                        </span>
+                                    </div>
+
+                                    <div v-if="concentrado.motivo_gerente != '' && concentrado.respuesta_analista == 'Factible'" class="mt-1">
+                                        <span :title="concentrado.motivo_gerente" class="badge-concentrado badge-status-default" style="cursor: help;">
+                                            <i class="bi bi-chat-left-text-fill me-1 text-success"></i> Factible - Comentario de Gerente
+                                        </span>
+                                    </div>
+
+                                    <div v-if="concentrado.motivo_gerente != '' && concentrado.respuesta_analista == 'No Factible'" class="mt-1">
+                                        <span :title="concentrado.motivo_gerente" class="badge-concentrado badge-status-default" style="cursor: help;">
+                                            <i class="bi bi-chat-left-text-fill me-1 text-danger"></i> No Factible - Comentario de Gerente
+                                        </span>
+                                    </div>
+                                </td>
+
+                                <td class="text-center text-nowrap">
+                                    {{ concentrado.fecha_compromiso || '-' }}
+                                </td>
+
+                                <td class="text-center">
+                                    <span v-if="concentrado.cumplimiento == 100" class="badge-concentrado badge-status-implementacion">
+                                        {{ concentrado.cumplimiento }}%
+                                    </span>
+                                    <span v-else-if="concentrado.cumplimiento == 99" class="badge-concentrado" style="background-color: #fef3c7; color: #b45309; border: 1px solid #fde68a;">
+                                        {{ concentrado.cumplimiento }}%
+                                    </span>
+                                    <span v-else class="badge-concentrado badge-status-default">
+                                        {{ concentrado.cumplimiento }}%
+                                    </span>
+                                </td>
+
+                                <td class="text-center">
+                                    <div class="acciones-cell-grupo">
+                                        <a
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#modalCambiaraEnFactibilidad"
+                                            @click="datos_modal(concentrado.id)"
+                                            class="link-status-pm">
+                                            {{ concentrado.status }}
+                                        </a>
+
+                                        <button
+                                            v-show="concentrado.status=='Cerrada/Fast Response' || concentrado.status=='Cerrada/No Factible'"
+                                            type="button"
+                                            class="btn-pm-plan btn-pm-acceptado"
+                                            @click="datos_modal_detalles(concentrado.id, concentrado.folio, concentrado.numero_nomina, concentrado.causa_no_factibilidad, concentrado.cumplimiento, concentrado.analista_de_factibilidad, concentrado.colaborador, concentrado.idea_propuesta, concentrado.situacion_actual)">
+                                            <i class="bi bi-eye"></i> Detalles
+                                        </button>
+                                    </div>
+                                </td>
+
+                                <td class="text-center">
+                                    <div class="acciones-cell-grupo">
+                                        <div v-if="concentrado.validacion_de_impacto == 'Cuantitativo'">
+                                            <button
+                                                v-show="concentrado.status=='Implementada' && concentrado.validacion_calificada!=0"
+                                                type="button"
+                                                class="btn-pm-plan btn-pm-acceptado"
+                                                @click="datos_modal(concentrado.id, concentrado.folio, 'Cuantitativo', concentrado.numero_nomina)">
+                                                <i class="bi bi-check-circle"></i> Impacto Cuantitativo
+                                            </button>
+                                            <button
+                                                v-show="concentrado.status=='Implementada' && concentrado.validacion_calificada==0"
+                                                type="button"
+                                                class="btn-pm-plan btn-pm-corregido"
+                                                @click="datos_modal(concentrado.id, concentrado.folio, 'Cuantitativo', concentrado.numero_nomina)">
+                                                <i class="bi bi-exclamation-circle"></i> Impacto Cuantitativo
+                                            </button>
+                                        </div>
+
+                                        <div v-if="concentrado.validacion_de_impacto == 'Cualitativo'">
+                                            <button
+                                                v-show="concentrado.status=='Implementada' && concentrado.validacion_calificada!=0"
+                                                type="button"
+                                                class="btn-pm-plan btn-pm-acceptado"
+                                                @click="datos_modal(concentrado.id, concentrado.folio, 'Cualitativo', concentrado.numero_nomina)">
+                                                <i class="bi bi-check-circle"></i> Impacto Cualitativo
+                                            </button>
+                                            <button
+                                                v-show="concentrado.status=='Implementada' && concentrado.validacion_calificada==0"
+                                                type="button"
+                                                class="btn-pm-plan btn-pm-corregido"
+                                                @click="datos_modal(concentrado.id, concentrado.folio, 'Cualitativo', concentrado.numero_nomina)">
+                                                <i class="bi bi-exclamation-circle"></i> Impacto Cualitativo
+                                            </button>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td class="text-center">
+                                    <button
+                                        type="button"
+                                        class="btn-pm-plan btn-pm-primary"
+                                        title="Ver concentrado de impacto"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#modalImpactoSugerencia"
+                                        @click="modalImpacto">
+                                        <i class="bi bi-graph-up-arrow"></i> Ver
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div v-if="loanding === true" class="d-flex justify-content-center align-items-center py-5 w-100">
+                        <img src="img/loading.gif" alt="Cargando...">
+                    </div>
+                </div>
 
                       <div class="modal fade" id="modalTablaPlan" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true"><!--modal tabla actividades-->
                                 <div class="modal-dialog modal-xl modal-dialog-centered">
