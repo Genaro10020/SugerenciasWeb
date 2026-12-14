@@ -1648,7 +1648,6 @@ textarea.input-tabla {
   gap: 5px;
 }
 
-/* Animación moderna para #modalTablaPlan (misma que #modal) */
 #modalTablaPlan.show {
   animation: modalBackdropFade 0.25s ease-out;
   backdrop-filter: blur(4px);
@@ -1659,7 +1658,6 @@ textarea.input-tabla {
   animation: modalSlideSpring 0.34s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Grid de resumen de la sugerencia dentro del Modal de Actividades */
 .pm-resumen-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1712,7 +1710,6 @@ textarea.input-tabla {
   color: #890000;
 }
 
-/* Caja de motivo de rechazo y botones de dictamen */
 .pm-dictamen-box {
   background-color: #ffffff;
   border: 1px solid #e2e8f0;
