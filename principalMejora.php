@@ -425,106 +425,174 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                     </div>
                 </div>
 
-                      <div class="modal fade" id="modalTablaPlan" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true"><!--modal tabla actividades-->
-                                <div class="modal-dialog modal-xl modal-dialog-centered">
-                                    <div class="modal-content">
-                                    <div class="modal-header">
-                                        <h5 class="modal-title" id="exampleModalLabel">Tabla de actividades</h5>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                    </div>
-                                    <div class="modal-body">
-                                        <div class="row" style="font-size:0.7em;">
-                                            <div class="col-12 col-sm-6 col-lg-3 d-flex align-items-center" ><div><b>Situación Actual:</b></div></div>
-                                            <div class="col-12 col-sm-6 col-lg-3 d-flex align-items-center"><div>{{datos_sugerencia.situacion_actual}}</div></div>
-                                            <div class="col-12 col-sm-6 col-lg-3 d-flex align-items-center" ><div><b>Idea Propuesta:</b></div></div>
-                                            <div class="col-12 col-sm-6 col-lg-3 d-flex align-items-center"><div>{{datos_sugerencia.idea_propuesta}}</div></div>
-                                            <div class="col-12 col-sm-6 col-lg-3 d-flex align-items-center" ><div><b>Impacto Primario:</b></div></div>
-                                            <div class="col-12 col-sm-6 col-lg-3 d-flex align-items-center"><div>{{datos_sugerencia.impacto_primario}}</div></div>
-                                            <div class="col-12 col-sm-6 col-lg-3 d-flex align-items-center"><div><b>Impacto Secundario:</b></div></div>
-                                            <div class="col-12 col-sm-6 col-lg-3 d-flex align-items-center"><div>{{datos_sugerencia.impacto_secundario}}</div></div>
-                                            <div class="col-12 col-sm-6 col-lg-3 d-flex align-items-center" ><div><b>Tipo de Desperdicio:</b></div></div>
-                                            <div class="col-12 col-sm-6 col-lg-3 d-flex align-items-center"><div>{{datos_sugerencia.tipo_de_desperdicio}}</div></div>
-                                            <div class="col-12 col-sm-6 col-lg-3 d-flex align-items-center"><div><b>Objetivos de Calidad y M.A.</b></div></div>
-                                            <div class="col-12 col-sm-6 col-lg-3 d-flex align-items-center"><div>{{datos_sugerencia.objetivo_de_calidad_ma}}</div></div>
-                                            <div class="col-12 d-flex justify-content-center p-2 fw-medium"><div>Analista: {{datos_sugerencia.analista_de_factibilidad}} ({{datos_sugerencia.folio}})</div></div>
-                                        </div>
-                                        <div class="div-scroll"><!--Scroll-->
-                                            <table class="tablaMonitoreo-sugerencias table table-striped table-bordered text-center" style=" font-size: 12px">
-                                                <thead class="encabezado-tabla text-center text-light ">
-                                                    <tr>
-                                                    <th scope="col">No. Actividad</th>
-                                                    <th scope="col">Descripción Actividad</th>
-                                                    <th scope="col">Responsable</th>
-                                                    <th scope="col">Fecha de Inicio</th>
-                                                    <th scope="col">Fecha de Cierre</th>
-                                                    <th scope="col">% Porcentaje</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                            <!--Consulta actividades-->
-                                                    <tr class="align-middle" v-for="(actividades,index) in concentrado_actividades">
-                                                        <th scope="row">
-                                                            <label>{{numero_orden_en_select=index+1}}</label>
-                                                        </th>
-                                                        <td class="text-start">    
-                                                            <label>{{actividades.actividad}}<label></td>
-                                                        <td class="text-start">
-                                                            <label>{{actividades.responsable}}<label>
-                                                        </td>
-                                                        <td><label>{{actividades.fecha_inicial}}<label></td>
-                                                        <td><label>{{actividades.fecha_final}}<label></td>
-                                                        <td>
-                                                            <div v-show="actividades.porcentaje != 100">
-                                                                <b>Dias restantes: {{actividades.dias_restantes_actividad}}</b>
-                                                            </div>
-                                                            <div v-show ="actividades.dias_restantes_actividad > 7 && actividades.porcentaje !=100" class="bg-warning"><!--En curso-->
-                                                                <label>{{actividades.porcentaje}}%<label>
-                                                            </div>
-                                                            <div v-show ="actividades.dias_restantes_actividad > 0 && actividades.dias_restantes_actividad <= 7 && actividades.porcentaje !=100"  style="background-color: #fd7e14;"><!--Menor Igual a 7-->
-                                                                <label>{{actividades.porcentaje}}%<label>
-                                                            </div>
-                                                            <div v-show ="actividades.porcentaje == 100" class="bg-success"><!--100% Completadas-->
-                                                                <label>{{actividades.porcentaje}}%<label>
-                                                            </div>
-                                                            <div v-show ="actividades.dias_restantes_actividad <= 0 && actividades.porcentaje !=100" class="bg-danger"><!--Vencida-->
-                                                                <label>{{actividades.porcentaje}}%<label>
-                                                            </div>
-                                                            
-                                                        </td>
-                                                        <td colspan ="6" class="text-center">
-                                                            <button v-show="actividades.porcentaje != 100" type="button" class="btn btn-primary" @click="actualizarActividad(actividades.id,actividades.actividad,actividades.responsable,actividades.fecha_inicial,actividades.fecha_final,actividades.porcentaje)" data-bs-toggle="modal" data-bs-target="#modalActualizarActividad"><i class="bi bi-pencil-square"></i></button>
+                <!-- MODAL TABLA DE ACTIVIDADES -->
+                <div class="modal fade" id="modalTablaPlan" tabindex="-1" aria-labelledby="tituloModalTablaPlan" aria-hidden="true">
+                    <div class="modal-dialog modal-xl modal-dialog-centered">
+                        <div class="modal-content modal-conentrado-box">
+                            <div class="modal-concentrado-header">
+                                <h6 class="modal-concentrado-title" id="tituloModalTablaPlan">
+                                    <i class="bi bi-list-check"></i> Tabla de Actividades · Plan de Trabajo
+                                </h6>
+                                <button type="button" class="btn-cerrar-modal" data-bs-dismiss="modal" aria-label="Close">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                            </div>
 
-                                                        </td>
-                                                    </tr><!--Fin consuta actividades-->    
-                                                </tbody>
-                                            </table>
-                                        </div><!--scroll-->
-                                       <div>
-                                            <textarea
-                                                class="form-control form-control-sm my-2"
-                                                style="font-size: 0.9em; min-height: 100px;"
-                                                v-model="motivo_rechazo_plan"
-                                                :placeholder="!datos_sugerencia.motivo_rechazo_plan 
-                                                    ? 'Si va a rechazar el plan coloque aquí, el motivo del rechazo.' 
-                                                    : ''"
-                                                :disabled="!!datos_sugerencia.motivo_rechazo_plan">
-                                            </textarea>
-                                        </div>
-                                        <div class="d-flex justify-content-around">
-                                            <div>
-                                                <button type="button" class="btn btn-success" @click="actualizarVoBoPlan('Aceptado')">Aceptado</button> <!--v-show ="datos_sugerencia.check_mc!='Aceptado'"-->
-                                            </div>
-                                            <div>
-                                                <button  type="button" class="btn btn-danger" @click="actualizarVoBoPlan('Rechazado')">Rechazado</button><!--v-show ="datos_sugerencia.check_mc!='Aceptado'"-->
-                                            </div>
-                                        </div>
+                            <div class="modal-concentrado-body">
+                                <div class="pm-analista-banner">
+                                    <span>
+                                        <i class="bi bi-person-badge-fill me-1"></i>
+                                        Analista: {{ datos_sugerencia.analista_de_factibilidad || 'Sin asignar' }}
+                                    </span>
+                                    <span class="badge-concentrado badge-status-cerrada">
+                                        Folio: {{ datos_sugerencia.folio }}
+                                    </span>
+                                </div>
+
+                                <div class="pm-resumen-grid">
+                                    <div class="pm-resumen-card pm-resumen-card-full">
+                                        <span class="pm-resumen-label">Situación Actual</span>
+                                        <span class="pm-resumen-valor">{{ datos_sugerencia.situacion_actual || '-' }}</spa>
                                     </div>
-                                    <div class="modal-footer">
-                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+
+                                    <div class="pm-resumen-card pm-resumen-card-full">
+                                        <span class="pm-resumen-label">Idea Propuesta</span>
+                                        <span class="pm-resumen-valor">{{ datos_sugerencia.idea_propuesta || '-' }}</span>
                                     </div>
+
+                                    <div class="pm-resumen-card">
+                                        <span class="pm-resumen-label">Impacto Primario</span>
+                                        <span class="pm-resumen-valor">{{ datos_sugerencia.impacto_primario || '-' }}</span>
+                                    </div>
+
+                                    <div class="pm-resumen-card">
+                                        <span class="pm-resumen-label">Impacto Secundario</span>
+                                        <span class="pm-resumen-valor">{{ datos_sugerencia.impacto_secundario || '-' }}</span>
+                                    </div>
+
+                                    <div class="pm-resumen-card">
+                                        <span class="pm-resumen-label">Tipo de Desperdicio</span>
+                                        <span class="pm-resumen-valor">{{ datos_sugerencia.tipo_de_desperdicio || '-' }}</span>
+                                    </div>
+
+                                    <div class="pm-resumen-card">
+                                        <span class="pm-resumen-label">Objetivos de Calidad y M.A.</span>
+                                        <span class="pm-resumen-valor">{{ datos_sugerencia.objetivo_de_calidad_ma || '-' }}</span>
                                     </div>
                                 </div>
-                       </div><!--Fin Modal tabla actividades-->
+
+                                <div class="concentrado-table-wrapper m-0" style="max-height: 38vh;">
+                                    <table class="tabla-concentrado tabla-pm-compacta">
+                                        <thead>
+                                            <tr>
+                                                <th scope="col" style="width: 55px;">No</th>
+                                                <th scope="col">Descripción Actividad</th>
+                                                <th scope="col">Responsable</th>
+                                                <th scope="col">Fecha de Inicio</th>
+                                                <th scope="col">Fecha de Cierre</th>
+                                                <th scope="col">% Porcentaje</th>
+                                                <!-- <th scope="col" style="width: 85px;">Editar</th> -->
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-if="concentrado_actividades.length === 0">
+                                                <td colspan="7" class="text-center py-4 text-muted">
+                                                    No hay actividades registradas para este plan de trabajo
+                                                </td>
+                                            </tr>
+
+                                            <tr v-for="(actividades, index) in concentrado_actividades" :key="actividades.id || index">
+                                                <th scope="row" class="text-center fw-bold text-white">
+                                                    {{ numero_orden_en_select = index + 1 }}
+                                                </th>
+
+                                                <td class="text-start fw-medium text-dark">
+                                                    {{ actividades.actividad }}
+                                                </td>
+                                                
+                                                <td class="text-start">
+                                                    {{ actividades.responsable }}
+                                                </td>
+
+                                                <td class="text-center text-nowrap">
+                                                    {{ actividades.fecha_incial }}
+                                                </td>
+
+                                                <td class="text-center text-nowrap">
+                                                    {{ actividades.fecha_final }}
+                                                </td>
+
+                                                <td class="text-center">
+                                                    <div v-show="actividades.porcentaje != 100" class="small text-muted fw-semibold mb-1">
+                                                        Dias rest.: {{ actividades.dias_restantes_actividad }}
+                                                    </div>
+
+                                                    <span vv-show="actividades.dias_restantes_actividad > 7 && actividades.porcentaje != 100" class="badge-concentrado badge-status-entrega">
+                                                        {{ actividades.porcentaje }}%
+                                                    </span>
+
+                                                    <span v-show="actividades.dias_restantes_actividad > 0 && actividades.dias_restantes_actividad <= 7 && actividades.porcentaje != 100" class="badge-concentrado" style="background-color: #ffedd5; color: #c2410c; border: 1px solid #fdba74;">
+                                                        {{ actividades.porcentaje }}%
+                                                    </span>
+
+                                                    <span v-show="actividades.porcentaje == 100" class="badge-concentrado badge-status-implementacion">
+                                                        {{ actividades.porcentaje }}%
+                                                    </span>
+
+                                                    <span v-show="actividades.dias_restantes_actividad <= 0 && actividades.porcentaje != 100" class="badge-concentrado badge-status-cerrada">
+                                                        {{ actividades.porcentaje }}%
+                                                    </span>
+                                                </td>
+
+                                                <!-- <td class="text-center">
+                                                    <button
+                                                        v-show="actividades.porcentaje != 100"
+                                                        type="button"
+                                                        class="btn-accion-tabla btn-save"
+                                                        title="Actualizar actividad"
+                                                        @click="actualizarActividad(actividades.id, actividades.actividad, actividades.responsable, actividades.fecha_inicial, actividades.fecha_final, actividades.porcentaje)"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#modalActualizarActividad">
+                                                        <i class="bi bi-pencil-square"></i>
+                                                    </button>
+                                                </td> -->
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div class="pm-dictamen-box">
+                                    <label class="fw-semibold text-secondary mb-2 d-block" style="font-size: 0.85rem;">
+                                        <i class="bi bi-chat-square-text me-1 text-danger"></i>
+                                        Observaciones / Motivo de rechazo del plan:
+                                    </label>
+                                    <textarea
+                                        class="modal-input"
+                                        style="min-height: 90px; resize: vertical;"
+                                        v-model="motivo_rechazo_plan"
+                                        :placeholder="!datos_sugerencia.motivo_rechazo_plan ? 'Si va a rechazar el plan, escriba aquí el motivo del rechazo...' : ''"
+                                        :disabled="!!datos_sugerencia.motivo_rechazo_plan">
+                                    </textarea>
+
+                                    <div class="pm-dictamen-acciones">
+                                        <button type="button" class="btn-modal btn-modal-success" @click="actualizarVoBoPlan('Aceptado')">
+                                            <i class="bi bi-check-circle-fill"></i> Aceptar Plan
+                                        </button>
+                                        <button type="button" class="btn-modal btn-modal-danger" @click="actualizarVoBoPlan('Rechazado')">
+                                            <i class="bi bi-x-circle-fill"></i> Rechazar Plan
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="modal-concentrado-footer">
+                                <button type="button" class="btn-modal btn-modal-neutral" data-bs-dismiss="modal">
+                                    Cerrar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
                        <div class="modal fade" id="modalCambiaraEnFactibilidad" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true"><!--modal cambiar a enfactibilida-->
                             <div class="modal-dialog modal-md modal-dialog-centered">
