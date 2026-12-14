@@ -4171,27 +4171,37 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                 })
        
     },
-    modalImpacto(){
-        this.consultado_concentrado_pendiente_impacto()
-        this.consultado_concentrado_impacto_sugerencias()
-       
+    modalImpacto(idConcentrado = null) {
+        this.id_concentrado = idConcentrado;
+        this.concentrado_sugerencias_pendiente_impacto = [];
+        this.concentrado_impacto_sugerencias_midiendo = [];
+        this.consultado_concentrado_pendiente_impacto();
+        this.consultado_concentrado_impacto_sugerencias();
     },
-    consultado_concentrado_pendiente_impacto(){//consulto datos del concentrado de sugerencias midiendo
-                axios.post('consulta_concentrado_pendientes_impacto.php',{
-                            }).then(response =>{
-                                this.concentrado_sugerencias_pendiente_impacto = response.data
-                                console.log(this.concentrado_sugerencias_pendiente_impacto,'CONCENTRADO')
-                            })
-                },
-    consultado_concentrado_impacto_sugerencias(){//consulto datos del concentrado impacto midiendo
-                    axios.post('consulta_concentrado_impacto_midiendo.php',{
-                    }).then(response =>{
-                        this.concentrado_impacto_sugerencias_midiendo = response.data
-                        console.log(this.concentrado_impacto_sugerencias_midiendo)
-                    }).catch(error =>{
-
-                    })
-                },
+    consultado_concentrado_pendiente_impacto() {
+        axios.post('consulta_concentrado_pendientes_impacto.php', {
+            id_concentrado: this.id_concentrado
+        }).then(response => {
+            const lista = response.data || [];
+            this.concentrado_sugerencias_pendiente_impacto = this.id_concentrado
+                ? lista.filter(item => String(item.id) === String(this.id_concentrado))
+                : lista;
+        }).catch(error => {
+            console.log(error);
+        });
+    },
+    consultado_concentrado_impacto_sugerencias() {
+        axios.post('consulta_concentrado_impacto_midiendo.php', {
+            id_concentrado: this.id_concentrado
+        }).then(response => {
+            const lista = response.data || [];
+            this.concentrado_impacto_sugerencias_midiendo = this.id_concentrado
+                ? lista.filter(item => String(item.id_concentrado) === String(this.id_concentrado))
+                : lista;
+        }).catch(error => {
+            console.log(error);
+        });
+    },
       /*FIN METODOS PRINCIPAL MEJORA*/
       /*METODOS CONCENTRADO SUGERENCIAS*/
     guardar_nueva_sugerencia_y_actualizar(nueva_o_actualizar,id_registro){
