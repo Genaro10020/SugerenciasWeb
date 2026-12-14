@@ -232,6 +232,27 @@ $incrementar=1;
                                             <td class="celda-nombre-sug">
                                                 <div>{{ concentrado.nombre_sugerencia }}</div>
                                                 <div class="ppt-estado-box">
+                                                    <span
+                                                        v-if="['pendiente', 'corregido'].includes((concentrado.check_mc || '').trim().toLowerCase())"
+                                                        class="badge-analista badge-analista-warning">
+                                                        <i class="bi bi-hourglass-split"></i> Plan de trabajo en revisión por Mejora Continua
+                                                    </span>
+                                                    <span
+                                                        v-else-if="(concentrado.check_mc || '').trim().toLowerCase() === 'rechazado'"
+                                                        class="badge-analista badge-analista-danger">
+                                                        <i class="bi bi-exclamation-octagon-fill"></i> Plan rechazado por Mejora Continua
+                                                    </span>
+                                                    <span
+                                                        v-else-if="(concentrado.check_mc || '').trim().toLowerCase() === 'aceptado' && Number(concentrado.cumplimiento) < 99"
+                                                        class="badge-analista badge-analista-success">
+                                                        <i class="bi bi-check-circle-fill"></i> Plan aceptado. Ejecutar en tiempo y forma
+                                                    </span>
+                                                    <span
+                                                        v-else-if="!(concentrado.check_mc || '').trim() && Number(concentrado.cumplimiento) < 99"
+                                                        class="badge-analista badge-analista-neutral">
+                                                        <i class="bi bi-pencil-square"></i> Plan de trabajo pendiente de envío
+                                                    </span>
+
                                                     <span v-show="concentrado.status_PPT == 'Rechazado' && concentrado.cumplimiento == 99" class="badge-analista badge-analista-warning">
                                                         Rechazado por Mejora Continua
                                                     </span>
