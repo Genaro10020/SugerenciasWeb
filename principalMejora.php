@@ -3623,6 +3623,7 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
             }),
             this.acomodarSugerencias(),
             this.consultando_total_sugerencias(),
+            this.consultado_concentrado_pendiente_impacto(),
             //consultado lista planta
             this.consultando_plantas(),
             //consultado lista area
