@@ -224,6 +224,12 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                     </div>
                 </div>
 
+                <div v-if="bandera_inputVacio" class="text-center mt-2">
+                    <span class="badge-filtro-activo">
+                        <i class="bi bi-exclamation-circle-fill me-1"></i> El campo de búsqueda está vacio
+                    </span>
+                </div>
+
                             <div class="div-scroll mt-4">
                                 <table class="tablaMonitoreo-sugerencias table table-bordered">
                                 <thead class="encabezado-tabla text-center text-light ">
