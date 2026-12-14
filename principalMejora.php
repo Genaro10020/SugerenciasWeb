@@ -637,76 +637,101 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                     </div>
                 </div>
 
-                       <div class="modal fade" id="modalDetallesNofactible" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true"><!--modal no factible detalles-->
-                                <div class="modal-dialog modal-lg modal-dialog-centered">
-                                    <div class="modal-content">
-                                    <div class="modal-header">
-                                        <h5 class="modal-title" id="exampleModalLabel">Detalles NO FACTIBLE.</h5>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <!-- MODAL DETALLES NO FACTIBLE -->
+                <div class="modal fade" id="modalDetallesNofactible" tabindex="-1" aria-labelledby="tituloModalNoFactible" aria-hidden="true">
+                    <div class="modal-dialog modal-lg modal-dialog-centered">
+                        <div class="modal-content modal-concentrado-box">
+                            <div class="modal-concentrado-header">
+                                <h6 class="modal-concentrado-title" id="tituloModalNoFactible">
+                                    <i class="bi bi-file-earmark-x"></i> Detalles de Sugerencia No Factible · {{ folio }}
+                                </h6>
+                                <button type="button" class="btn-cerrar-modal" data-bs-dismiss="modal" aria-label="Close">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                            </div>
+
+                            <div class="modal-concentrado-body">
+                                <div class="pm-resumen-grid">
+                                    <div class="pm-resumen-card">
+                                        <span class="pm-resumen-label">Analista</span>
+                                        <span class="pm-resumen-valor">{{ nombre_analista || '-' }}</span>
                                     </div>
-                                    <div class="modal-body">
-                                        <div class=" mt-3 text-center ">
-                                            <div class="row text-start" style=" font-size:0.8em;">                                                                
-                                                <div class="col-12 col-sm-3  mb-2 "><b>Analista:</b></div>
-                                                <div class="col-12 col-sm-9  mb-2">{{nombre_analista}}</div>
-                                                <div class="col-12 col-sm-3  mb-2"><b>Nombre Colaborador:</b></div>
-                                                <div class="col-12 col-sm-9  mb-2">{{nombre_colaborador}}</div>
-                                                <div class="col-12 col-sm-3  mb-2"><b>Situación Actual:</b></div>
-                                                <div class="col-12 col-sm-9  mb-2">{{situacion_actual}}</div>
-                                                <div class="col-12 col-sm-3  mb-2"><b>Idea Propuesta:</b></div>
-                                                <div class="col-12 col-sm-9  mb-2">{{idea_propuesta}}</div>                                                  
-                                            </div> 
-                                    
-                                            <span class="badge bg-light text-dark mb-1 mt-3">CAUSA DE NO FACTIBILIDAD</span>
-                                            <div class="col-12 text-center bg-warning">
-                                                <textarea class="text-area-causa-no-factibilidad my-2" type="text"  style=" font-size:0.9em" disabled>{{causa}}</textarea>
-                                            </div>
-                                        </div>
-                                        <div class="text-center">
-                                            <!-- <span class="badge bg-light text-dark">TIPO DE CIERRE</span><br>
-                                                    
-                                            <select class="" v-model="var_tipo_de_cierre" required>
-                                                    <option value="" disabled>Seleccione una opción..</option>
-                                                    <option  v-for=" lista in tipo_de_cierre" :key="lista.id" >{{lista}}</option>
-                                            </select>-->
-                                                            
-                                        </div>
-                                        <hr>
-                                        <div class=" mt-3 ">
-                                            <!-- Mostrando los archivos cargados -->
-                                            <div v-show="fileopcional.length>0">
-                                                <div class="col-12 text-center mb-5" v-for= "(ruta_documento,index) in fileopcional">
-                                                    <div class="col-12 text-center">
-                                                        Descargar {{nombre_de_descarga=ruta_documento.slice((ruta_documento.lastIndexOf('/') - 1) + 2)}}<br><!--obtengo el nombre del documento con extension-->
-                                                        <a :href="ruta_documento" :download="nombre_de_descarga">
-                                                            <img src="img/descargar_archivo.png" style="width:100px; height:100px;"></img>
-                                                        </a>
-                                                    </div>
-                                                    <!--<div class="col-12 ">
-                                                        <button type="button" class="btn btn-danger" @click="eliminarDocumento(ruta_documento)" >Eliminar</button>
-                                                    </div>-->
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="d-flex justify-content-center align-items-center">
-                                            <div v-if="vistobueno==false" class="col-8">
-                                                <button class="btn btn-success col-4" type="submit" style="font-size:0.8em;width:120px;" @click="guardarPuntosnofactible()">Guardar Puntos.</button>
-                                            </div>
-                                            <div class="col-6 col-sm-3 text-center">  
-                                                    <input type="number" min="0" class="form-control" v-model="puntos_no_factible" :disabled="vistobueno"></input>
-                                            </div>
-                                        </div>
+
+                                    <div class="pm-resumen-card">
+                                        <span class="pm-resumen-label">Colaborador</span>
+                                        <span class="pm-resumen-valor">{{ nombre_colaborador || '-' }}</span>
                                     </div>
-                                    <div class="modal-footer">
-                                                <div class="col-12 text-center">
-                                                <input type="checkbox" id="checkbox" v-model="vistobueno"  @change="checknoFactibilidad()" />
-                                                    <label for="checkbox" class="ms-2 text-primary">Aceptar la no factibilidad</label>
-                                                </div>
-                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+
+                                    <div class="pm-resumen-card pm-resumen-card-full">
+                                        <span class="pm-resumen-label">Situación Actual</span>
+                                        <span class="pm-resumen-valor">{{ situacion_actual || '-' }}</span>
                                     </div>
+
+                                    <div class="pm-resumen-card pm-resumen-card-full">
+                                        <span class="pm-resumen-label">Idea Propuesta</span>
+                                        <span class="pm-resumen-valor">{{ idea_propuesta || '-' }}</span>
                                     </div>
                                 </div>
-                       </div><!--Fin Modal no factible detalles-->
+
+                                <div class="pm-causa-box">
+                                    <label class="pm-form-label text-uppercase mb-2" style="color: #92400e;">
+                                        <i class="bi bi-exclamation-circle-fill me-1"></i> Causa de No Factibilidad
+                                    </label>
+                                    <textarea class="pm-causa-textarea" disabled>{{ causa }}</textarea>
+                                </div>
+
+                                <div v-show="fileopcional.length > 0" class="mt-3">
+                                    <div class="doc-preview-card text-center" v-for="(ruta_documento, index) in fileopcional" :key="index">
+                                        <span class="badge-concentrado badge-status-default mb-2">
+                                            Archivo Adjunto {{ index + 1 }}
+                                        </span>
+                                        <p class="small text-muted mb-2">
+                                            {{ nombre_de_descarga = ruta_documento.slice((ruta_documento.lastIndexOf('/') - 1) + 2) }}
+                                        </p>
+                                        <a :href="ruta_documento" :download="nombre_de_descarga" class="d-inline-block text-decoration-none">
+                                            <img src="img/descargar_archivo.png" alt="Descargar" style="width: 78px; height: 78px; object-fit: contain;">
+                                            <span class="d-block mt-1 fw-semibold text-primary small">Clic para descargar</span>
+                                        </a>
+                                    </div>
+                                </div>
+
+                                <div class="pm-puntos-bar">
+                                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                                        <label class="fw-bold text-dark mb-0" style="font-size: 0.85rem;">
+                                            <i class="bi bi-star-fill text-warning me-1"></i> Puntos asignados:
+                                        </label>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            class="modal-input"
+                                            style="width: 120px; padding: 7px 10px;"
+                                            v-model="puntos_no_factible"
+                                            :disabled="vistobueno">
+                                    </div>
+
+                                    <button
+                                        v-if="vistobueno == false"
+                                        type="button"
+                                        class="btn-modal btn-modal-success"
+                                        @click="guardarPuntosnofactible()">
+                                        <i class="bi bi-save-fill"></i> Guardar Puntos
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="modal-concentrado-footer justify-content-between">
+                                <label for="checkbox" class="pm-checkbox-vobo m-0">
+                                    <input type="checkbox" id="checkbox" v-model="vistobueno" @change="checknoFactibilidad()">
+                                    <span>Aceptar la no factibilidad</span>
+                                </label>
+
+                                <button type="button" class="btn-modal btn-modal-neutral" data-bs-dismiss="modal">
+                                    Cerrar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
                        <div class="modal fade" id="modalImpactoCuantitativo" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true"><!--modal impacto cuantitativo-->
                                 <div class="modal-dialog modal-lg modal-dialog-centered">
