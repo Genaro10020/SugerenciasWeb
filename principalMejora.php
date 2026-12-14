@@ -407,6 +407,7 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
 
                                 <td class="text-center">
                                     <button
+                                        v-if="tieneImpactoRegistrado(concentrado.id)"
                                         type="button"
                                         class="btn-pm-plan btn-pm-primary"
                                         title="Ver concentrado de impacto"
