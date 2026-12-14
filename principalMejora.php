@@ -125,60 +125,105 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                         Implementación y validación de impactos de sugerencias
                     </span>
                 </div>
-                            <div class="text-center d-flex col-12 pt-1">
-                                <div class="col-2 text-start"> <!-- d-flex   style=" padding-top:10px; padding-left:10px;"-->
-                                    <div class="form-check form-switch" v-if="bandera_paginacion == true" > <!-- -->
-                                        <input class="form-check-input" type="checkbox" role="switch" id="flexSwitchCheckChecked" v-model="ver_todo" @change="verTodo()" checked>
-                                        <label class="form-check-label" for="flexSwitchCheckChecked" style="font-size:13px;">Ver todo</label>
-                                    </div>
-                                </div>
 
-                                <!--buscador-->
-                                <div class="input-group col-7" style="width:40%;height:20px;"> <!--style="max-width:350px;"-->
-                                    <div class="input-group">
-                                        <input type="text" id="inputBuscar" class="form-control" placeholder="Buscar" aria-label="Recipient's username" v-model="palabra" aria-describedby="basic-addon2" autocomplate="off" >
-                                        <div class="input-group-append">
-                                            <button class="btn btn-outline-secondary" type="button" @click="buscadorSugerencia()">
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-search" viewBox="0 0 16 16">
-                                                <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
-                                                </svg>
-                                            </button>
-                                            <button title="limpiar filtro" :disabled="palabra== ''" class="btn btn-outline-secondary" type="button" @click="limpiarFiltro()">
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-eraser" viewBox="0 0 16 16">
-                                                <path d="M8.086 2.207a2 2 0 0 1 2.828 0l3.879 3.879a2 2 0 0 1 0 2.828l-5.5 5.5A2 2 0 0 1 7.879 15H5.12a2 2 0 0 1-1.414-.586l-2.5-2.5a2 2 0 0 1 0-2.828zm2.121.707a1 1 0 0 0-1.414 0L4.16 7.547l5.293 5.293 4.633-4.633a1 1 0 0 0 0-1.414zM8.746 13.547 3.453 8.254 1.914 9.793a1 1 0 0 0 0 1.414l2.5 2.5a1 1 0 0 0 .707.293H7.88a1 1 0 0 0 .707-.293z"/>
-                                                </svg>
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <span v-if="bandera_inputVacio" class="badge text-danger mb-1">*El campo está vacio </span>
-                                </div>
+                <div class="concentrado-toolbar">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="form-check form-switch m-0" v-if="bandera_paginacion == true">
+                            <input
+                                class="form-check-input"
+                                type="checkbox"
+                                role="switch"
+                                id="flexSwitchCheckChecked"
+                                v-model="ver_todo"
+                                @change="verTodo()">
+                            <label
+                                class="form-check-label fw-semibold text-secondary"
+                                for="flexSwitchCheckChecked"
+                                style="font-size: 0.85rem;">
+                                Ver todo
+                            </label>
+                        </div>
 
-                                <div class="col-5 d-flex justify-content-end" v-if="ventana == 'principalMejora' || ventana == 'concentrado'">
-                                    <div class="" v-if="bandera_paginacion == true" style="height:5vh; background-color: #ffffff">
-                                        <button type="button" id="btn1" class="btn btn-primary me-1" :disabled="arregloPosicionPagina < 1 || ver_todo == true" @click="primerPagina()" style="height:20px; padding:0px; width:20px;">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" class="d-flex align-items-center bi bi-chevron-bar-left" viewBox="0 0 15 15">
-                                            <path fill-rule="evenodd" d="M11.854 3.646a.5.5 0 0 1 0 .708L8.207 8l3.647 3.646a.5.5 0 0 1-.708.708l-4-4a.5.5 0 0 1 0-.708l4-4a.5.5 0 0 1 .708 0M4.5 1a.5.5 0 0 0-.5.5v13a.5.5 0 0 0 1 0v-13a.5.5 0 0 0-.5-.5"/>
-                                            </svg>
-                                        </button>
-                                        <button type="button" id="btn2" class="btn btn-primary me-1" :disabled="arregloPosicionPagina < 1 || ver_todo == true" @click="retrocederPagina()" style="height:20px; padding:0px; width:20px;">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" class="d-flex align-items-center bi bi-chevron-left" viewBox="0 0 14 14">
-                                            <path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0"/>
-                                            </svg>
-                                        </button>
-                                        <button type="button" id="btn3" class="btn btn-primary me-1" :disabled="arregloPosicionPagina == total_paginas-1 || ver_todo == true || bandera_buscador == true" @click="avanzarPagina()" style="height:20px; padding:0px; width:20px;">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" class="d-flex align-items-center bi bi-chevron-right" viewBox="0 0 14 14">
-                                            <path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708"/>
-                                            </svg>
-                                        </button>
-                                        <button type="button" id="btn4" class="btn btn-primary me-1" :disabled="arregloPosicionPagina == total_paginas-1 || ver_todo == true || bandera_buscador == true" @click="ultimaPagina()" style="height:20px; padding:0px; width:20px;">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" class="d-flex align-items-center bi bi-chevron-bar-right" viewBox="0 0 15 15">
-                                            <path fill-rule="evenodd" d="M4.146 3.646a.5.5 0 0 0 0 .708L7.793 8l-3.647 3.646a.5.5 0 0 0 .708.708l4-4a.5.5 0 0 0 0-.708l-4-4a.5.5 0 0 0-.708 0M11.5 1a.5.5 0 0 1 .5.5v13a.5.5 0 0 1-1 0v-13a.5.5 0 0 1 .5-.5"/>
-                                            </svg>
-                                        </button>
-                                        <div v-if="bandera_paginacion == true"class="" style="color:#0000FF;font-size:13px;"><u><b>{{arregloPosicionPagina+1}}</b></u></div>
-                                    </div>
-                                </div>
-                            </div>
+                        <span v-if="bandera_buscador == true" class="badge-filtro-activo">
+                            {{ concentrado_sugerencias.length }} resultado(s)
+                        </span>
+                    </div>
+
+                    <div class="concentrado-buscador-box" style="max-width: 520px;">
+                        <i class="bi bi-search concentrado-buscador-icon"></i>
+                        <input
+                            type="text"
+                            id="inputBuscar"
+                            class="input-buscador-concentrado"
+                            style="padding-right: 74px;"
+                            placeholder="Buscar por folio, sugerencia, colaborador, planta..."
+                            v-model="palabra"
+                            @keyup.enter="buscadorSugerencia()"
+                            autocomplete="off">
+
+                        <button
+                            v-if="palabra !== ''"
+                            type="button"
+                            class="btn-limpiar-buscador"
+                            style="right: 40px;"
+                            title="Limpiar filtro"
+                            @click="limpiarFiltro()">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+
+                        <button
+                            type="button"
+                            class="btn-limpiar-buscador"
+                            style="right: 8px; background-color: #b50000; color: #ffffff;"
+                            title="Buscar"
+                            @click="buscadorSugerencia()">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2" v-if="ventana == 'principalMejora' || ventana == 'concentrado'">
+                        <div class="concentrado-paginacion" v-if="bandera_paginacion == true">
+                            <button
+                                type="button"
+                                id="btn1"
+                                class="btn-pag"
+                                title="Primera página"
+                                :disabled="arregloPosicionPagina < 1 || ver_todo == true || bandera_buscador == true"
+                                @click="primerPagina()">
+                                <i class="bi bi-chevron-bar-left"></i>
+                            </button>
+                            <button
+                                type="button"
+                                id="btn2"
+                                class="btn-pag"
+                                title="Anterior"
+                                :disabled="arregloPosicionPagina < 1 || ver_todo == true || bandera_buscador == true"
+                                @click="retrocederPagina()">
+                                <i class="bi bi-chevron-left"></i>
+                            </button>
+                            <span class="pag-indicador">{{ arregloPosicionPagina + 1 }}</span>
+                            <button
+                                type="button"
+                                id="btn3"
+                                class="btn-pag"
+                                title="Siguiente"
+                                :disabled="arregloPosicionPagina >= total_paginas - 1 || ver_todo == true || bandera_buscador == true"
+                                @click="avanzarPagina()">
+                                <i class="bi bi-chevron-right"></i>
+                            </button>
+                            <button
+                                type="button"
+                                id="btn4"
+                                class="btn-pag"
+                                title="Última página"
+                                :disabled="arregloPosicionPagina >= total_paginas - 1 || ver_todo == true || bandera_buscador == true"
+                                @click="ultimaPagina()">
+                                <i class="bi bi-chevron-bar-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
                             <div class="div-scroll mt-4">
                                 <table class="tablaMonitoreo-sugerencias table table-bordered">
                                 <thead class="encabezado-tabla text-center text-light ">
