@@ -3568,6 +3568,7 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                 desactivarbtnLimpiar: true,
                 bandera_buscador: false,
                 motivoRechazoPPT:'',
+                idImpactoSeleccionado: null,
 
                 //VALORES DE LOS ESTATUS
                 TitleStatus: {
