@@ -976,6 +976,12 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                                         </thead>
 
                                         <tbody>
+                                            <tr v-if="concentrado_sugerencias_pendiente_impacto.length === 0">
+                                                <td colspan="24" class="text-center py-5 text-muted">
+                                                    <i class="bi bi-info-circle fs-4 d-block mb-2 opacity-50"></i>
+                                                    Esta sugerencia aún no cuenta con mediciones de impacto registradas.
+                                                </td>
+                                            </tr>
                                             <tr
                                                 v-for="(pendiente_impacto, index) in concentrado_sugerencias_pendiente_impacto"
                                                 :key="pendiente_impacto.id + '-' + pendiente_impacto.orden + '-' + index"
