@@ -412,7 +412,7 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                                         title="Ver concentrado de impacto"
                                         data-bs-toggle="modal"
                                         data-bs-target="#modalImpactoSugerencia"
-                                        @click="modalImpacto">
+                                        @click="modalImpacto(concentrado.id)">
                                         <i class="bi bi-graph-up-arrow"></i> Ver
                                     </button>
                                 </td>
