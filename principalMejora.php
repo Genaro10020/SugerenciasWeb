@@ -118,8 +118,13 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                     </div>
                 </div>
 
-                            <!-- contenido principal gonher-->
-                            <span class="badge bg-light text-dark col-12 d-flex justify-content-center align-items-center">Implementación y validación de impactos de sugerencias:</span>
+                <!-- contenido principal gonher-->
+                <div class="text-center">
+                    <span class="pm-subtitulo-barra">
+                        <i class="bi bi-kanban-fill text-danger"></i>
+                        Implementación y validación de impactos de sugerencias
+                    </span>
+                </div>
                             <div class="text-center d-flex col-12 pt-1">
                                 <div class="col-2 text-start"> <!-- d-flex   style=" padding-top:10px; padding-left:10px;"-->
                                     <div class="form-check form-switch" v-if="bandera_paginacion == true" > <!-- -->
