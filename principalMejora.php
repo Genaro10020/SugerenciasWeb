@@ -292,14 +292,24 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
         <!--CUERPO-->
         <main class="cuerpo-mejora" >
             <!--////////////////////////////////////////////////////////PRINCIPAL MEJORA-->
-                   <div v-if="ventana=='principalMejora'" v-cloak>
-                            <!--cinta apartado-->
-                            <div class="row justify-content-center align-items-start ">
-                                <div class="cintilla col-12 text-center">
-                                <b> PRINCIPAL MEJORA </b>
-                                </div>
-                            </div>
-                            <!--fin cinta apartado-->
+            <div v-if="ventana=='principalMejora'" v-cloak>
+                <!--cinta apartado-->
+                <div class="cintilla-wrapper">
+                    <div class="cintilla">
+                        <div class="cintilla-titulo-grupo">
+                            <span class="cintilla-icono">
+                                <i class="bi bi-speedometer2"></i>
+                            </span>
+                            <h2 class="cintilla-texto">PRINCIPAL MEJORA</h2>
+                        </div>
+
+                        <span class="cintilla-usuario-pill">
+                            <i class="bi bi-person-circle"></i>
+                            Administrador: <?php echo $_SESSION["nombre"]; ?>
+                        </span>
+                    </div>
+                </div>
+
                             <!-- contenido principal gonher-->
                             <span class="badge bg-light text-dark col-12 d-flex justify-content-center align-items-center">Implementación y validación de impactos de sugerencias:</span>
                             <div class="text-center d-flex col-12 pt-1">
