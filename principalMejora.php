@@ -288,8 +288,9 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                 </button>
             </div>
         </nav>
-                 <!--CUERPO-->
-            <div class="row cuerpo_principal" style="min-height:76vh" >
+
+        <!--CUERPO-->
+        <main class="cuerpo-mejora" >
             <!--////////////////////////////////////////////////////////PRINCIPAL MEJORA-->
                    <div v-if="ventana=='principalMejora'" v-cloak>
                             <!--cinta apartado-->
