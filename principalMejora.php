@@ -231,10 +231,10 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                 </div>
 
                 <div class="concentrado-table-wrapper">
-                    <table class="tabla-concentrado">
+                    <table class="tabla-concentrado tabla-pm-compacta">
                         <thead>
                             <tr>
-                                <th scope="col" class="col-sticky-acciones" style="min-width: 75px;">#</th>
+                                <th scope="col" style="width: 48px;">#</th>
                                 <th scope="col">Plan de Trabajo</th>
                                 <th scope="col">Folio</th>
                                 <th scope="col">Nombre de Sugerencia</th>
@@ -265,7 +265,7 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                                     'pm-row-sin-impacto': concentrado.validacion_de_impacto === '' && concentrado.status === 'Implementada'
                                 }">
 
-                                <th scope="row" class="col-sticky-acciones text-center fw-bold text-white" style="min-width: 75px;">
+                                <th scope="row" class="text-center fw-bold text-white">
                                     {{ (arregloPosicionPagina * cantidad_p_pagina) + (index + 1) }}
                                 </th>
 
