@@ -265,18 +265,6 @@ body {
     background: rgb(137, 0, 0);
     color: white;
   }
-  .cintilla {
-    letter-spacing: 2px;
-    color: rgb(255, 255, 255);
-    /*text-shadow: 0px 1px 1px rgb(255, 255, 255);*/
-    font-family: "Goldman", cursive;
-    /*font-family: 'Koulen', cursive;*/
-    font-size: 14px;
-    background: rgb(137, 0, 0);
-    border-style: solid;
-    border-width: 2px 0px 2px 0px;
-    border-color: rgb(0, 0, 0);
-  }
   /*Concentrado sugerencias*/
   .boton-nuevo {
     background: rgb(31, 134, 74);
