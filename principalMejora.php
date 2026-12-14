@@ -3581,6 +3581,12 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
             }
         },
         computed: {
+            impactosDeSugerenciaSeleccionada() {
+                if (!this.idImpactoSeleccionado) return [];
+                return (this.concentrado_sugerencias_pendiente_impacto || []).filter(
+                    item => String(item.id) === String(this.idImpactoSeleccionado)
+                );
+            },
             premiosSolicitadosFiltrados() {
                 const lista = this.concentrado_status_premios || [];
                 const term = this.busquedaPremiosSolicitados.trim().toLowerCase();
