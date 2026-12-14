@@ -839,91 +839,96 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                     </div>
                 </div>
 
-                       
-                       <div class="modal fade" id="modalImpactoCualitativo" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true"><!--modal impacto cualitativo-->
-                                <div class="modal-dialog modal-lg modal-dialog-centered">
-                                    <div class="modal-content">
-                                    <div class="modal-header">
-                                        <h5 class="modal-title" id="exampleModalLabel"  style="font-size:.9em;">Formulario <b>(Impacto Cualitativo).</b></h5>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                    </div>
-                                    <div class="modal-body">
-                                    <div class="row" v-for="concentrado in concentrado_sugerencias" >
-                                                  <div v-show="concentrado.id==id_concentrado" style=" font-size:.8em;">
-                                                                    <div class="row mb-2">
-                                                                        <span class="badge bg-secondary text-light"> Validación de Implementación de Sugerencia FOLIO: {{folio}}</span>
-                                                                    </div>
-                                                                    <div class="row">
-                                                                            <div class="col-12 col-sm-6">
-                                                                                        <div>
-                                                                                                <label><b>Impacto Primario: </b> {{concentrado.impacto_primario}}</label><br>
-                                                                                                <label><b>Impacto Secundario: </b> {{concentrado.impacto_secundario}}</label><br>
-                                                                                                <label><b>Tipo de Desperdicio:</b> {{concentrado.tipo_de_desperdicio}}</label><br>
-                                                                                                <label><b>Objetivos de Calidad y M.A:</b> {{concentrado.objetivo_de_calidad_ma}}</label><br>
-                                                                                        </div>
-                                                                            </div>
-                                                                            <div class="col-12 col-sm-6 d-flex justify-content-center">
-                                                                                                <!-- Mostrando los archivos nuevos y cargados de PPT-->
-                                                                                            <div v-show="fileppt.length>0 && cual_documento=='ppt'" >
-                                                                                                    <div v-for= "(fileppts,index) in fileppt">
-                                                                                            
-                                                                                                            <span class="badge bg-secondary">Descargar Presentacion </span><br>
-                                                                                                                <!--<div class="col-12 col-md-12">
-                                                                                                                    <button type="button" class="btn btn-danger" @click="eliminarDocumento(fileppts)" >Eliminar</button>
-                                                                                                                </div>-->
-                                                                                                                <div class="mb-5">
-                                                                                                                    <a :href="fileppts" download="Presentacion.pptx">
-                                                                                                                        <img src="img/descargar_ppt.png" style="width:100px; height:100px;"></img>
-                                                                                                                    </a>
-                                                                                                                </div>
-                                                                                                        
-                                                                                                    </div>
-                                                                                            </div>
-                                                                            </div>
-                                                                    </div>
-                                                                    <div class="bg-light p-3 border rounded">
-                                                                        <form @submit.prevent="guardarImpactoCualitativo">
-                                                                                <div class="row">
-                                                                                        <div class="col-12">
-                                                                                            <label>Impacto cualitativo:</label>
-                                                                                            <textarea v-model="impacto_cualitativo" type="text" class="form-control" style="font-size:.8em;" required disabled></textarea>
-                                                                                        </div>
-                                                                                </div>
-                                                                                <div class="row">
-                                                                                        <div class="col-12 col-sm-5">
-                                                                                            <label>Tipo de impacto:</label>
-                                                                                            <select v-model="tipo_impacto" class=" form-control" style="font-size:.8em" required>
-                                                                                                        <option value="" disabled>Seleccione una opción..</option>
-                                                                                                        <option value="Bajo">Bajo</option>
-                                                                                                        <option value="Medio">Medio</option>
-                                                                                                        <option value="Alto">Alto</option>
-                                                                                            </select>
-                                                                                        </div>
-                                                                                </div>
-                                                                                <div class="row">
-                                                                                        <div class="col-12 col-sm-3">
-                                                                                            <label>Puntos Asignados</label>
-                                                                                            <input v-model="puntos_asignados_cualitativos" type="number" min="0" class=" form-control" style="font-size:.8em" required/>
-                                                                                        </div>
-                                                                                </div>
-                                                                                <div class="d-flex justify-content-center">
-                                                                                        <div class="col-12 col-sm-3 text-center">  
-                                                                                                <button class="btn btn-success" type="submit" style=" font-size:1em">Guardar</button>
-                                                                                        </div>
-                                                                                </div>
-                                                                        </form>
-                                                                    </div>
-                                                   </div>
-                                        </div>
-                                           
+                <!-- MODAL IMPACTO CUALITATIVO -->
+                <div class="modal fade" id="modalImpactoCualitativo" tabindex="-1" aria-labelledby="tituloModalCualitativo" aria-hidden="true">
+                    <div class="modal-dialog modal-lg modal-dialog-centered">
+                        <div class="modal-content modal-concentrado-box">
+                            <div class="modal-concentrado-header">
+                                <h6 class="modal-concentrado-title" id="tituloModalCualitativo">
+                                    <i class="bi bi-clipboard-check"></i> Validación de Impacto Cualitativo · Folio: {{ folio }}
+                                </h6>
+                                <button type="button" class="btn-cerrar-modal" data-bs-dismiss="modal" aria-label="Close">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                            </div>
 
-                                    </div>
-                                    <div class="modal-footer">
-                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-                                    </div>
+                            <div class="modal-concentrado-body">
+                                <div v-for="concentrado in concentrado_sugerencias" :key="concentrado.id">
+                                    <div v-show="concentrado.id == id_concentrado">
+                                        <div class="pm-impacto-top">
+                                            <div class="pm-resumen-grid m-0">
+                                                <div class="pm-resumen-card">
+                                                    <span class="pm-resumen-label">Impacto Primario</span>
+                                                    <span class="pm-resumen-valor">{{ concentrado.impacto_primario || '-' }}</span>
+                                                </div>
+                                                <div class="pm-resumen-card">
+                                                    <span class="pm-resumen-label">Impacto Secundario</span>
+                                                    <span class="pm-resumen-valor">{{ concentrado.impacto_secundario || '-' }}</span>
+                                                </div>
+                                                <div class="pm-resumen-card">
+                                                    <span class="pm-resumen-label">Tipo de Desperdicio</span>
+                                                    <span class="pm-resumen-valor">{{ concentrado.tipo_de_desperdicio || '-' }}</span>
+                                                </div>
+                                                <div class="pm-resumen-card">
+                                                    <span class="pm-resumen-label">Objetivos Calidad y M.A.</span>
+                                                    <span class="pm-resumen-valor">{{ concentrado.objetivo_de_calidad_ma || '-' }}</span>
+                                                </div>
+                                            </div>
+
+                                            <div class="pm-ppt-card" v-show="fileppt.length > 0 && cual_documento == 'ppt'">
+                                                <div v-for="(fileppts, index) in fileppt" :key="index">
+                                                    <span class="badge-concentrado badge-status-factibilidad mb-2">Presentación</span>
+                                                    <a :href="fileppts" download="Presentacion.pptx" class="d-block text-decoration-none">
+                                                        <img src="img/descargar_ppt.png" alt="PPT" style="width: 72px; height: 72px; object-fit: contain;">
+                                                        <span class="d-block mt-1 fw-semibold text-primary small">Descargar PPT</span>
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="pm-form-card">
+                                            <form @submit.prevent="guardarImpactoCualitativo">
+                                                <div class="pm-form-grid">
+                                                    <div class="pm-form-full">
+                                                        <label class="pm-form-label">Impacto Cualitativo:</label>
+                                                        <textarea v-model="impacto_cualitativo" class="modal-input pm-input-readonly" style="min-height: 85px;" required disabled></textarea>
+                                                    </div>
+
+                                                    <div>
+                                                        <label class="pm-form-label">Tipo de Impacto:</label>
+                                                        <select v-model="tipo_impacto" class="modal-input" required>
+                                                            <option value="" disabled>Seleccione una opción...</option>
+                                                            <option value="Bajo">Bajo</option>
+                                                            <option value="Medio">Medio</option>
+                                                            <option value="Alto">Alto</option>
+                                                        </select>
+                                                    </div>
+
+                                                    <div>
+                                                        <label class="pm-form-label">Puntos Asignados:</label>
+                                                        <input v-model="puntos_asignados_cualitativos" type="number" min="0" class="modal-input" required>
+                                                    </div>
+                                                </div>
+
+                                                <div class="text-center mt-4">
+                                                    <button class="btn-modal btn-modal-success" type="submit">
+                                                        <i class="bi bi-check-circle-fill"></i> Guardar Validación
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        </div>
                                     </div>
                                 </div>
-                       </div><!--Fin Modal cualitativo-->
+                            </div>
+
+                            <div class="modal-concentrado-footer">
+                                <button type="button" class="btn-modal btn-modal-neutral" data-bs-dismiss="modal">
+                                    Cerrar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
                        <div class="modal fade" id="modalImpactoSugerencia" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true"><!--modal impacto cualitativo-->
                                 <div class="modal-dialog modal-fullscreen modal-dialog-centered">
