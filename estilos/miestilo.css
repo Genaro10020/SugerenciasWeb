@@ -1615,3 +1615,141 @@ textarea.input-tabla {
   border: 1px solid #e2e8f0;
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
 }
+
+/* PRINCIPAL MEJORA */
+.tabla-concentrado.tabla-pm-compacta {
+  width: 100%;
+  table-layout: auto;
+}
+
+.tabla-concentrado.tabla-pm-compacta thead th {
+  white-space: normal;
+  line-height: 1.25;
+  padding: 11px 8px;
+  font-size: 0.71rem;
+  letter-spacing: 0.3px;
+}
+
+.tabla-concentrado.tabla-pm-compacta tbody td,
+.tabla-concentrado.tabla-pm-compacta tbody th {
+  padding: 10px 8px;
+  font-size: 0.78rem;
+  white-space: normal;
+}
+
+.tabla-concentrado.tabla-pm-compacta .celda-titulo-sugerencia {
+  min-width: 170px;
+  max-width: 320px;
+  width: 28%;
+}
+
+.tabla-concentrado.tabla-pm-compacta .acciones-cell-grupo {
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+/* Animación moderna para #modalTablaPlan (misma que #modal) */
+#modalTablaPlan.show {
+  animation: modalBackdropFade 0.25s ease-out;
+  backdrop-filter: blur(4px);
+  background-color: rgba(15, 23, 42, 0.45);
+}
+
+#modalTablaPlan.show .modal-dialog {
+  animation: modalSlideSpring 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Grid de resumen de la sugerencia dentro del Modal de Actividades */
+.pm-resumen-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.pm-resumen-card {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 10px 14px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+}
+
+.pm-resumen-card-full {
+  grid-column: 1 / -1;
+}
+
+.pm-resumen-label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #64748b;
+  margin-bottom: 3px;
+}
+
+.pm-resumen-valor {
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: #0f172a;
+  line-height: 1.4;
+}
+
+.pm-analista-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background-color: #fff1f2;
+  border: 1px solid #fecdd3;
+  border-radius: 10px;
+  padding: 9px 14px;
+  margin-bottom: 16px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #890000;
+}
+
+/* Caja de motivo de rechazo y botones de dictamen */
+.pm-dictamen-box {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 16px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.pm-dictamen-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+@media (max-width: 1366px) {
+  .tabla-concentrado.tabla-pm-compacta thead th {
+    padding: 9px 6px;
+    font-size: 0.68rem;
+  }
+
+  .tabla-concentrado.tabla-pm-compacta tbody td,
+  .tabla-concentrado.tabla-pm-compacta tbody th {
+    padding: 8px 6px;
+    font-size: 0.75rem;
+  }
+
+  .btn-pm-plan {
+    padding: 5px 9px;
+    font-size: 0.72rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .pm-resumen-grid {
+    grid-template-columns: 1fr;
+  }
+}
