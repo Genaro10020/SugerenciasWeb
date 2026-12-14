@@ -339,7 +339,7 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                                     <span v-if="concentrado.cumplimiento == 100" class="badge-concentrado badge-status-implementacion">
                                         {{ concentrado.cumplimiento }}%
                                     </span>
-                                    <span v-else-if="concentrado.cumplimiento == 99" class="badge-concentrado" style="background-color: #fef3c7; color: #b45309; border: 1px solid #fde68a;">
+                                    <span v-else-if="concentrado.cumplimiento == 99" class="badge-concentrado badge-status-entrega">
                                         {{ concentrado.cumplimiento }}%
                                     </span>
                                     <span v-else class="badge-concentrado badge-status-default">
@@ -419,6 +419,7 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                             </tr>
                         </tbody>
                     </table>
+
                     <div v-if="loanding === true" class="d-flex justify-content-center align-items-center py-5 w-100">
                         <img src="img/loading.gif" alt="Cargando...">
                     </div>
