@@ -288,7 +288,6 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                 </button>
             </div>
         </nav>
-            <div style=" font-size: 15px;"><b> <?php echo $_SESSION['nombre']; ?></b></div>
                  <!--CUERPO-->
             <div class="row cuerpo_principal" style="min-height:76vh" >
             <!--////////////////////////////////////////////////////////PRINCIPAL MEJORA-->
