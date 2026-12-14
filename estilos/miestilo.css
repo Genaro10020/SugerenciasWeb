@@ -12,6 +12,29 @@
   --sombra-md: 0 8px 24px rgba(15, 23, 42, 0.08);
 }
 
+body {
+  background-color: var(--fondo-pagina);
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  color: var(--texto-medio);
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}
+
+#app.container-fluid {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding-left: 0;
+  padding-right: 0;
+  overflow-x: hidden;
+}
+
 /*PRINCIPAL MEJORA*/
 /* Small devices (landscape phones, 576px and up)***************************************/
 @media (min-width: 0px) {
