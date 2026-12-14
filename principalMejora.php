@@ -248,36 +248,46 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"]=="Admin"){
                 <img src="img/logo_opex.jpg" alt="Logo OPEX">
             </div>
         </header>
-             <!--BARRA MENÚ-->
-            <div class="row" style="height:4vh">
-                <div class="d-flex justify-content-center text-white align-items-center" >
-               
-                    <button class="opciones mx-lg-2 rounded-3 " @click="mostrar('principalMejora'),acomodarSugerencias()"  v-bind:class="{pintarUno}" >
-                        Principal Mejora
-                    </button> 
-                    <!-- <button class="opciones mx-lg-2 rounded-3 " @click="mostrar('planesDeTrabajo')"  v-bind:class="{pintarDos}" >
-                        Planes de Trabajo
-                    </button> --> 
-                    <button class="opciones  mx-lg-2 rounded-3" @click="mostrar('concentrado'),consultado_concentrado()" v-bind:class="{pintarTres}">
-                        Concentrado de sugerencias
-                    </button>  
-                    <button class="opciones  mx-lg-2  rounded-3" @click="mostrar('premios')" v-bind:class="{pintarCuatro}">
-                        Administración de Premios
-                    </button>
-                    <button class="opciones  mx-lg-2  rounded-3" @click="mostrar('retos')" v-bind:class="{pintarCinco}">
-                        Administración de Retos
-                    </button>
-                    <button class="opciones   mx-lg-2 rounded-3" @click="mostrar('configuracion')" v-bind:class="{pintarSeis}">
-                        Configuración
-                    </button>
-                    <button class="opciones   mx-lg-2 rounded-3" @click="mostrar('solicitados')" v-bind:class="{pintarSiete}">
-                        Premios Solicitados
-                    </button>
-                    <button class="opciones   mx-lg-2 rounded-3" @click="mostrar('colaboradores')" v-bind:class="{pintarOcho}">
-                        Colaborador
-                    </button>
-                </div>               
+
+        <!--BARRA MENÚ-->
+        <nav class="nav-mejora-bar" aria-label="Navegación principal adminstrador">
+            <div class="nav-mejora-grupo">
+                <button type="button" class="opciones" @click="mostrar('principalMejora'), acomodarSugerencias()" v-bind:class="{ pintarUno }">
+                    <i class="bi bi-speedometer2"></i>
+                    <span>Principal Mejora</span>
+                </button>
+
+                <button type="button" class="opciones" @click="mostrar('concentrado'), consultado_concentrado()" v-bind:class="{ pintarTres }">
+                    <i class="bi bi-table"></i>
+                    <span>Concentrado de Sugerencias</span>
+                </button>
+
+                <button type="button" class="opciones" @click="mostrar('premios')" v-bind:class="{ pintarCuatro }">
+                    <i class="bi bi-trophy"></i>
+                    <span>Administración de Premios</span>
+                </button>
+
+                <button type="button" class="opciones" @click="mostrar('retos')" v-bind:class="{ pintarCinco }">
+                    <i class="bi bi-bullseye"></i>
+                    <span>Administración de Retos</span>
+                </button>
+
+                <button type="button" class="opciones" @click="mostrar('configuracion')" v-bind:class="{ pintarSeis }">
+                    <i class="bi bi-gear"></i>
+                    <span>Configuración</span>
+                </button>
+
+                <button type="button" class="opciones" @click="mostrar('solicitados')" v-bind:class="{ pintarSiete }">
+                    <i class="bi bi-gift"></i>
+                    <span>Premios Solicitados</span>
+                </button>
+
+                <button type="button" class="opciones" @click="mostrar('colaboradores')" v-bind:class="{ pintarOcho }">
+                    <i class="bi bi-people"></i>
+                    <span>Colaborador</span>
+                </button>
             </div>
+        </nav>
             <div style=" font-size: 15px;"><b> <?php echo $_SESSION['nombre']; ?></b></div>
                  <!--CUERPO-->
             <div class="row cuerpo_principal" style="min-height:76vh" >
