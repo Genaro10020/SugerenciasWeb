@@ -565,24 +565,27 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Admin") {
                   </div>
 
                   <div class="pm-dictamen-box">
-                    <label class="fw-semibold text-secondary mb-2 d-block" style="font-size: 0.85rem;">
-                      <i class="bi bi-chat-square-text me-1 text-danger"></i>
-                      Observaciones / Motivo de rechazo del plan:
-                    </label>
-                    <textarea
-                      class="modal-input"
-                      style="min-height: 90px; resize: vertical;"
-                      v-model="motivo_rechazo_plan"
-                      :placeholder="!datos_sugerencia.motivo_rechazo_plan ? 'Si va a rechazar el plan, escriba aquí el motivo del rechazo...' : ''"
-                      :disabled="!!datos_sugerencia.motivo_rechazo_plan">
-                                    </textarea>
+                    <div v-if="mostrarMotivoRechazoPlan || !!datos_sugerencia.motivo_rechazo_plan" class="mb-3">
+                      <label class="fw-semibold text-secondary mb-2 d-block" style="font-size: 0.85rem;">
+                        <i class="bi bi-chat-square-text me-1 text-danger"></i>
+                        Observaciones / Motivo de rechazo del plan:
+                      </label>
+                      <textarea
+                        ref="textareaMotivoRechazoPlan"
+                        class="modal-input"
+                        style="min-height: 90px; resize: vertical;"
+                        v-model="motivo_rechazo_plan"
+                        :placeholder="!datos_sugerencia.motivo_rechazo_plan ? 'Escriba aquí el motivo del rechazo...' : ''"
+                        :disabled="!!datos_sugerencia.motivo_rechazo_plan">
+                      </textarea>
+                    </div>
 
                     <div class="pm-dictamen-acciones">
                       <button type="button" class="btn-modal btn-modal-success" @click="actualizarVoBoPlan('Aceptado')">
                         <i class="bi bi-check-circle-fill"></i> Aceptar Plan
                       </button>
-                      <button type="button" class="btn-modal btn-modal-danger" @click="actualizarVoBoPlan('Rechazado')">
-                        <i class="bi bi-x-circle-fill"></i> Rechazar Plan
+                      <button type="button" class="btn-modal btn-modal-danger" @click="manejarRechazoPlan()">
+                        <i class="bi bi-x-circle-fill"></i> {{ mostrarMotivoRechazoPlan ? 'Confirmar Rechazo' : 'Rechazar Plan' }}
                       </button>
                     </div>
                   </div>
@@ -3488,6 +3491,8 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Admin") {
             selector_planta_colaborador: '',
             selector_baja_colaborador: '',
             motivo_rechazo_plan: '',
+            mostrarMotivoRechazoPlan: false,
+            modalTablaPlan: '',
             modalTablaPlan: '',
             //*Variables Planes de Trabajo*/
             loanding: true,
@@ -3951,15 +3956,17 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Admin") {
           },
 
           datosSugerencia(id) {
+            this.mostrarMotivoRechazoPlan = false;
+            this.motivo_rechazo_plan = '';
             axios.post("cunsultar_datos_sugerencia.php", {
               id_concentrado: id
             }).then(response => {
               this.modalTablaPlan.show();
-              console.log(this.datos_sugerencia = response.data)
-              this.motivo_rechazo_plan = response.data.motivo_rechazo_plan
+              this.datos_sugerencia = response.data;
+              this.motivo_rechazo_plan = response.data.motivo_rechazo_plan || '';
             }).catch(error => {
-              console.log(error)
-            })
+              console.log(error);
+            });
           },
 
           buscadorSugerencia() {
@@ -4140,6 +4147,18 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Admin") {
             }).catch(error => {
               console.log(error)
             })
+          },
+          manejarRechazoPlan() {
+            if (!this.mostrarMotivoRechazoPlan && !this.datos_sugerencia.motivo_rechazo_plan) {
+              this.mostrarMotivoRechazoPlan = true;
+              this.$nextTick(() => {
+                if (this.$refs.textareaMotivoRechazoPlan) {
+                  this.$refs.textareaMotivoRechazoPlan.focus();
+                }
+              });
+              return;
+            }
+            this.actualizarVoBoPlan('Rechazado');
           },
           actualizarVoBoPlan(aceptado_rechazado) {
             if (aceptado_rechazado === 'Rechazado' && this.motivo_rechazo_plan.trim() === '') {
