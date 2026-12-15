@@ -3443,6 +3443,11 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Admin") {
               );
             });
           },
+          cambiarTabConfiguracion(tipo) {
+            this.tabActual = tipo;
+            this.id_update = 0;
+            this.bandera_editar_user = false;
+          },
           impactosDeSugerenciaSeleccionada() {
             if (!this.idImpactoSeleccionado) return [];
             return (this.concentrado_sugerencias_pendiente_impacto || []).filter(
