@@ -5154,45 +5154,50 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Admin") {
               var_tipo_usuario: this.var_tipo_usuario,
               accion: 'guardar'
             }).then(response => {
-              console.log(response.data);
               if (response.data == 'Bien') {
-                this.nuevo_usuario = ''
-                this.nuevo_password = ''
-                this.nuevo_nombre = ''
-                this.nuevo_correo = ''
-                this.nuevo_departamento = ''
-                this.var_tipo_usuario = ''
-                alert("Usuario dado de alta con Éxito.")
-                this.consulta_lista_usuarios_y_analistas_factibilidad()
-                this.consultar_usuarios()
+                this.nuevo_usuario = '';
+                this.nuevo_password = '';
+                this.nuevo_nombre = '';
+                this.nuevo_correo = '';
+                this.analista_planta = '';
+                this.analista_area = '';
+                this.analista_subarea = '';
+                this.nuevo_departamento = '';
+                this.var_tipo_usuario = '';
+
+                const btnCerrar = document.getElementById('btnCerrarModalAltaUsuario');
+                if (btnCerrar) btnCerrar.click();
+
+                Swal.fire('¡Guardado!', 'Usuario dado de alta con éxito.', 'success');
+                this.consulta_lista_usuarios_y_analistas_factibilidad();
+                this.consultar_usuarios();
               } else {
-                alert("Algo salio mal.")
+                Swal.fire('Error', 'No se pudo dar de alta al usuario.', 'error');
               }
-            })
+            });
           },
           consultar_usuarios() {
             axios.post('consulta_usuarios.php', {}).then(response => {
               this.array_usuarios = response.data
             })
           },
-          editarUsuarios(bandera, index) {
 
-            this.id_update = index
-            if (bandera == 1) {
-              this.bandera_editar_user = true
-              this.u_user = this.array_usuarios[index - 1].user
-              this.u_password = this.array_usuarios[index - 1].password
-              this.u_email = this.array_usuarios[index - 1].email
-              this.u_nombre = this.array_usuarios[index - 1].nombre
-              this.u_planta = this.array_usuarios[index - 1].planta
-              this.u_area = this.array_usuarios[index - 1].area
-              this.u_subarea = this.array_usuarios[index - 1].subarea
-              this.u_departamento = this.array_usuarios[index - 1].departamento
-              this.u_tipo = this.array_usuarios[index - 1].tipo
-
-            }
-            if (bandera == 0) {
-              this.bandera_editar_user = false
+          editarUsuarios(bandera, usuarioObj) {
+            if (bandera === 1 && usuarioObj) {
+              this.id_update = usuarioObj.id;
+              this.bandera_editar_user = true;
+              this.u_user = usuarioObj.user;
+              this.u_password = usuarioObj.password;
+              this.u_email = usuarioObj.email;
+              this.u_nombre = usuarioObj.nombre;
+              this.u_planta = usuarioObj.planta;
+              this.u_area = usuarioObj.area;
+              this.u_subarea = usuarioObj.subarea;
+              this.u_departamento = usuarioObj.departamento;
+              this.u_tipo = usuarioObj.tipo;
+            } else {
+              this.id_update = 0;
+              this.bandera_editar_user = false;
             }
           },
           actualizar_admin_y_analista(id) {
