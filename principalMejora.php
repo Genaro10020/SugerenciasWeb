@@ -3902,6 +3902,37 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Admin") {
           }
         },
         computed: {
+          retosFiltrados() {
+            const lista = this.concentrado_retos || [];
+            const term = this.busquedaRetos.trim().toLowerCase();
+
+            return lista.filter(r => {
+              if (this.filtroStatusReto !== 'Todos' && r.status_reto !== this.filtroStatusReto) {
+                return false;
+              }
+              if (!term) return true;
+
+              const folio = (r.folio_reto || '').toLowerCase();
+              const titulo = (r.titulo_reto || '').toLowerCase();
+              const descripcion = (r.descripcion_reto || '').toLowerCase();
+              const responsable = (r.responsable_reto || '').toLowerCase();
+              const planta = (r.planta_reto || '').toLowerCase();
+              const area = (r.area_reto || '').toLowerCase();
+              const subarea = (r.subarea_reto || '').toLowerCase();
+              const status = (r.status_reto || '').toLowerCase();
+
+              return (
+                folio.includes(term) ||
+                titulo.includes(term) ||
+                descripcion.includes(term) ||
+                responsable.includes(term) ||
+                planta.includes(term) ||
+                area.includes(term) ||
+                subarea.includes(term) ||
+                status.includes(term)
+              );
+            });
+          },
           usuariosFiltradosConfiguracion() {
             const lista = this.array_usuarios || [];
             const term = this.busquedaUsuarioConfig.trim().toLowerCase();
