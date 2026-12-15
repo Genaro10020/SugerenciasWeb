@@ -4175,7 +4175,6 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Admin") {
               this.pintarOcho = false;
             }
           },
-
           /*METODOS PRINCIPAL MEJORA*/
           inicializandoModal() {
             this.modalTablaPlan = new bootstrap.Modal(document.getElementById("modalTablaPlan"), );
@@ -5536,18 +5535,49 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Admin") {
 
           },
           /*METOS ADMINISTRACION DE RETOS */
+          cambiarFiltroStatusReto(est) {
+            this.filtroStatusReto = est;
+            this.actualizar_reto = 0;
+            this.bandera_editar = false;
+          },
+          contarRetosPorStatus(est) {
+            const lista = this.concentrado_retos || [];
+
+            if (est === 'Todos') return lista.length;
+
+            return lista.filter(r => r.status_reto === est).length;
+          },
+          abrirModalNuevoReto() {
+            this.titulo_del_reto = '';
+            this.descripcion_del_reto = '';
+            this.responsable_del_reto = '';
+            this.planta_en_reto = '';
+            this.area_en_reto = '';
+            this.subarea_en_reto = '';
+            this.folio_del_reto = '';
+          },
           consultaConcentradoRetos() {
-            axios.post("consulta_concentrado_retos.php", {}).then(response => {
-              this.concentrado_retos = response.data
-            }).catch(error => {
-
-            })
-
+            this.loanding = true;
+            axios.post("consulta_concentrado_retos.php", {})
+              .then(response => {
+                this.concentrado_retos = response.data || [];
+              })
+              .catch(error => {
+                console.log(error);
+              })
+              .finally(() => {
+                this.loanding = false;
+              });
           },
           agregarReto(guardar) {
-            if (this.titulo_del_reto != '' || this.descripcion_del_reto != '' || this.responsable_del_reto != '' ||
-              this.planta_en_reto != '' || this.area_en_reto != '' || this.subarea_en_reto != '') {
-
+            if (
+              this.titulo_del_reto.trim() !== '' &&
+              this.descripcion_del_reto.trim() !== '' &&
+              this.responsable_del_reto !== '' &&
+              this.planta_en_reto !== '' &&
+              this.area_en_reto !== '' &&
+              this.subarea_en_reto !== ''
+            ) {
               axios.post("guardar_actualizar_reto.php", {
                 guardar_o_actualizar: guardar,
                 titulo_del_reto: this.titulo_del_reto,
@@ -5558,27 +5588,22 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Admin") {
                 subarea_en_reto: this.subarea_en_reto,
                 folio_del_reto: this.folio_del_reto
               }).then(response => {
-                console.log()
                 if (response.data == true) {
-                  this.titulo_del_reto = ''
-                  this.descripcion_del_reto = ''
-                  this.responsable_del_reto = ''
-                  this.planta_en_reto = ''
-                  this.area_en_reto = ''
-                  this.subarea_en_reto = ''
-                  this.folio_del_reto = ''
-                  this.consultaConcentradoRetos()
+                  this.abrirModalNuevoReto();
+                  const btnCerrar = document.getElementById('btnCerrarModalNuevoReto');
+                  if (btnCerrar) btnCerrar.click();
+
+                  Swal.fire('¡Guardado!', 'El reto se registró correctamente.', 'success');
+                  this.consultaConcentradoRetos();
                 } else {
-                  alert("Salio mal al insertar datos del reto en BD.")
+                  Swal.fire('Error', 'No se pudo guardar el reto en la base de datos.', 'error');
                 }
-
               }).catch(error => {
-
-              })
-
-              //console.log("guardar")
+                console.log(error);
+                Swal.fire('Error', 'Ocurrió un problema de conexión.', 'error');
+              });
             } else {
-              alert("todos los campos con (*) son requeridos.")
+              Swal.fire('Campos requeridos', 'Todos los campos marcados con (*) son obligatorios.', 'warning');
             }
           },
           generarFolio() {
@@ -5613,25 +5638,25 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Admin") {
               })
             }
           },
-          editaReto(index) {
-            if (index == 0) {
-              this.actualizar_reto = index
-              this.bandera_editar = false
-            } else if (index != 0) {
-              this.actualizar_reto = index
-              this.bandera_editar = true
-              this.act_status_reto = this.concentrado_retos[index - 1].status_reto
-              this.act_titulo_del_reto = this.concentrado_retos[index - 1].titulo_reto
-              this.act_descripcion_del_reto = this.concentrado_retos[index - 1].descripcion_reto
-              this.act_responsable_del_reto = this.concentrado_retos[index - 1].responsable_reto
-              this.act_planta_en_reto = this.concentrado_retos[index - 1].planta_reto
-              this.act_area_en_reto = this.concentrado_retos[index - 1].area_reto
-              this.act_subarea_en_reto = this.concentrado_retos[index - 1].subarea_reto
+          editaReto(retoObj) {
+            if (!retoObj) {
+              this.actualizar_reto = 0;
+              this.bandera_editar = false;
+            } else {
+              this.actualizar_reto = retoObj.id;
+              this.bandera_editar = true;
+              this.act_status_reto = retoObj.status_reto;
+              this.act_titulo_del_reto = retoObj.titulo_reto;
+              this.act_descripcion_del_reto = retoObj.descripcion_reto;
+              this.act_responsable_del_reto = retoObj.responsable_reto;
+              this.act_planta_en_reto = retoObj.planta_reto;
+              this.act_area_en_reto = retoObj.area_reto;
+              this.act_subarea_en_reto = retoObj.subarea_reto;
             }
-            //alert(index)
           },
 
-          guardarActualizacionReto(index, id_reto, actualizar) {
+
+          guardarActualizacionReto(id_reto, actualizar) {
             axios.post("guardar_actualizar_reto.php", {
               guardar_o_actualizar: actualizar,
               status_reto: this.act_status_reto,
@@ -5641,38 +5666,46 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Admin") {
               planta_en_reto: this.act_planta_en_reto,
               area_en_reto: this.act_area_en_reto,
               subarea_en_reto: this.act_subarea_en_reto,
-              id_reto: id_reto,
-            }).then(response => {
-              console.log(response.data)
-              if (response.data == true) {
-                this.actualizar_reto = 0
-                this.bandera_editar = false
-                this.consultaConcentradoRetos()
-              } else {
-                alert("Salio mal al insertar datos del reto en BD.")
-              }
-
-            }).catch(error => {
-
-            })
-          },
-          eliminarReto(id_reto) {
-            if (!confirm('Esta seguro de eliminar este reto')) return
-            axios.post("eliminar_reto.php", {
               id_reto: id_reto
             }).then(response => {
-              if (response.data == "si") {
-                this.consultaConcentradoRetos()
-                alert("Reto Eliminado con Éxito")
-              } else if (response.data == "No Eliminado") {
-                alert("Algo no salio bien no se logro Eliminar.")
+              if (response.data == true) {
+                this.actualizar_reto = 0;
+                this.bandera_editar = false;
+                this.consultaConcentradoRetos();
+                Swal.fire('¡Actualizado!', 'Los cambios del reto fueron guardados.', 'success');
               } else {
-                alert("Error al eliminar el Documento.")
+                Swal.fire('Error', 'No se pudo actualizar el reto.', 'error');
               }
-
             }).catch(error => {
-
-            })
+              console.log(error);
+            });
+          },
+          eliminarReto(id_reto) {
+            Swal.fire({
+              title: '¿Eliminar reto?',
+              text: 'Esta acción eliminará el reto seleccionado de forma permanente.',
+              icon: 'warning',
+              showCancelButton: true,
+              confirmButtonColor: '#b50000',
+              cancelButtonColor: '#6c757d',
+              confirmButtonText: 'Sí, eliminar',
+              cancelButtonText: 'Cancelar'
+            }).then((result) => {
+              if (result.isConfirmed) {
+                axios.post("eliminar_reto.php", {
+                  id_reto: id_reto
+                }).then(response => {
+                  if (response.data == "si") {
+                    this.consultaConcentradoRetos();
+                    Swal.fire('¡Eliminado!', 'El reto ha sido eliminado con éxito.', 'success');
+                  } else {
+                    Swal.fire('Error', 'No se logró eliminar el reto.', 'error');
+                  }
+                }).catch(error => {
+                  console.log(error);
+                });
+              }
+            });
           },
 
           /*METODOS DE CONFIGURACION*/
