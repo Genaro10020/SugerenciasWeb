@@ -2369,17 +2369,14 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Admin") {
           <div class="concentrado-toolbar">
             <div class="tabs-configuracion">
               <button
-                v-for="est in ['Todos', 'Activo', 'Cerrado', 'Inactivo']"
+                v-for="est in ['Todos']"
                 :key="est"
                 type="button"
                 class="tab-configuracion"
                 :class="{ active: filtroStatusReto === est }"
                 @click="cambiarFiltroStatusReto(est)">
                 <i class="bi" :class="{
-                  'bi-grid-fill': est === 'Todos',
-                  'bi-lightning-charge-fill': est === 'Activo',
-                  'bi-check-circle-fill': est === 'Cerrado',
-                  'bi-pause-circle-fill': est === 'Inactivo'
+                  'bi-grid-fill': est === 'Todos'                  
                 }"></i>
                 <span>{{ est === 'Todos' ? 'Todos' : est + 's' }}</span>
                 <span class="tab-contador">{{ contarRetosPorStatus(est) }}</span>
