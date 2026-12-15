@@ -3713,7 +3713,7 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Admin") {
             return lista.filter(u => {
               if (u.tipo !== this.tabActual) return false;
               if (!this.mostrar_inactivos && u.status === 'no activo') return false;
-              if (!term) return false;
+              if (!term) return true;
 
               const user = String(u.user || '').toLowerCase();
               const nombre = (u.nombre || '').toLowerCase();
