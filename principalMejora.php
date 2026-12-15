@@ -3443,11 +3443,6 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Admin") {
               );
             });
           },
-          cambiarTabConfiguracion(tipo) {
-            this.tabActual = tipo;
-            this.id_update = 0;
-            this.bandera_editar_user = false;
-          },
           impactosDeSugerenciaSeleccionada() {
             if (!this.idImpactoSeleccionado) return [];
             return (this.concentrado_sugerencias_pendiente_impacto || []).filter(
@@ -3527,6 +3522,19 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Admin") {
 
         },
         methods: {
+          cambiarTabConfiguracion(tipo) {
+            this.tabActual = tipo;
+            this.id_update = 0;
+            this.bandera_editar_user = false;
+          },
+          contarUsuariosPorTipo(tipo) {
+            return (this.array_tipo_usuario || []).filter(u => {
+              if (u.tipo !== tipo) return false;
+              if (!this.mostrar_inactivos && u.status === 'no activo') return false;
+
+              return true;
+            }).length;
+          },
           filtrarConcentradoGlobal() {
             clearTimeout(this.timerBusquedaConcentrado);
             this.timerBusquedaConcentrado = setTimeout(() => {
