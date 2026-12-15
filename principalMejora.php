@@ -3635,6 +3635,8 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Admin") {
         data() {
           return {
             /*Variables Principal Mejora*/
+            filtroStatusReto: 'Todos',
+            actualizar_reto: 0,
             busquedaUsuarioConfig: '',
             tipoImportacionColaboradores: 'alta',
             busquedaColaborador: '',
