@@ -1931,3 +1931,95 @@ textarea.input-tabla {
     grid-template-columns: 1fr;
   }
 }
+
+/* CONFIGURACION */
+
+.tabs-configuracion {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  background-color: #f1f5f9;
+  padding: 5px;
+  border-radius: 11px;
+  border: 1px solid #e2e8f0;
+}
+
+.tab-configuracion {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 7px 15px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tab-configuracion:hover {
+  color: #b50000;
+  background-color: rgba(181, 0, 0, 0.06);
+}
+
+.tab-configuracion.active {
+  background: linear-gradient(135deg, #b50000 0%, #890000 100%);
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(181, 0, 0, 0.25);
+}
+
+.tab-contador {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background-color: rgba(15, 23, 42, 0.08);
+  color: inherit;
+}
+
+.tab-configuracion.active .tab-contador {
+  background-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.btn-baja-usuario {
+  background-color: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+.btn-alta-usuario {
+  background-color: #dcfce7;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+}
+
+#modalAltaUsuario.show {
+  animation: modalBackdropFade 0.25s ease-out;
+  backdrop-filter: blur(4px);
+  background-color: rgba(15, 23, 42, 0.45);
+}
+
+#modalAltaUsuario.show .modal-dialog {
+  animation: modalSlideSpring 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (max-width: 768px) {
+  .tabs-configuracion {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .tab-configuracion {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
