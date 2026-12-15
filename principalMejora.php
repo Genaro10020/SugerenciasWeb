@@ -267,7 +267,7 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Admin") {
                                     'pm-row-sin-impacto': concentrado.validacion_de_impacto === '' && concentrado.status === 'Implementada'
                                 }">
 
-                  <th scope="row" class="text-center fw-bold text-white">
+                  <th scope="row" class="text-center fw-bold text-black">
                     {{ (arregloPosicionPagina * cantidad_p_pagina) + (index + 1) }}
                   </th>
 
@@ -3819,10 +3819,9 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Admin") {
             this.bandera_editar_user = false;
           },
           contarUsuariosPorTipo(tipo) {
-            return (this.array_tipo_usuario || []).filter(u => {
+            return (this.array_usuarios || []).filter(u => {
               if (u.tipo !== tipo) return false;
               if (!this.mostrar_inactivos && u.status === 'no activo') return false;
-
               return true;
             }).length;
           },
