@@ -2023,3 +2023,24 @@ textarea.input-tabla {
     justify-content: center;
   }
 }
+
+/* ADMINISTRACION DE RETOS */
+
+#modalNuevoReto.show {
+  animation: modalBackdropFade 0.25s ease-out;
+  backdrop-filter: blur(4px);
+  background-color: rgba(15, 23, 42, 0.45);
+}
+
+.modalNuevoReto.show .modal-dialog {
+  animation: modalSlideSpring 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reto-preview-img {
+  max-width: 100%;
+  max-height: 460px;
+  object-fit: contain;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+}
