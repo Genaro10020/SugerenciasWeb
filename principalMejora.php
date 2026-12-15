@@ -2350,222 +2350,411 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Admin") {
         </div>
         <!--//////////////////////////////////////////////////////APARTADO ADMINISTRACION DE RETOS-->
         <div v-else-if="ventana=='retos'" v-cloak>
-          <div class="row justify-content-center align-items-start ">
-            <div class="cintilla col-12 text-center">
-              <b> ADMINISTRACIÓN DE RETOS</b>
+          <div class="cintilla-wrapper">
+            <div class="cintilla">
+              <div class="cintilla-titulo-grupo">
+                <span class="cintilla-icono">
+                  <i class="bi bi-bullseye"></i>
+                </span>
+                <h2 class="cintilla-texto">ADMINISTRACIÓN DE RETOS</h2>
+              </div>
+
+              <span class="cintilla-usuario-pill">
+                <i class="bi bi-flag-fill"></i>
+                Retos registrados: <b>{{ concentrado_retos.length }}</b>
+              </span>
             </div>
           </div>
 
-          <div class="row">
-            <div class="col-12"><!--Agregar reto-->
-              <div class="text-center mt-3">
-                <span class="badge bg-secondary">Agregar Reto</span>
-              </div>
-              <div class="div-scroll">
-                <table class="tablaMonitoreo-sugerencias table table-striped table-bordered ">
-                  <thead class="encabezado-tabla text-center text-light ">
-                    <tr>
-                      <th scope="col " class="sticky">Guardar<span class="badge bg-primary">*</span></th>
-                      <th scope="col">Título de Reto <span class="badge bg-primary">*</span></th>
-                      <th scope="col">Descripción del Reto <span class="badge bg-primary">*</span></th>
-                      <th scope="col">Responsable <span class="badge bg-primary">*</span></th>
-                      <th scope="col">Planta <span class="badge bg-primary">*</span></th>
-                      <th scope="col">Área <span class="badge bg-primary">*</span></th>
-                      <th scope="col">Subárea <span class="badge bg-primary">*</span></th>
-                      <th scope="col">Folio</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr v-show="bandera_editar==false" class=" text-center">
+          <div class="concentrado-toolbar">
+            <div class="tabs-configuracion">
+              <button
+                v-for="est in ['Todos', 'Activo', 'Cerrado', 'Inactivo']"
+                :key="est"
+                type="button"
+                class="tab-configuracion"
+                :class="{ active: filtroStatusReto === est }"
+                @click="cambiarFiltroStatusReto(est)">
+                <i class="bi" :class="{
+                  'bi-grid-fill': est === 'Todos',
+                  'bi-lightning-charge-fill': est === 'Activo',
+                  'bi-check-circle-fill': est === 'Cerrado',
+                  'bi-pause-circle-fill': est === 'Inactivo'
+                }"></i>
+                <span>{{ est === 'Todos' ? 'Todos' : est + 's' }}</span>
+                <span class="tab-contador">{{ contarRetosPorStatus(est) }}</span>
+              </button>
+            </div>
 
-                      <td class="align-middle sticky" style="  background: rgb(94, 94, 94);">
-                        <button type="submit" class="btn btn-primary" title="Guardar Reto" @click="agregarReto('Insertar')"><i class="bi bi-check-circle"></i></button>
-                      </td>
-                      <td>
-                        <textarea class="inputs-concentrado text-area" type="text" v-model="titulo_del_reto" required></textarea>
-                      </td>
-                      <td>
-                        <textarea class="inputs-concentrado text-area" type="text" v-model="descripcion_del_reto" required></textarea>
-                      </td>
-                      <td>
-                        <select class="inputs-concentrado" v-model="responsable_del_reto" required>
-                          <option value="" disabled>Seleccione analista..</option>
-                          <option v-for="analistas_factibilidad in lista_usuarios_y_analistas_factibilidad" :key="analistas_factibilidad.nombre" :value="analistas_factibilidad.nombre">{{analistas_factibilidad.nombre}}</option>
-                        </select>
-                      </td>
-                      <td>
-                        <select class="inputs-concentrado" @change="generarFolio()" v-model="planta_en_reto" required>
-                          <option value="" disabled>Seleccione la planta...</option>
-                          <option v-for="planta in lista_planta" :key="planta.planta" :value="planta.planta">{{planta.planta}}</option>
-                        </select>
-                      </td>
-                      <td>
-                        <select class="inputs-concentrado" @change="generarFolio()" v-model="area_en_reto" required>
-                          <option value="" disabled>Seleccione el área...</option>
-                          <option v-for="area in lista_area" :key="area.area" :value="area.area">{{area.area}}</option>
-                        </select>
-                      </td>
-                      <td>
-                        <select class="inputs-concentrado" v-model="subarea_en_reto" required>
-                          <option value="" disabled>Seleccione Subárea...</option>
-                          <option v-for="subarea in lista_subarea" :key="subarea.subarea" :value="subarea.subarea">{{subarea.subarea}}</option>
-                        </select>
-                      </td>
-                      <td>
-                        <input class="inputs-concentrado fw-bold" type="text" v-model="folio_del_reto" disabled></input>
-                      </td>
+            <div class="concentrado-buscador-box">
+              <i class="bi bi-search concentrado-buscador-icon"></i>
+              <input
+                type="text"
+                class="input-buscador-concentrado"
+                v-model="busquedaRetos"
+                placeholder="Buscar por folio, título, descripción, responsable, planta o área...">
+              <button
+                v-if="busquedaRetos !== ''"
+                type="button"
+                class="btn-limpiar-buscador"
+                title="Limpiar filtro"
+                @click="busquedaRetos = ''">
+                <i class="bi bi-x-lg"></i>
+              </button>
+            </div>
 
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div><!--Fin Agregar reto-->
-            <div class="col-12"><!--Reto Vigentes-->
-              <div class="text-center mt-3">
-                <span class="badge bg-secondary">Retos Vigentes</span>
-              </div>
-              <div class="div-scroll">
-                <table class="tablaMonitoreo-sugerencias table table-striped table-bordered ">
-                  <thead class="encabezado-tabla text-center text-light ">
-                    <tr>
-                      <th scope="col" class="sticky">Guardar </th>
-                      <th>No. #</th>
-                      <th scope="col">Reto </th>
-                      <th scope="col">Título</th>
-                      <th scope="col">Descripción</th>
-                      <th scope="col">Responsable </th>
-                      <th scope="col">Planta </th>
-                      <th scope="col">Área </th>
-                      <th scope="col">Subárea </th>
-                      <th scope="col">Ingreso</th>
-                      <th scope="col">Folio</th>
-                      <th scope="col">Eliminar</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr class=" text-center align-middle " v-for="(retos, index) in concentrado_retos">
-
-                      <td class="sticky" style=" background: rgb(194, 194, 194)">
-
-                        <button v-if="actualizar_reto==index+1" type="button" class="btn btn-danger me-2" title="Cancelar" @click="editaReto(0)"><i class="bi bi-x-circle"></i></button>
-                        <button v-show="bandera_editar==false" type="button" class="btn btn-warning me-2" title="Actualizar" @click="editaReto(index+1)"><i class="bi bi-pen"></i></button>
-                        <button v-show="bandera_editar==true" class="btn btn-primary me-2" title="Guardar Reto" @click="guardarActualizacionReto(0,retos.id,'Actualizar')"><i class="bi bi-check-circle"></i></button>
-                        <button v-if="retos.cantidad_img>0" type="button" class="btn btn-success  ms-2" title="Subir Imagen" @click="modal_subir_ver_documentos('Subir',retos.id,retos.folio_reto,'reto',retos.cantidad_img)"><i class="bi bi-paperclip">{{retos.cantidad_img}}</i></button>
-                        <button v-else type="button" class="btn btn-secondary " title="Subir Imagen" @click="modal_subir_ver_documentos('Subir',retos.id,retos.folio_reto,'reto',retos.cantidad_img)"><i class="bi bi-paperclip">{{retos.cantidad_img}}</i></button>
-                      </td>
-                      <td>
-                        <label><b>{{index+1 }}</b></label>
-                      </td>
-                      <td>
-                        <select v-if="actualizar_reto==index+1" class="inputs-concentrado" v-model="act_status_reto" required>
-                          <option v-for="tipo_status in tipo_status_reto" :value="tipo_status">{{tipo_status}}</option>
-                        </select>
-                        <label v-else>{{retos.status_reto}}</label>
-                      </td>
-                      <td>
-                        <textarea v-if="actualizar_reto==index+1" class="inputs-concentrado text-area" type="text" v-model="act_titulo_del_reto" required></textarea>
-                        <label v-else>{{retos.titulo_reto}}</label>
-                      </td>
-                      <td class="text-start">
-                        <textarea v-if="actualizar_reto==index+1" class="inputs-concentrado text-area" type="text" v-model="act_descripcion_del_reto" required></textarea>
-                        <label v-else>{{retos.descripcion_reto}}</label>
-                      </td>
-                      <td>
-                        <select v-if="actualizar_reto==index+1" class="inputs-concentrado" v-model="act_responsable_del_reto" required>
-                          <option value="" disabled>Seleccione analista..</option>
-                          <option v-for="analistas_factibilidad in lista_usuarios_y_analistas_factibilidad" :key="analistas_factibilidad.nombre" :value="analistas_factibilidad.nombre">{{analistas_factibilidad.nombre}}</option>
-                        </select>
-                        <label v-else>{{retos.responsable_reto}}</label>
-                      </td>
-                      <td>
-                        <!--<select v-if="actualizar_reto==index+1"  class="inputs-concentrado" v-model="act_planta_en_reto" required>
-                                                                            <option value=""  disabled>Seleccione la planta...</option>
-                                                                            <option @click="generarFolio()" v-for="planta in lista_planta" :key="planta.planta" :value="planta.planta">{{planta.planta}}</option>
-                                                                    </select>-->
-                        <label>{{retos.planta_reto}}</label>
-                      </td>
-                      <td>
-                        <!--<select v-if="actualizar_reto==index+1" class="inputs-concentrado" v-model="act_area_en_reto" required> 
-                                                                            <option value="" disabled>Seleccione el área...</option>
-                                                                            <option @click="generarFolio()" v-for="area in lista_area" :key="area.area" :value="area.area">{{area.area}}</option>
-                                                                    </select>-->
-                        <label>{{retos.area_reto}}</label>
-                      </td>
-                      <td>
-                        <select v-if="actualizar_reto==index+1" class="inputs-concentrado" v-model="act_subarea_en_reto" required>
-                          <option value="" disabled>Seleccione Subárea...</option>
-                          <option v-for="subarea in lista_subarea" :key="subarea.subarea" :value="subarea.subarea">{{subarea.subarea}}</option>
-                        </select>
-                        <label v-else>{{retos.subarea_reto}}</label>
-                      </td>
-                      <td>
-                        <label>{{retos.fecha}}</label>
-                      </td>
-                      <td>
-                        <label>{{retos.folio_reto}}</label>
-                      </td>
-                      <td>
-                        <button type="button" class="btn btn-danger" title="Eliminar" @click="eliminarReto(retos.id)"><i class="bi bi-trash"></button></i>
-                      </td>
-
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div><!--Fin Reto Vigentes-->
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <button
+                type="button"
+                class="btn-concentrado-nuevo"
+                @click="abrirModalNuevoReto"
+                data-bs-toggle="modal"
+                data-bs-target="#modalNuevoReto">
+                <i class="bi bi-plus-circle-fill"></i> Nuevo Reto
+              </button>
+            </div>
           </div>
 
-          <!--Inicio Modal subir imagen en retos-->
-          <!-- Modal Eliminar/Actualizar-->
-          <div class="modal fade" id="modal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered modal-xl">
-              <div class="modal-content">
-                <div class="modal-header">
-                  <h6 class="modal-title" id="exampleModalLabel">{{titulo_modal}} </h6>
-                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          <div class="concentrado-table-wrapper">
+            <table class="tabla-concentrado">
+              <thead>
+                <tr>
+                  <th scope="col" class="col-sticky-acciones">Acciones / Imagen</th>
+                  <th scope="col">#</th>
+                  <th scope="col">Estatus</th>
+                  <th scope="col">Folio</th>
+                  <th scope="col">Título del Reto</th>
+                  <th scope="col">Descripción</th>
+                  <th scope="col">Responsable</th>
+                  <th scope="col">Planta</th>
+                  <th scope="col">Área</th>
+                  <th scope="col">Subárea</th>
+                  <th scope="col">Fecha Ingreso</th>
+                </tr>
+              </thead>
+
+              <tbody v-if="loanding === false">
+                <tr v-if="retosFiltrados.length === 0">
+                  <td colspan="11" class="text-center py-5 text-muted">
+                    <i class="bi bi-bullseye fs-4 d-block mb-2 opacity-50"></i>
+                    No se encontraron retos<span v-if="busquedaRetos.trim() !== ''"> que coincidan con <b>"{{ busquedaRetos }}"</b></span>.
+                  </td>
+                </tr>
+
+                <tr v-for="(retos, index) in retosFiltrados" :key="retos.id || index">
+                  <td class="col-sticky-acciones">
+                    <div class="acciones-cell-grupo">
+                      <button
+                        v-if="actualizar_reto === retos.id"
+                        type="button"
+                        class="btn-accion-tabla btn-cancel"
+                        title="Cancelar"
+                        @click="editaReto(null)">
+                        <i class="bi bi-x-circle"></i>
+                      </button>
+
+                      <button
+                        v-if="actualizar_reto === retos.id"
+                        type="button"
+                        class="btn-accion-tabla btn-save"
+                        title="Guardar cambios"
+                        @click="guardarActualizacionReto(retos.id, 'Actualizar')">
+                        <i class="bi bi-check-circle"></i>
+                      </button>
+
+                      <button
+                        v-else-if="bandera_editar === false"
+                        type="button"
+                        class="btn-accion-tabla btn-edit"
+                        title="Editar reto"
+                        @click="editaReto(retos)">
+                        <i class="bi bi-pen"></i>
+                      </button>
+
+                      <button
+                        type="button"
+                        class="btn-accion-tabla"
+                        :class="retos.cantidad_img > 0 ? 'btn-clip-full' : 'btn-clip-empty'"
+                        title="Subir / Ver Imagen del Reto"
+                        @click="modal_subir_ver_documentos('Subir', retos.id, retos.folio_reto, 'reto', retos.cantidad_img)">
+                        <i class="bi bi-paperclip"></i> {{ retos.cantidad_img || 0 }}
+                      </button>
+
+                      <button
+                        type="button"
+                        class="btn-accion-tabla btn-baja-usuario"
+                        title="Eliminar reto"
+                        @click="eliminarReto(retos.id)">
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </div>
+                  </td>
+
+                  <th scope="row" class="text-center fw-bold text-secondary">
+                    {{ index + 1 }}
+                  </th>
+
+                  <td class="text-center">
+                    <select v-if="actualizar_reto === retos.id" class="input-tabla" v-model="act_status_reto" required>
+                      <option v-for="tipo_status in tipo_status_reto" :key="tipo_status" :value="tipo_status">
+                        {{ tipo_status }}
+                      </option>
+                    </select>
+                    <template v-else>
+                      <span v-if="retos.status_reto === 'Activo'" class="badge-concentrado badge-status-implementacion">
+                        <i class="bi bi-check-circle-fill me-1"></i> Activo
+                      </span>
+                      <span v-else-if="retos.status_reto === 'Cerrado'" class="badge-concentrado badge-status-factibilidad">
+                        <i class="bi bi-flag-fill me-1"></i> Cerrado
+                      </span>
+                      <span v-else class="badge-concentrado badge-status-cerrada">
+                        <i class="bi bi-pause-circle-fill me-1"></i> {{ retos.status_reto }}
+                      </span>
+                    </template>
+                  </td>
+
+                  <td class="text-center fw-semibold text-nowrap text-primary">
+                    {{ retos.folio_reto }}
+                  </td>
+
+                  <td class="celda-titulo-sugerencia">
+                    <textarea
+                      v-if="actualizar_reto === retos.id"
+                      class="input-tabla"
+                      v-model="act_titulo_del_reto"
+                      required></textarea>
+                    <span v-else>{{ retos.titulo_reto }}</span>
+                  </td>
+
+                  <td class="celda-text-largo">
+                    <textarea
+                      v-if="actualizar_reto === retos.id"
+                      class="input-tabla"
+                      v-model="act_descripcion_del_reto"
+                      required></textarea>
+                    <span v-else>{{ retos.descripcion_reto }}</span>
+                  </td>
+
+                  <td class="text-start fw-medium">
+                    <select v-if="actualizar_reto === retos.id" class="input-tabla" v-model="act_responsable_del_reto" required>
+                      <option value="" disabled>Seleccione analista...</option>
+                      <option
+                        v-for="analistas_factibilidad in lista_usuarios_y_analistas_factibilidad"
+                        :key="analistas_factibilidad.nombre"
+                        :value="analistas_factibilidad.nombre">
+                        {{ analistas_factibilidad.nombre }}
+                      </option>
+                    </select>
+                    <span v-else>{{ retos.responsable_reto }}</span>
+                  </td>
+
+                  <td class="text-center">
+                    {{ retos.planta_reto }}
+                  </td>
+
+                  <td class="text-center">
+                    {{ retos.area_reto }}
+                  </td>
+
+                  <td class="text-center">
+                    <select v-if="actualizar_reto === retos.id" class="input-tabla" v-model="act_subarea_en_reto" required>
+                      <option value="" disabled>Seleccione subárea...</option>
+                      <option v-for="subarea in lista_subarea" :key="subarea.subarea" :value="subarea.subarea">
+                        {{ subarea.subarea }}
+                      </option>
+                    </select>
+                    <span v-else>{{ retos.subarea_reto }}</span>
+                  </td>
+
+                  <td class="text-center text-nowrap">
+                    {{ retos.fecha }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div v-if="loanding === true" class="d-flex justify-content-center align-items-center py-5 w-100">
+              <img src="img/loading.gif" alt="Cargando...">
+            </div>
+          </div>
+
+          <div class="modal fade" id="modalNuevoReto" tabindex="-1" aria-labelledby="tituloModalNuevoReto" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+              <div class="modal-content modal-concentrado-box">
+                <div class="modal-concentrado-header">
+                  <h6 class="modal-concentrado-title" id="tituloModalNuevoReto">
+                    <i class="bi bi-bullseye"></i> Registrar Nuevo Reto
+                  </h6>
+                  <button type="button" id="btnCerrarModalNuevoReto" class="btn-cerrar-modal" data-bs-dismiss="modal" aria-label="Close">
+                    <i class="bi bi-x-lg"></i>
+                  </button>
                 </div>
-                <div class="modal-body">
-                  <div class="text-center" v-if="contenido_modal_agregar_eliminar=='Subir'">
-                    <form @submit.prevent="uploadFile('admin')">
-                      <!--Subir Documento Sugerencia-->
-                      <div class="row">
-                        <div class="col-12">
-                          <div class="custom-file my-5">
-                            <input type="file" id="input_file_subir" ref="archivosydocumentos" multiple required />{{extensiones_valida}}</input>
-                          </div>
+
+                <form @submit.prevent="agregarReto('Insertar')">
+                  <div class="modal-concentrado-body">
+                    <div class="pm-form-card">
+                      <div class="pm-form-grid">
+                        <div class="pm-form-full">
+                          <label class="pm-form-label">Título del Reto (*):</label>
+                          <input
+                            type="text"
+                            class="modal-input"
+                            placeholder="Ej. Reducción de tiempo de cambio de modelo en línea 2"
+                            v-model="titulo_del_reto"
+                            required>
                         </div>
-                        <div class="col-12">
-                          <button type="submit" name="upload" class="btn btn-primary">Subir Archivos </button>
+
+                        <div class="pm-form-full">
+                          <label class="pm-form-label">Descripción del Reto (*):</label>
+                          <textarea
+                            class="modal-input"
+                            style="min-height: 95px; resize: vertical;"
+                            placeholder="Describe el problema actual, objetivo esperado y alcance del reto..."
+                            v-model="descripcion_del_reto"
+                            required></textarea>
+                        </div>
+
+                        <div>
+                          <label class="pm-form-label">Responsable (*):</label>
+                          <select class="modal-input" v-model="responsable_del_reto" required>
+                            <option value="" disabled>Seleccione analista...</option>
+                            <option
+                              v-for="analistas_factibilidad in lista_usuarios_y_analistas_factibilidad"
+                              :key="analistas_factibilidad.nombre"
+                              :value="analistas_factibilidad.nombre">
+                              {{ analistas_factibilidad.nombre }}
+                            </option>
+                          </select>
+                        </div>
+
+                        <div>
+                          <label class="pm-form-label">Folio Generado:</label>
+                          <input
+                            type="text"
+                            class="modal-input pm-input-readonly fw-bold text-primary"
+                            v-model="folio_del_reto"
+                            placeholder="Se genera al elegir Planta y Área"
+                            disabled>
+                        </div>
+
+                        <div>
+                          <label class="pm-form-label">Planta (*):</label>
+                          <select class="modal-input" @change="generarFolio()" v-model="planta_en_reto" required>
+                            <option value="" disabled>Seleccione la planta...</option>
+                            <option v-for="planta in lista_planta" :key="planta.planta" :value="planta.planta">
+                              {{ planta.planta }}
+                            </option>
+                          </select>
+                        </div>
+
+                        <div>
+                          <label class="pm-form-label">Área (*):</label>
+                          <select class="modal-input" @change="generarFolio()" v-model="area_en_reto" required>
+                            <option value="" disabled>Seleccione el área...</option>
+                            <option v-for="area in lista_area" :key="area.area" :value="area.area">
+                              {{ area.area }}
+                            </option>
+                          </select>
+                        </div>
+
+                        <div class="pm-form-full">
+                          <label class="pm-form-label">Subárea (*):</label>
+                          <select class="modal-input" v-model="subarea_en_reto" required>
+                            <option value="" disabled>Seleccione subárea...</option>
+                            <option v-for="subarea in lista_subarea" :key="subarea.subarea" :value="subarea.subarea">
+                              {{ subarea.subarea }}
+                            </option>
+                          </select>
                         </div>
                       </div>
+                    </div>
+                  </div>
 
-                      <!-- Mostrando los archivos cargados -->
-                      <div v-show="filereto.length>0 && cual_documento=='reto'">
-                        <hr>
-                        <div class="col-12" v-for="(fileimgreto,index) in filereto">
-                          <div class="row">
-                            <span class="badge bg-secondary">Documento {{index+1}}</span><br>
-                            <div class="">
-                              <button type="button" class="btn btn-danger" @click="eliminarDocumento(fileimgreto)">Eliminar</button>
-                            </div>
+                  <div class="modal-concentrado-footer">
+                    <button type="button" class="btn-modal btn-modal-neutral" data-bs-dismiss="modal">
+                      Cancelar
+                    </button>
+                    <button type="submit" class="btn-modal btn-modal-success">
+                      <i class="bi bi-check-circle-fill"></i> Guardar Reto
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal fade" id="modal" tabindex="-1" aria-labelledby="tituloModalRetos" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+              <div class="modal-content modal-concentrado-box">
+                <div class="modal-concentrado-header">
+                  <h6 class="modal-concentrado-title" id="tituloModalRetos">
+                    <i class="bi bi-image"></i> {{ titulo_modal }} · {{ folio_carpeta_doc }}
+                  </h6>
+                  <button type="button" class="btn-cerrar-modal" data-bs-dismiss="modal" aria-label="Close">
+                    <i class="bi bi-x-lg"></i>
+                  </button>
+                </div>
+
+                <div class="modal-concentrado-body">
+                  <div v-if="contenido_modal_agregar_eliminar == 'Subir'">
+                    <form @submit.prevent="uploadFile('admin')">
+                      <div class="dropzone">
+                        <i class="bi bi-cloud-arrow-up fs-1 text-danger d-block mb-2"></i>
+                        <p class="fw-semibold text-dark mb-1">
+                          Selecciona la imagen o documento de apoyo del reto
+                        </p>
+                        <small class="text-muted d-block mb-3">
+                          Extensiones permitidas: <b>{{ extensiones_valida }}</b>
+                        </small>
+                        <input
+                          type="file"
+                          id="input_file_subir"
+                          ref="archivosydocumentos"
+                          class="form-control mb-3"
+                          multiple
+                          required>
+                        <button type="submit" name="upload" class="btn-modal btn-modal-primary">
+                          <i class="bi bi-upload"></i> Subir Archivos
+                        </button>
+                      </div>
+
+                      <div v-show="filereto.length > 0 && cual_documento == 'reto'">
+                        <div class="doc-preview-card text-center" v-for="(fileimgreto, index) in filereto" :key="index">
+                          <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="badge-concentrado badge-status-default">
+                              Archivo {{ index + 1 }}
+                            </span>
+                            <button type="button" class="btn-modal btn-modal-danger py-1 px-3" @click="eliminarDocumento(fileimgreto)">
+                              <i class="bi bi-trash"></i> Eliminar
+                            </button>
                           </div>
-                          <img :src="filereto[index]" style="width:100%;width:100%"></img>
 
-                          <!-- <iframe src="https://vvnorth.com/Sugerencias/documentos/pdf.pdf" style="width:100%;height:500px;"></iframe>-->
+                          <iframe
+                            v-if="fileimgreto.toLowerCase().endsWith('.pdf')"
+                            :src="fileimgreto"
+                            style="width: 100%; height: 460px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                          </iframe>
+                          <img
+                            v-else
+                            class="reto-preview-img"
+                            :src="fileimgreto"
+                            alt="Imagen del reto">
                         </div>
                       </div>
                     </form>
                   </div>
                 </div>
-                <div class="modal-footer">
-                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+
+                <div class="modal-concentrado-footer">
+                  <button type="button" class="btn-modal btn-modal-neutral" data-bs-dismiss="modal">
+                    Cerrar
+                  </button>
                 </div>
               </div>
             </div>
           </div>
-          <!--Fin Modal subir imagenes en retos-->
-
         </div>
+
         <div v-else-if="ventana=='configuracion'" v-cloak>
           <!-- Cintilla moderna homologada -->
           <div class="cintilla-wrapper">
