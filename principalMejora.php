@@ -3152,6 +3152,7 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Admin") {
         data() {
           return {
             /*Variables Principal Mejora*/
+            busquedaUsuarioConfig: '',
             tipoImportacionColaboradores: 'alta',
             busquedaColaborador: '',
             busquedaPremiosSolicitados: '',
