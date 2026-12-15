@@ -4134,6 +4134,10 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Admin") {
             }
             if (dato == 'retos') {
               this.pintarCinco = true;
+              this.busquedaRetos = '';
+              this.filtroStatusReto = 'Todos';
+              this.actualizar_reto = 0;
+              this.bandera_editar = false;
               this.consultaConcentradoRetos();
               this.bandera_paginacion = false;
               this.ver_todo = false;
