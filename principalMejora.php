@@ -2564,7 +2564,7 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Admin") {
 
         </div>
         <div v-else-if="ventana=='configuracion'" v-cloak>
-          <!--//////////////////////////////////////////////////////////////////////////////APARTADO CONFIGURACIÓN-->
+          <!-- Cintilla moderna homologada -->
           <div class="cintilla-wrapper">
             <div class="cintilla">
               <div class="cintilla-titulo-grupo">
@@ -2595,9 +2595,300 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Admin") {
                   'bi-person-badge': tipo === 'Analista',
                   'bi-person-check': tipo === 'Responsable'
                 }"></i>
-                <span>{{ tipo }}</span>
+                <span>{{ tipo }}s</span>
                 <span class="tab-contador">{{ contarUsuariosPorTipo(tipo) }}</span>
               </button>
+            </div>
+
+            <div class="concentrado-buscador-box">
+              <i class="bi bi-search concentrado-buscador-icon"></i>
+              <input
+                type="text"
+                class="input-buscador-concentrado"
+                v-model="busquedaUsuarioConfig"
+                placeholder="Buscar por usuario, nombre, correo, planta o área...">
+              <button
+                v-if="busquedaUsuarioConfig !== ''"
+                type="button"
+                class="btn-limpiar-buscador"
+                title="Limpiar filtro"
+                @click="busquedaUsuarioConfig = ''">
+                <i class="bi bi-x-lg"></i>
+              </button>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-3">
+              <div class="form-check form-switch m-0">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  role="switch"
+                  id="switchInactivos"
+                  v-model="mostrar_inactivos">
+                <label
+                  class="form-check-label fw-semibold text-secondary"
+                  style="font-size: 0.85rem;"
+                  for="switchInactivos">
+                  Mostrar inactivos
+                </label>
+              </div>
+
+              <button
+                type="button"
+                class="btn-concentrado-nuevo"
+                data-bs-toggle="modal"
+                data-bs-target="#modalAltaUsuario">
+                <i class="bi bi-person-plus-fill"></i> Alta de Usuarios
+              </button>
+            </div>
+          </div>
+
+          <div class="concentrado-table-wrapper">
+            <table class="tabla-concentrado">
+              <thead>
+                <tr>
+                  <th scope="col" class="col-sticky-acciones">Acciones</th>
+                  <th scope="col">#</th>
+                  <th scope="col">Estatus</th>
+                  <th scope="col">Usuario</th>
+                  <th scope="col">Password</th>
+                  <th scope="col">Email</th>
+                  <th scope="col">Nombre</th>
+                  <th scope="col">Planta</th>
+                  <th scope="col">Área</th>
+                  <th scope="col">Subárea</th>
+                  <th scope="col">Departamento</th>
+                  <th scope="col">Tipo</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-if="usuariosFiltradosConfiguracion.length === 0">
+                  <td colspan="12" class="text-center py-5 text-muted">
+                    <i class="bi bi-people fs-4 d-block mb-2 opacity-50"></i>
+                    No se encontraron usuarios en <b>{{ tabActual }}s</b><span v-if="busquedaUsuarioConfig.trim() !== ''"> que coincidan con <b>"{{ busquedaUsuarioConfig }}"</b></span>.
+                  </td>
+                </tr>
+
+                <tr v-for="(admis_usuarios, index) in usuariosFiltradosConfiguracion" :key="admis_usuarios.id || index">
+                  <td class="col-sticky-acciones">
+                    <div class="acciones-cell-grupo">
+                      <button
+                        v-if="id_update === admis_usuarios.id"
+                        type="button"
+                        class="btn-accion-tabla btn-cancel"
+                        title="Cancelar"
+                        @click="editarUsuarios(0, null)">
+                        <i class="bi bi-x-circle"></i>
+                      </button>
+
+                      <button
+                        v-if="id_update === admis_usuarios.id"
+                        type="button"
+                        class="btn-accion-tabla btn-save"
+                        title="Guardar cambios"
+                        @click="actualizar_admin_y_analista(admis_usuarios.id)">
+                        <i class="bi bi-check-circle"></i>
+                      </button>
+
+                      <button
+                        v-else-if="bandera_editar_user === false"
+                        type="button"
+                        class="btn-accion-tabla btn-edit"
+                        title="Editar usuario"
+                        @click="editarUsuarios(1, admis_usuarios)">
+                        <i class="bi bi-pen"></i>
+                      </button>
+
+                      <button
+                        v-if="admis_usuarios.status !== 'no activo'"
+                        type="button"
+                        class="btn-accion-tabla btn-baja-usuario"
+                        title="Dar de baja"
+                        @click="darDeBajaUsuario(admis_usuarios.id)">
+                        <i class="bi bi-person-x-fill"></i>
+                      </button>
+
+                      <button
+                        v-if="admis_usuarios.status === 'no activo'"
+                        type="button"
+                        class="btn-accion-tabla btn-alta-usuario"
+                        title="Reactivar usuario"
+                        @click="activarUsuario(admis_usuarios.id)">
+                        <i class="bi bi-person-check-fill"></i>
+                      </button>
+                    </div>
+                  </td>
+
+                  <th scope="row" class="text-center fw-bold text-secondary">
+                    {{ index + 1 }}
+                  </th>
+
+                  <td class="text-center">
+                    <span v-if="admis_usuarios.status === 'no activo'" class="badge-concentrado badge-status-cerrada">
+                      <i class="bi bi-x-circle-fill me-1"></i> Inactivo
+                    </span>
+                    <span v-else class="badge-concentrado badge-status-implementacion">
+                      <i class="bi bi-check-circle-fill me-1"></i> Activo
+                    </span>
+                  </td>
+
+                  <td class="text-center fw-semibold">
+                    <input v-if="id_update === admis_usuarios.id" class="input-tabla" type="text" v-model="u_user">
+                    <span v-else>{{ admis_usuarios.user }}</span>
+                  </td>
+
+                  <td class="text-center">
+                    <input v-if="id_update === admis_usuarios.id" class="input-tabla" type="text" v-model="u_password">
+                    <span v-else class="badge-concentrado badge-status-default">
+                      <i class="bi bi-key-fill me-1"></i> {{ admis_usuarios.password }}
+                    </span>
+                  </td>
+
+                  <td class="text-start">
+                    <input v-if="id_update === admis_usuarios.id" class="input-tabla" type="email" v-model="u_email">
+                    <span v-else class="text-primary">{{ admis_usuarios.email }}</span>
+                  </td>
+
+                  <td class="fw-semibold text-dark text-start">
+                    <input v-if="id_update === admis_usuarios.id" class="input-tabla" style="min-width: 210px;" type="text" v-model="u_nombre">
+                    <span v-else>{{ admis_usuarios.nombre }}</span>
+                  </td>
+
+                  <td class="text-center">
+                    <select v-if="id_update === admis_usuarios.id" class="input-tabla" v-model="u_planta" required>
+                      <option value="" disabled>Seleccione planta...</option>
+                      <option v-for="planta_list in lista_planta" :key="planta_list.planta" :value="planta_list.planta">{{ planta_list.planta }}</option>
+                    </select>
+                    <span v-else>{{ admis_usuarios.planta }}</span>
+                  </td>
+
+                  <td class="text-center">
+                    <select v-if="id_update === admis_usuarios.id" class="input-tabla" v-model="u_area" required>
+                      <option value="" disabled>Seleccione área...</option>
+                      <option v-for="area_list in lista_area" :key="area_list.area" :value="area_list.area">{{ area_list.area }}</option>
+                    </select>
+                    <span v-else>{{ admis_usuarios.area }}</span>
+                  </td>
+
+                  <td class="text-center">
+                    <select v-if="id_update === admis_usuarios.id" class="input-tabla" v-model="u_subarea" required>
+                      <option value="" disabled>Seleccione subárea...</option>
+                      <option v-for="subarea_list in lista_subarea" :key="subarea_list.subarea" :value="subarea_list.subarea">{{ subarea_list.subarea }}</option>
+                    </select>
+                    <span v-else>{{ admis_usuarios.subarea }}</span>
+                  </td>
+
+                  <td class="text-center">
+                    <select v-if="id_update === admis_usuarios.id" class="input-tabla" v-model="u_departamento" required>
+                      <option value="" disabled>Seleccione departamento...</option>
+                      <option v-for="area_part in lista_area_participante" :key="area_part.area_participante" :value="area_part.area_participante">{{ area_part.area_participante }}</option>
+                    </select>
+                    <span v-else>{{ admis_usuarios.departamento }}</span>
+                  </td>
+
+                  <td class="text-center">
+                    <select v-if="id_update === admis_usuarios.id" class="input-tabla" v-model="u_tipo" required>
+                      <option value="" disabled>Seleccione tipo...</option>
+                      <option v-for="array_tipo in array_tipo_usuario" :key="array_tipo" :value="array_tipo">{{ array_tipo }}</option>
+                    </select>
+                    <span v-else class="badge-concentrado badge-status-factibilidad">
+                      {{ admis_usuarios.tipo }}
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="modal fade" id="modalAltaUsuario" tabindex="-1" aria-labelledby="modalAltaUsuarioLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+              <div class="modal-content modal-concentrado-box">
+                <div class="modal-concentrado-header">
+                  <h6 class="modal-concentrado-title" id="modalAltaUsuarioLabel">
+                    <i class="bi bi-person-plus-fill"></i> Alta de Admin / Analistas / Responsables
+                  </h6>
+                  <button type="button" id="btnCerrarModalAltaUsuario" class="btn-cerrar-modal" data-bs-dismiss="modal" aria-label="Close">
+                    <i class="bi bi-x-lg"></i>
+                  </button>
+                </div>
+
+                <form @submit.prevent="guardar_admin_y_analista">
+                  <div class="modal-concentrado-body">
+                    <div class="pm-form-card">
+                      <div class="pm-form-grid">
+                        <div>
+                          <label class="pm-form-label">Usuario (No. de Nómina):</label>
+                          <input type="text" class="modal-input" placeholder="Ej. 12345" v-model="nuevo_usuario" required>
+                        </div>
+
+                        <div>
+                          <label class="pm-form-label">Password:</label>
+                          <input type="text" class="modal-input" placeholder="Contraseña de acceso" v-model="nuevo_password" required>
+                        </div>
+
+                        <div class="pm-form-full">
+                          <label class="pm-form-label">Nombre Completo:</label>
+                          <input type="text" class="modal-input" placeholder="Nombre y apellidos" v-model="nuevo_nombre" required>
+                        </div>
+
+                        <div>
+                          <label class="pm-form-label">Correo Electrónico:</label>
+                          <input type="email" class="modal-input" placeholder="usuario@empresa.com" v-model="nuevo_correo" required>
+                        </div>
+
+                        <div>
+                          <label class="pm-form-label">Tipo de Usuario:</label>
+                          <select class="modal-input" v-model="var_tipo_usuario" required>
+                            <option value="" disabled>Seleccione tipo...</option>
+                            <option v-for="array_tipo in array_tipo_usuario" :key="array_tipo" :value="array_tipo">{{ array_tipo }}</option>
+                          </select>
+                        </div>
+
+                        <div>
+                          <label class="pm-form-label">Planta:</label>
+                          <select class="modal-input" v-model="analista_planta" required>
+                            <option value="" disabled>Seleccione planta...</option>
+                            <option v-for="planta_analista in lista_planta" :key="planta_analista.planta" :value="planta_analista.planta">{{ planta_analista.planta }}</option>
+                          </select>
+                        </div>
+
+                        <div>
+                          <label class="pm-form-label">Área:</label>
+                          <select class="modal-input" v-model="analista_area" required>
+                            <option value="" disabled>Seleccione área...</option>
+                            <option v-for="area_analista in lista_area" :key="area_analista.area" :value="area_analista.area">{{ area_analista.area }}</option>
+                          </select>
+                        </div>
+
+                        <div>
+                          <label class="pm-form-label">Subárea:</label>
+                          <select class="modal-input" v-model="analista_subarea" required>
+                            <option value="" disabled>Seleccione subárea...</option>
+                            <option v-for="subarea_analista in lista_subarea" :key="subarea_analista.subarea" :value="subarea_analista.subarea">{{ subarea_analista.subarea }}</option>
+                          </select>
+                        </div>
+
+                        <div>
+                          <label class="pm-form-label">Departamento:</label>
+                          <select class="modal-input" v-model="nuevo_departamento" required>
+                            <option value="" disabled>Seleccione departamento...</option>
+                            <option v-for="area_part in lista_area_participante" :key="area_part.area_participante" :value="area_part.area_participante">{{ area_part.area_participante }}</option>
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="modal-concentrado-footer">
+                    <button type="button" class="btn-modal btn-modal-neutral" data-bs-dismiss="modal">
+                      Cancelar
+                    </button>
+                    <button type="submit" class="btn-modal btn-modal-success">
+                      <i class="bi bi-check-circle-fill"></i> Guardar Usuario
+                    </button>
+                  </div>
+                </form>
+              </div>
             </div>
           </div>
         </div>
