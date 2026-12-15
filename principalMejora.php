@@ -3415,6 +3415,34 @@ if ($_SESSION["usuario"] && $_SESSION["tipo"] == "Admin") {
           }
         },
         computed: {
+          usuariosFiltradosConfiguracion() {
+            const lista = this.array_usuarios || [];
+            const term = this.busquedaUsuarioConfig.trim().toLowerCase();
+
+            return lista.filter(u => {
+              if (u.tipo !== this.tabActual) return false;
+              if (!this.mostrar_inactivos && u.status === 'no activo') return false;
+              if (!term) return false;
+
+              const user = String(u.user || '').toLowerCase();
+              const nombre = (u.nombre || '').toLowerCase();
+              const email = (u.email || '').toLowerCase();
+              const planta = (u.planta || '').toLowerCase();
+              const area = (u.area || '').toLowerCase();
+              const subarea = (u.subarea || '').toLowerCase();
+              const depto = (u.departamento || '').toLowerCase();
+
+              return (
+                user.includes(term) ||
+                nombre.includes(term) ||
+                email.includes(term) ||
+                planta.includes(term) ||
+                area.includes(term) ||
+                subarea.includes(term) ||
+                depto.includes(term)
+              );
+            });
+          },
           impactosDeSugerenciaSeleccionada() {
             if (!this.idImpactoSeleccionado) return [];
             return (this.concentrado_sugerencias_pendiente_impacto || []).filter(
