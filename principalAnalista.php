@@ -1378,6 +1378,17 @@ if ($_SESSION["usuario"]) {
             <div class="row" style="height:10vh; background: url(img/pie.jpg); background-repeat: repeat-x; background-size: 8% 100%;">
             </div>
             <toast-notificacion :toasts="toasts" @cerrar="cerrarToast"></toast-notificacion>
+            <div
+                v-if="tooltipMotivo.visible"
+                class="tooltip-motivo-rechazo"
+                :style="{ top: tooltipMotivo.top + 'px', left: tooltipMotivo.left + 'px' }">
+                <div class="tooltip-motivo-header">
+                    <i class="bi bi-chat-square-text-fill"></i> Motivo de rechazo
+                </div>
+                <div class="tooltip-motivo-body">
+                    {{ tooltipMotivo.texto }}
+                </div>
+            </div>
             <!-- FOOTER -->
             <footer class="footer-analista">
                 <div class="footer-analista-contenido">
