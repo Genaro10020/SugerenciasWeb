@@ -1561,6 +1561,29 @@ if ($_SESSION["usuario"]) {
                 },
 
                 methods: {
+                    verificarOverflowMotivo(event, texto) {
+                        const contenedor = event.currentTarget;
+                        const textoEl = contenedor ? contenedor.querySelector('.motivo-rechazo-texto') : null;
+
+                        if (!textoEl) return;
+
+                        if (textoEl.scrollWidth > textoEl.clientWidth) {
+                            const rect = contenedor.getBoundingClientRect();
+                            const anchoTooltip = 290;
+                            let left = rect.left;
+
+                            if (left + anchoTooltip > window.innerWidth - 16) {
+                                left = window.innerWidth - anchoTooltip - 16;
+                            }
+
+                            this.tooltipMotivo = {
+                                visible: true,
+                                texto: texto,
+                                top: rect.bottom + 6,
+                                left: Math.max(12, left)
+                            };
+                        }
+                    },
                     mostrarToast(mensaje, tipo = 'info', titulo = '', duracion = 3800) {
                         const id = Date.now() + Math.random();
                         this.toasts.push({
