@@ -239,11 +239,24 @@ if ($_SESSION["usuario"]) {
                                                         class="badge-analista badge-analista-warning">
                                                         <i class="bi bi-hourglass-split"></i> Plan de trabajo en revisión por Mejora Continua
                                                     </span>
-                                                    <span
-                                                        v-else-if="(concentrado.check_mc || '').trim().toLowerCase() === 'rechazado'"
-                                                        class="badge-analista badge-analista-danger">
-                                                        <i class="bi bi-exclamation-octagon-fill"></i> Plan rechazado por Mejora Continua
-                                                    </span>
+
+                                                    <template v-else-if="(concentrado.check_mc || '').trim().toLowerCase() === 'rechazado'">
+                                                        <span class="badge-analista badge-analista-danger">
+                                                            <i class="bi bi-exclamation-octagon-fill"></i> Plan rechazado por Mejora Continua
+                                                        </span>
+
+                                                        <div
+                                                            v-if="(concentrado.motivo_rechazo_plan || '').trim() !== ''"
+                                                            class="motivo-rechazo-wrapper"
+                                                            @mouseenter="verificarOverflowMotivo($event, concentrado.motivo_rechazo_plan)"
+                                                            @mouseleave="ocultarTooltipMotivo">
+                                                            <span class="motivo-rechazo-texto">
+                                                                <i class="bi bi-chat-left-text-fill"></i>
+                                                                {{ concentrado.motivo_rechazo_plan }}
+                                                            </span>
+                                                        </div>
+                                                    </template>
+
                                                     <span
                                                         v-else-if="(concentrado.check_mc || '').trim().toLowerCase() === 'aceptado' && Number(concentrado.cumplimiento) < 99"
                                                         class="badge-analista badge-analista-success">
@@ -267,23 +280,6 @@ if ($_SESSION["usuario"]) {
                                                     <span v-show="concentrado.status_PPT == 'Eliminado' && concentrado.cantidadPPT == '0' && concentrado.cumplimiento == 99" class="badge-analista badge-analista-neutral">
                                                         El administrador eliminó los documentos
                                                     </span>
-
-                                                    <template v-else-if="(concentrado.check_mc || '').trim().toLowerCase() === 'rechazado'">
-                                                        <span class="badge-analista badge-analista-danger">
-                                                            <i class="bi bi-exclamation-octagon-fill"></i> Plan rechazado por Mejora Continua
-                                                        </span>
-
-                                                        <div
-                                                            v-if="(concentrado.motivo_rechazo_plan || '').trim() !== ''"
-                                                            class="motivo-rechazo-wrapper"
-                                                            @mouseenter="verificarOverflowMotivo($event, concentrado.motivo_rechazo_plan)"
-                                                            @mouseleave="ocultarTooltipMotivo">
-                                                            <span class="motivo-rechazo-texto">
-                                                                <i class="bi bi-chat-left-text-fill"></i>
-                                                                {{ concentrado.motivo_rechazo_plan }}
-                                                            </span>
-                                                        </div>
-                                                    </template>
                                                 </div>
                                             </td>
 
@@ -1536,7 +1532,7 @@ if ($_SESSION["usuario"]) {
                     }
                 },
                 mounted() {
-
+                    window.addEventListener('scroll', this.ocultarTooltipMotivo, true);
                     //Consultado concentrado de sugerencias.
                     this.consultado_concentrado_pendiente_factibilidad(),
                         //Consultado concentrado de sugerencias.
@@ -1583,6 +1579,9 @@ if ($_SESSION["usuario"]) {
                                 left: Math.max(12, left)
                             };
                         }
+                    },
+                    ocultarTooltipMotivo() {
+                        this.tooltipMotivo.visible = false;
                     },
                     mostrarToast(mensaje, tipo = 'info', titulo = '', duracion = 3800) {
                         const id = Date.now() + Math.random();
