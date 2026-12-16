@@ -267,6 +267,23 @@ if ($_SESSION["usuario"]) {
                                                     <span v-show="concentrado.status_PPT == 'Eliminado' && concentrado.cantidadPPT == '0' && concentrado.cumplimiento == 99" class="badge-analista badge-analista-neutral">
                                                         El administrador eliminó los documentos
                                                     </span>
+
+                                                    <template v-else-if="(concentrado.check_mc || '').trim().toLowerCase() === 'rechazado'">
+                                                        <span class="badge-analista badge-analista-danger">
+                                                            <i class="bi bi-exclamation-octagon-fill"></i> Plan rechazado por Mejora Continua
+                                                        </span>
+
+                                                        <div
+                                                            v-if="(concentrado.motivo_rechazo_plan || '').trim() !== ''"
+                                                            class="motivo-rechazo-wrapper"
+                                                            @mouseenter="verificarOverflowMotivo($event, concentrado.motivo_rechazo_plan)"
+                                                            @mouseleave="ocultarTooltipMotivo">
+                                                            <span class="motivo-rechazo-texto">
+                                                                <i class="bi bi-chat-left-text-fill"></i>
+                                                                {{ concentrado.motivo_rechazo_plan }}
+                                                            </span>
+                                                        </div>
+                                                    </template>
                                                 </div>
                                             </td>
 
