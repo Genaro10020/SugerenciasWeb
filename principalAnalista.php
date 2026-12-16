@@ -1412,6 +1412,12 @@ if ($_SESSION["usuario"]) {
                     return {
                         /*Variables Principal Mejora*/
                         toasts: [],
+                        tooltipMotivo: {
+                            visible: false,
+                            texto: '',
+                            top: 0,
+                            left: 0
+                        },
                         modalActivo: '',
                         modalAnterior: '',
                         folio_carpeta_doc: '',
